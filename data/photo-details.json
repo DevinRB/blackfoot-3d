@@ -1,0 +1,5 @@
+{
+  "comment": "What photos show, keyed by building ID. Read by the app at build time: no pipeline run needed. Format, examples and rules: docs/PHOTOS.md. Never put names, house numbers or photo files here.",
+  "buildings": {},
+  "clearTrees": []
+}

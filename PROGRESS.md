@@ -1,5 +1,11 @@
 # Progress
 
+## 22 December 2026: ready for photos
+
+Houses can now be corrected from photos without the raw data: `data/photo-details.json`, `npm run house`, `npm run look`, `docs/PHOTOS.md`. The file is empty: no house on Harmony or Lynn is confirmed yet. Tests cover the format, left-to-right order, and that no photo is committed.
+
+Fixed on the way: some walls lost all their doors and windows because of a rounding gap at the corner. Houses with a blank street side: 260 before, 7 now, of 5,659.
+
 ## 22 December 2026: M3, ground, kerbs, tools
 
 | Item | State |

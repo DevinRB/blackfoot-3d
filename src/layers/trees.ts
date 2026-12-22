@@ -5,6 +5,7 @@ import { tileOfChunk } from '../engine/materials';
 import { hash } from '../engine/rng';
 import { makeTrees, type TreeSet } from '../engine/treeModels';
 import type { World } from '../engine/world';
+import { treeCleared } from '../photos';
 import type { Frame, Layer, Unit } from './types';
 
 interface TileTrees { x: Float32Array; y: Float32Array; z: Float32Array; h: Float32Array; r: Float32Array; v: Uint8Array; rot: Float32Array; tint: Float32Array; n: number; cx: number; cz: number }
@@ -65,6 +66,7 @@ export class TreeLayer implements Layer {
           vec4 mv = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vF = -mv.z;
           int i = int(aSz.z + 0.5);
           if (texelFetch(uMask, ivec2(i % ${NX}, i / ${NX}), 0).r > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          if (aSz.y == 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
           float d = max(aSz.x * 0.92, aSz.y * 2.0);
           gl_PointSize = clamp(d * uScale / vF, 1.0, 200.0); vAsp = aSz.y * 2.0 / d; vC = aCol.rgb; vConif = aCol.a;
         }`,
@@ -97,6 +99,7 @@ export class TreeLayer implements Layer {
     for (let i = 0; i < n; i++) {
       const o = i * 8, k = (hash(`${t[o]},${t[o + 1]}`) % 1000) / 1000;
       T.x[i] = u.ox + t[o] / 100; T.z[i] = u.oz + t[o + 1] / 100; T.y[i] = this.world.ground(T.x[i], T.z[i]);
+      if (treeCleared(T.x[i], T.z[i])) { T.h[i] = 0; continue; }
       T.h[i] = t[o + 2] / 10; T.r[i] = Math.max(0.5, t[o + 3] / 10); T.v[i] = t[o + 4] === 1 ? 2 : k > 0.5 ? 1 : 0; T.rot[i] = k * 6.283;
       tint(t[o + 4], t[o + 5], t[o + 6], t[o + 7], k, T.tint, i * 3);
     }
@@ -109,7 +112,7 @@ export class TreeLayer implements Layer {
     // Shuffle deterministically so drawing a prefix thins the forest evenly on the low tier.
     const order = [...Array(n).keys()].sort((a, b) => (hash('t' + a) - hash('t' + b)));
     order.forEach((q, i) => {
-      const o = q * 9, x = u.ox + (t[o] + 16384) / 16, z = u.oz + (t[o + 1] + 16384) / 16, h = t[o + 2] / 10, r = t[o + 3] / 10;
+      const o = q * 9, x = u.ox + (t[o] + 16384) / 16, z = u.oz + (t[o + 1] + 16384) / 16, h = t[o + 2] / 10, r = treeCleared(x, z) ? 0 : t[o + 3] / 10;
       tint(t[o + 4], t[o + 5], t[o + 6], t[o + 7], (q % 97) / 97, c, 0);
       P.set([x, this.world.ground(x, z) + h * 0.54, z], i * 3); C.set([c[0], c[1], c[2], t[o + 4] === 1 ? 1 : 0], i * 4); S.set([h, r, tileOfChunk(u.ix, u.iz, t[o + 8])], i * 3);
     });
@@ -149,6 +152,7 @@ export class TreeLayer implements Layer {
     const R = f.spec.treeMid;
     for (const T of this.tiles.values()) {
       for (let i = 0; i < T.n; i++) {
+        if (!T.h[i]) continue; // cleared by a photo
         const dx = T.x[i] - c.x, dz = T.z[i] - c.z, dy = T.y[i] + T.h[i] / 2 - c.y, q = dx * dx + dy * dy + dz * dz;
         const e = Math.sqrt(q);
         sp.center.set(T.x[i], T.y[i] + T.h[i] / 2, T.z[i]); sp.radius = T.h[i] * 0.6 + T.r[i] + 4 + e * 0.12;

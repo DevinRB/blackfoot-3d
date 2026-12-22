@@ -12,6 +12,8 @@
     "budgets": "node scripts/budgets.mjs",
     "shots": "node scripts/shots.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "house": "node scripts/house.mjs",
+    "look": "node scripts/look.mjs",
     "webkit": "node scripts/webkit.mjs",
     "check": "node scripts/check.mjs",
     "data:fetch": "bash pipeline/run.sh fetch",

@@ -1,11 +1,13 @@
 /**
  * Turns one building record into geometry.
  * From data: outline, position, heights, roof planes, roof colour, street side, garage-door position (where found).
+ * From photos (data/photo-details.json, see docs/PHOTOS.md): colours, finish, and every opening on the fronts listed there.
  * Guessed from the building ID (always the same guess): wall finish and colour, windows, front door, trim.
  */
 import { ShapeUtils, Vector2 } from 'three';
 import { WALLS } from '../config';
 import type { Building } from '../layers/types';
+import { FINISH, normalOf, type Item } from '../photos';
 import type { Mesher } from './mesher';
 import { hash, rng } from './rng';
 import { S } from './surfaces';
@@ -45,7 +47,11 @@ const inside = (p: Part, x: number, z: number, m: number) => {
 /** Changes a handmade model asks for. `front`: outward normals of walls that get a handmade facade, so no guessed openings there. */
 export interface HouseOpts { front?: [number, number][]; bare?: boolean; wall?: number; colour?: string; overhang?: number }
 
-export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base: number, opt: HouseOpts = {}) {
+/** A side of the building as seen from outside. Photo positions count from its left end. */
+export interface Side { facing: number; width: number; eave: number; mid: [number, number]; /** Foot of the wall, x metres from the left end. */ foot: (x: number) => [number, number] }
+
+/** Returns the sides, so that tools and tests can tell what a photo of each side can hold. */
+export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base: number, opt: HouseOpts = {}): Side[] {
   const r = rng(hash(b.id)), lamp = rng(hash(b.id + ' lamp'));
   const Y = b.y - base;
   const bottom = b.ymin - base - 0.4;
@@ -69,13 +75,15 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
   }
   if (opt.wall !== undefined) wall = opt.wall;
   if (opt.colour) wc = hex(opt.colour);
-  const handmade = (nx: number, nz: number) => opt.bare || !!opt.front?.some(([x, z]) => x * nx + z * nz > 0.93);
-  const trim = hex(WALLS.trim[(r() * WALLS.trim.length) | 0]);
-  const doorC = hex(WALLS.door[(r() * WALLS.door.length) | 0]);
+  const D = b.detail, seen = D?.fronts?.map((f) => normalOf(f.facing)) ?? [];
+  if (D?.finish && opt.wall === undefined) wall = FINISH[D.finish];
+  const handmade = (nx: number, nz: number) => opt.bare || [...(opt.front ?? []), ...seen].some(([x, z]) => x * nx + z * nz > 0.93);
+  const trimG = hex(WALLS.trim[(r() * WALLS.trim.length) | 0]), trim = D?.trim ? hex(D.trim) : trimG;
+  const doorG = hex(WALLS.door[(r() * WALLS.door.length) | 0]), doorC = D?.door ? hex(D.door) : doorG;
   const shutters = !big && r() < 0.3, wainscot = !big && b.use === 'house' && wall !== S.brick && r() < 0.35;
   const stone = hex(WALLS.brick[(r() * 5) | 0]);
 
-  if (!b.parts?.length) { extrude(m, b, ox, oz, Y, bottom, wall, wc, handmade); return; }
+  if (!b.parts?.length) { extrude(m, b, ox, oz, Y, bottom, wall, wc, handmade); return []; }
   const over = opt.overhang ?? (b.use === 'house' ? 0.45 : b.use === 'garage' ? 0.28 : big ? 0.05 : 0.12);
   const P = b.parts.map((p) => toPart(p, b.ang, p[4] === 0 && big ? 0 : over));
   const flatBig = big && P.every((p) => p.t === 0);
@@ -187,13 +195,14 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
       if (ok && s < 0) s = t;
       if (!ok && s >= 0) { if (t - s > 1) out.push([s, t - 0.25]); s = -1; }
     }
+    if (s >= 0 && w.L - s > 1.25) out.push([s, w.L - 0.25]); // the steps may stop just short of the corner
     return out;
   };
   walls.sort((a, c) => c.f * 100 + c.L - a.f * 100 - a.L);
   if (b.door && b.use === 'house') { // measured: driveway meets the wall here
     let best: (typeof walls)[0] | undefined, bd = 3.2, bt = 0;
     for (const w of walls) {
-      if (w.f < 0.6 || w.top < 2) continue;
+      if (w.f < 0.6 || w.top < 2 || handmade(w.nx, w.nz)) continue;
       const dx = b.door[0] - ox - w.x0, dz = b.door[1] - oz - w.z0;
       const t = (dx * (w.x1 - w.x0) + dz * (w.z1 - w.z0)) / w.L, d = Math.abs(dx * w.nx + dz * w.nz) + Math.max(0, -t, t - w.L);
       if (d < bd) { bd = d; best = w; bt = t; }
@@ -274,6 +283,44 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
       }
     }
   }
+
+  // ---- openings measured in photos ----
+  /** Walls that belong to one side, with positions along it (a) and how far out they stand (o). */
+  const side = (nx: number, nz: number) => {
+    const ws = walls.filter((w) => w.nx * nx + w.nz * nz > 0.93).map((w) => ({ w, a: w.x0 * w.nz - w.z0 * w.nx, o: w.x0 * w.nx + w.z0 * w.nz }));
+    // Seen from outside, right is (nz, -nx) with x east and z south.
+    const left = Math.min(...ws.map((q) => q.a)), right = Math.max(...ws.map((q) => q.a + q.w.L));
+    return { ws, left, width: right - left };
+  };
+  const place = (it: Item, sd: ReturnType<typeof side>) => {
+    const mid = sd.left + (it.x[0] + it.x[1]) / 2, hit = sd.ws.filter((q) => mid >= q.a - 0.05 && mid <= q.a + q.w.L + 0.05 && q.w.top > 1.2).sort((p, q) => q.o - p.o)[0];
+    if (!hit) return;
+    const w = hit.w, a = sd.left + it.x[0] - hit.a, wd = it.x[1] - it.x[0], [y0, y1] = it.y, h = y1 - y0, c = it.c ? hex(it.c) : null;
+    if (it.k === 'step') stoop(m, w, a, wd, it.out ?? 1.2, Y, bottom, y1);
+    else if (it.k === 'porch') porch(m, w, a, wd, it.out ?? 1.8, Y, y0, y1, c ?? trim);
+    else if (it.k === 'panel') quad(w, a, wd, y0, h, 0.025, c ?? trim, FINISH[it.finish ?? 'siding']);
+    else if (it.k === 'door' || it.k === 'garage') {
+      quad(w, a - 0.12, wd + 0.24, y0, h + 0.12, 0.035, trim, S.plain);
+      quad(w, a, wd, y0, h, 0.05, c ?? (it.k === 'door' ? doorC : mul(WHITE, 0.98)), it.k === 'door' ? S.door : S.garage);
+    } else {
+      quad(w, a, wd, y0, h, 0.05, c ?? WHITE, it.k === 'picture' ? S.picture : it.k === 'shop' ? S.shop : S.window);
+      if (it.shutters) for (const k of [a - 0.38, a + wd + 0.06]) quad(w, k, 0.32, y0, h, 0.04, hex(it.shutters), S.batten);
+    }
+  };
+  D?.fronts?.forEach((f, i) => { const sd = side(...seen[i]); if (sd.ws.length) f.items.forEach((it) => place(it, sd)); });
+
+  const sides: Side[] = [];
+  for (const w of [...walls].sort((p, q) => q.L - p.L)) {
+    const facing = Math.round(((Math.atan2(w.nx, -w.nz) * 180) / Math.PI + 360) % 360);
+    if (sides.some((s) => Math.abs(((s.facing - facing + 540) % 360) - 180) < 20)) continue;
+    const sd = side(w.nx, w.nz), out = Math.max(...sd.ws.map((q) => q.o)), c = sd.left + sd.width / 2;
+    const foot = (x: number): [number, number] => {
+      const a = sd.left + x, o = Math.max(...sd.ws.filter((q) => a >= q.a - 0.05 && a <= q.a + q.w.L + 0.05).map((q) => q.o)), k = isFinite(o) ? o : out;
+      return [ox + w.nx * k + w.nz * a, oz + w.nz * k - w.nx * a];
+    };
+    sides.push({ foot, facing, width: sd.width, eave: Math.max(...sd.ws.map((q) => q.w.top)), mid: [ox + w.nx * out + w.nz * c, oz + w.nz * out - w.nx * c] });
+  }
+  return sides;
 }
 
 function gaps(a: number, c: number, used: [number, number][]): [number, number][] {
@@ -282,9 +329,22 @@ function gaps(a: number, c: number, used: [number, number][]): [number, number][
   return out.filter(([s, e]) => e - s > 0.2);
 }
 
-function stoop(m: Mesher, w: any, a: number, wd: number, dep: number, Y: number, bottom: number) {
+/** Flat porch roof at y1 on posts that stand at y0. */
+function porch(m: Mesher, w: any, a: number, wd: number, dep: number, Y: number, y0: number, y1: number, c: RGB) {
+  const box = (s: number, e: number, o0: number, o1: number, b: number, t: number) => {
+    const at = (k: number, o: number, y: number) => [w.x0 + ((w.x1 - w.x0) * k) / w.L + w.nx * o, Y + y, w.z0 + ((w.z1 - w.z0) * k) / w.L + w.nz * o];
+    m.poly([at(s, o1, b), at(e, o1, b), at(e, o1, t), at(s, o1, t)], c, S.plain); m.poly([at(e, o0, b), at(s, o0, b), at(s, o0, t), at(e, o0, t)], c, S.plain);
+    m.poly([at(e, o1, b), at(e, o0, b), at(e, o0, t), at(e, o1, t)], c, S.plain); m.poly([at(s, o0, b), at(s, o1, b), at(s, o1, t), at(s, o0, t)], c, S.plain);
+    m.poly([at(s, o1, t), at(e, o1, t), at(e, o0, t), at(s, o0, t)], c, S.plain); m.poly([at(s, o0, b), at(e, o0, b), at(e, o1, b), at(s, o1, b)], c, S.plain);
+  };
+  box(a, a + wd, 0, dep, y1 - 0.2, y1);
+  const n = Math.max(2, Math.round(wd / 2.6) + 1);
+  for (let i = 0; i < n; i++) { const s = a + 0.05 + ((wd - 0.24) * i) / (n - 1); box(s, s + 0.14, dep - 0.24, dep - 0.1, y0, y1 - 0.2); }
+}
+
+function stoop(m: Mesher, w: any, a: number, wd: number, dep: number, Y: number, bottom: number, high = 0.3) {
   const at = (t: number, o: number) => [w.x0 + ((w.x1 - w.x0) * t) / w.L + w.nx * o, w.z0 + ((w.z1 - w.z0) * t) / w.L + w.nz * o];
-  const [ax, az] = at(a, 0), [bx, bz] = at(a + wd, 0), [cx, cz] = at(a + wd, dep), [dx, dz] = at(a, dep), t = Y + 0.3;
+  const [ax, az] = at(a, 0), [bx, bz] = at(a + wd, 0), [cx, cz] = at(a + wd, dep), [dx, dz] = at(a, dep), t = Y + high;
   m.poly([[ax, t, az, 0, 0], [dx, t, dz, 0, dep], [cx, t, cz, wd, dep], [bx, t, bz, wd, 0]], CONCRETE, S.stucco);
   const side = (x0: number, z0: number, x1: number, z1: number) => m.poly([[x0, bottom, z0, 0, 0], [x1, bottom, z1, 1, 0], [x1, t, z1, 1, 0.3], [x0, t, z0, 0, 0.3]], mul(CONCRETE, 0.9), S.stucco);
   side(dx, dz, cx, cz); side(cx, cz, bx, bz); side(ax, az, dx, dz);

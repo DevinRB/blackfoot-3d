@@ -14,6 +14,10 @@ type Dir = [number, number];
 const MAIN: Dir = [0.78, 0.63], BRIDGE: Dir = [-0.62, 0.78], NORTH: Dir = [0.63, -0.78], WEST: Dir = [-0.78, -0.62];
 interface Front { note: string; base?: HouseOpts; fronts: [Dir, (f: Facade) => void][] }
 const { brick, stucco, ribbed, ashlar, cobble, siding, block, plain, shingle } = S;
+// PHOTO: each real mural: which wall, left edge, width, height and main colours. Keep our own original art, do not copy the real one
+// PHOTO: 105 NW Main side wall and the wall across the street (pharmacy and saloon murals)
+// PHOTO: Judicial Ave mural by the salon: the place used here is a guess
+// PHOTO: City Hall, 157 N Broadway: front and mural. No model yet, only the data shape
 
 export const DOWNTOWN: Record<string, Front> = {
   // ---- the long block on Main Street, from the corner bank to the Judicial Street corner ----
@@ -162,6 +166,7 @@ export const DOWNTOWN: Record<string, Front> = {
     f.panel(1.9, 22.8, 0.75, 2.8, '#eadba9', stucco); f.panel(1.7, 23, 0, 0.75, '#a8493f'); f.band(12, 12.5, 0, 4.9, 0.12, '#c0966a', brick); f.win([[2.5, 4], [4.6, 7.5], [14, 15.6], [16.3, 17.9], [19, 20.6], [21, 22.3]], 1.2, 2.2, '#8a857b'); f.shop(8.2, 10.8, 0.2, 2.75, '#5a5550'); f.door(12.8, 13.7, 2.4);
   }]] },
   'osm-w1408881506': { note: 'Plain brick two-storey front', base: { wall: brick, colour: '#8f5a4d' }, fronts: [[MAIN, (f) => { f.seg(1.4, 10.5, 8.3, brick, '#8f5a4d', '#6a4238'); f.win([[3.2, 4.4], [6.6, 7.4], [9.1, 10.2]], 5, 6.5, '#b9b6ae', '#a57565'); f.shop(2.4, 5, 0.8, 2.7); f.door(6.3, 7.3, 2.5, '#b9b6ae'); f.door(8.7, 9.5, 2.5, '#b9b6ae'); }]] },
+  // PHOTO: 195 N Broadway, Nuart Theater, whole front. Proportions, colours and signs are inferred
   // No street photo reaches this front. Layout follows the 1978 National Register description; proportions are inferred.
   'osm-w1408881500': { note: 'Nuart Theater (1929). Front built from the National Register description, not from a photo', base: { wall: brick, colour: '#8a5a48' }, fronts: [[MAIN, (f) => {
     const L = 13.2, c = L / 2;

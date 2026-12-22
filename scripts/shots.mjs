@@ -1,7 +1,7 @@
 // npm run shots -- [--only id,id] [--size phone,land,desk] [--baseline] [--tier medium] [--scale 1]
 // Captures the 16 fixed views and prints draw calls, triangles and memory for each. Cloud rendering is
 // software-only, so frame rates seen here say nothing about a phone.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { CHROME, serve } from './serve.mjs';
 
@@ -38,7 +38,10 @@ await Promise.all(sizes.map(async (sz) => {
   await browser.close();
 }));
 srv.close();
-rows.sort((a, b) => (a.view + a.size < b.view + b.size ? -1 : 1));
 console.table(rows);
+// A narrowed run replaces only its own rows
+const made = new Set(rows.map((r) => r.view + r.size));
+try { rows.push(...JSON.parse(readFileSync(`${out}/stats.json`, 'utf8')).rows.filter((r) => !made.has(r.view + r.size))); } catch { /* first run */ }
+rows.sort((a, b) => (a.view + a.size < b.view + b.size ? -1 : 1));
 writeFileSync(`${out}/stats.json`, JSON.stringify({ tier, rows, problems }, null, 1));
 if (problems.length) { console.error('Problems:\n' + [...new Set(problems)].slice(0, 20).join('\n')); process.exitCode = 1; }
