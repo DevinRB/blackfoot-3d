@@ -31,7 +31,7 @@ def paint_roads(s, x0, z0):
     for r in F["roads"]:
         if r["tunnel"] or r["cls"] in ("track", "service") or r["surface"] in ("gravel", "unpaved", "dirt", "compacted"):
             continue
-        d.line([((x - x0) * 2, (z - z0) * 2) for x, z in r["line"]], fill=(104, 103, 104), width=int(r["width"] * 2), joint="curve")
+        d.line([((x - x0) * 2, (z - z0) * 2) for x, z in r["line"]], fill=(90, 89, 90), width=int(r["width"] * 2), joint="curve")
     return np.asarray(Image.blend(Image.fromarray(s), im, 0.8))
 
 

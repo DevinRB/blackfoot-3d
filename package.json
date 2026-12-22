@@ -11,6 +11,8 @@
     "test": "vitest run",
     "budgets": "node scripts/budgets.mjs",
     "shots": "node scripts/shots.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "webkit": "node scripts/webkit.mjs",
     "check": "node scripts/check.mjs",
     "data:fetch": "bash pipeline/run.sh fetch",
     "data:build": "bash pipeline/run.sh build"

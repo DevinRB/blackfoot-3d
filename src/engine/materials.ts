@@ -73,6 +73,8 @@ export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: n
 /** Roads, walks, driveways, markings. Colour comes from vertices; class id is in alpha. */
 export function decalMaterial(): THREE.MeshLambertMaterial {
   const m = lambert('decal', { color: 0xffffff }, (s) => {
+    // three.js falls back to flat shading when a mesh has no normals, which blackens kerb faces.
+    s.vertexShader = '#undef FLAT_SHADED\n' + s.vertexShader; s.fragmentShader = '#undef FLAT_SHADED\n' + s.fragmentShader;
     V(s, '#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);');
     V(s, '#include <common>', WORLD_V + `attribute vec4 aCol; varying vec3 vCol; flat varying float vCls;`);
     V(s, '#include <begin_vertex>', WORLD_P + `\nvCol = pow(aCol.rgb, vec3(2.2)); vCls = floor(aCol.a * 255.0 + 0.5);`);

@@ -1,12 +1,12 @@
 """Rebuild public/tiles from data/raw. Usage: build.py [step ...]
 
-Steps in order: lidar features imagery buildings objects tiles textures encode
+Steps in order: lidar features imagery buildings objects tiles audit textures encode
 With no arguments, runs all. Naming a step runs just the named ones.
 """
 import subprocess, sys, time
 from common import ROOT
 
-STEPS = ["lidar", "imagery", "features", "buildings", "objects", "tiles", "textures", "encode"]
+STEPS = ["lidar", "imagery", "features", "buildings", "objects", "tiles", "audit", "textures", "encode"]
 
 
 def run(s):

@@ -38,7 +38,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 28px; background: var
 .card .row { min-height: 36px; } .card .row button { border: 0; padding: 0; background: none; color: var(--accent); }
 .tag { display: inline-block; border: 1px solid var(--accent); color: var(--accent); padding: 0 6px; }
 .attr { position: absolute; right: calc(8px + var(--r)); bottom: calc(6px + var(--b)); min-height: 0; padding: 3px 6px; font: 400 10.5px/1.4 var(--mono); border: 0; background: rgba(241,242,242,.86); color: var(--text); max-width: calc(100vw - 16px); text-align: right; }
-.attr::before { content: ""; position: absolute; inset: -14px -4px -8px; }
+.attr::before { content: ""; position: absolute; inset: -17px -4px -8px; }
 .stick { position: absolute; left: calc(22px + var(--l)); bottom: calc(46px + var(--b)); width: 124px; height: 124px; border: 1px solid var(--bg); background: rgba(26,26,26,.18); touch-action: none; }
 .stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; background: var(--bg); border: 1px solid var(--text); }
 .stats { position: absolute; top: calc(60px + var(--t)); right: calc(8px + var(--r)); background: rgba(241,242,242,.9); border: 1px solid var(--line2); padding: 6px 8px; font-size: 11px; line-height: 1.45; white-space: pre; pointer-events: none !important; }

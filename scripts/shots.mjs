@@ -30,7 +30,7 @@ await Promise.all(sizes.map(async (sz) => {
   for (const [name, id, hour] of views) {
     await page.evaluate(([i, h, s]) => { window.__app.setTime(h, s); window.__app.go(i); }, [id, hour, season]);
     await page.waitForFunction(() => window.__app.settled, null, { timeout: 120000, polling: 100 });
-    await page.screenshot({ path: `${out}/${name}-${sz}.jpg`, type: 'jpeg', quality: 82 });
+    await page.screenshot({ path: `${out}/${name}-${sz}.jpg`, type: 'jpeg', quality: 72 });
     const s = await page.evaluate(() => window.__app.stats);
     rows.push({ view: name, size: sz, calls: s.calls, tris: s.tris, gpuMB: Math.round(s.mem.total / 1e6), tiles: s.tiles });
   }

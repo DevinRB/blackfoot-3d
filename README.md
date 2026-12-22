@@ -1,2 +1,9 @@
-# blackfoot-3d
-Blackfoot, ID in 3D
+# Blackfoot 3D
+
+An explorable 3D replica of Blackfoot, Idaho, built from open data with Three.js. Orbit, walk or drive on a phone or a computer.
+
+Ground, buildings, roads, trees and fences come from OpenStreetMap, Microsoft building outlines (via Overture), USGS lidar (2023) and USDA aerial photos (June 2021). Wall colours, windows and doors are guesses. Tap any building to see where it came from.
+
+Build: `npm ci && npm run build`, then serve `dist/` from any static host. See `CLAUDE.md` for commands and `BACKLOG.md` for what comes next.
+
+Map data © OpenStreetMap contributors (ODbL). Building outlines: Microsoft, via Overture Maps Foundation (ODbL). Lidar: USGS 3DEP. Imagery: USDA NAIP.
