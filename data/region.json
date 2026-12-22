@@ -1,0 +1,15 @@
+{
+  "comment": "Shared by pipeline/ (Python) and src/ (TypeScript). Local frame: metres, +X east, -Z north, origin at the OSM place node for Blackfoot.",
+  "origin": { "lat": 43.190039, "lon": -112.348357 },
+  "bbox": { "s": 43.155, "w": -112.385, "n": 43.2262, "e": -112.305 },
+  "tile": 250,
+  "chunkTiles": 8,
+  "tileMin": [-12, -16],
+  "tileMax": [14, 15],
+  "terrainStep": 10,
+  "apron": 15000,
+  "zones": {
+    "A": { "name": "Harmony Drive", "streets": ["Harmony Drive", "West Harmony Drive", "East Harmony Drive"], "margin": 400 },
+    "B": { "name": "Lynn Drive", "streets": ["Lynn Drive"], "margin": 400 }
+  }
+}

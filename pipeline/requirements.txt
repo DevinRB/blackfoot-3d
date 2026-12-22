@@ -1,0 +1,11 @@
+numpy
+scipy
+shapely>=2
+pyproj
+rasterio
+laspy[lazrs]
+duckdb
+pillow
+requests
+scikit-image
+mapbox_earcut
