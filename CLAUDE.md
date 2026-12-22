@@ -10,7 +10,7 @@ The owner works from an Android phone: no terminal, no localhost. Commit and pus
 | `npm ci` | install |
 | `npm run check` | types, tests, build, budgets, touch smoke test. Must pass before a PR. About 2 minutes |
 | `npm run shots` | 16 views at 3 sizes into `shots/latest`. `--only b-street --size phone --season winter --tier high` narrow it; `--baseline` writes `shots/baseline` |
-| `npm run house -- find "1258 Lynn Dr"` | building ID, sides and state for an address, `lat,lon` or ID. `todo` lists what still needs a photo |
+| `npm run house -- find "501 N Maple St"` | building ID, sides and state for an address, `lat,lon` or ID. `todo` lists what still needs a photo |
 | `npm run look -- <ID> --photo reference/x.jpg` | one side of a building beside its photo, in `shots/latest/` |
 | `npm run webkit` | draws the build in WebKitGTK (`apt-get install webkit2gtk-driver xvfb`) |
 | `npm run data:fetch` | download raw data to `data/raw` (gitignored, several GB) |

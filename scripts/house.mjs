@@ -1,4 +1,4 @@
-// npm run house -- find "1258 Lynn Dr" | find 43.17455,-112.34052 | find <building ID>
+// npm run house -- find "501 N Maple St" | find 43.19444,-112.34444 | find <building ID>
 // npm run house -- todo            what photos are still needed: both zones, then PHOTO: marks in the code
 // npm run house -- import FILE     takes "wall colours" out of a Report the owner pasted into FILE
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';

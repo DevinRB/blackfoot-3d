@@ -10,7 +10,7 @@ import { CHROME, serve } from './serve.mjs';
 
 const id = process.argv[2], arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1] ?? true; };
 const D = await load(), b = D.byId.get(id);
-if (!b) { console.error('Give a building ID. Find one with: npm run house -- find "1258 Lynn Dr"'); process.exit(1); }
+if (!b) { console.error('Give a building ID. Find one with: npm run house -- find "501 N Maple St"'); process.exit(1); }
 const S = D.sides(b), turn = (p, q) => Math.abs(((p - q + 540) % 360) - 180);
 const street = b.front ? (Math.atan2(b.front[0], -b.front[1]) * 180) / Math.PI : S[0]?.facing ?? 0, want = +arg('facing', street);
 const s = S.length ? [...S].sort((p, q) => turn(p.facing, want) - turn(q.facing, want))[0] : { facing: want, width: Math.sqrt(b.area), eave: b.h, mid: [b.x, b.z] };

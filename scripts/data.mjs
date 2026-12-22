@@ -45,7 +45,7 @@ function addresses(ranges) {
       }
       return best;
     },
-    /** Point on the right side of the street for "1258 Lynn Dr". */
+    /** Point on the right side of the street for "501 N Maple St". */
     locate(text) {
       const m = text.trim().match(/^(\d+)\s+(.+)$/);
       if (!m) return null;

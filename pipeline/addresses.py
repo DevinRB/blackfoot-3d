@@ -1,6 +1,6 @@
 """Street address ranges -> data/address-ranges.json (committed). Source: US Census TIGER/Line ADDRFEAT 2025, public domain.
 
-Ranges per block side only, no individual addresses. `npm run house -- find "1258 Lynn Dr"` uses them to find a building.
+Ranges per block side only, no individual addresses. `npm run house -- find "501 N Maple St"` uses them to find a building.
 Checked against 38 addresses in OpenStreetMap: median error 12 house numbers, so expect the right house or its neighbour.
 Run alone with `python pipeline/addresses.py`; it downloads 0.5 MB.
 """

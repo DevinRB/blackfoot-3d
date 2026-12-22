@@ -24,8 +24,8 @@ npm run house -- todo
 1. **Find the building.** Use the house number from the owner, or the position stored in the photo.
 
    ```bash
-   npm run house -- find "1258 Lynn Dr"
-   npm run house -- find 43.17448,-112.34080
+   npm run house -- find "501 N Maple St"
+   npm run house -- find 43.19444,-112.34444
    ```
 
    House numbers are estimated from Census ranges: typically 12 numbers off, so the right house or its neighbour. A GPS position is where the photographer stood, usually across the street. Always compare roof shape, garage side and neighbours with step 2. If you cannot tell which house it is, ask; do not guess.
@@ -33,7 +33,7 @@ npm run house -- todo
 2. **Compare.** This builds the app, stands in front of the street side and writes `shots/latest/look-<ID>.jpg`, photo above, model below, with a ruler in metres.
 
    ```bash
-   npm run look -- osm-w1459605992 --photo reference/IMG_1234.jpg
+   npm run look -- <building ID> --photo reference/IMG_1234.jpg
    ```
 
    `--facing 181` picks another side, `--dist 20` steps back, `--trees` keeps the trees.
