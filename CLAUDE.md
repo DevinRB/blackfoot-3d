@@ -37,4 +37,6 @@ A full `shots` run takes minutes in the cloud: use `--only` while working. Look 
 
 ## Hosting
 
-Static. Build command `npm run build`, output `dist`, Node 22. Paths are relative, so any sub-folder works.
+GitHub Pages: `.github/workflows/pages.yml` publishes every merge to `main` at https://devinrb.github.io/blackfoot-3d/ (the owner turns Pages on once: Settings, Pages, Source, GitHub Actions). The branch is not published until it is merged.
+
+Any other static host works too. Build command `npm run build`, output `dist`, Node 22. Paths are relative, so any sub-folder works.
