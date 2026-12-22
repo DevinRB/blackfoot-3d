@@ -7,7 +7,7 @@ export interface Building {
   use: 'house' | 'garage' | 'shed' | 'large'; kind: string; ang: number; area: number;
   ring: [number, number][]; rgb: [number, number, number];
   /** [cx, cz, halfU, halfV, type, eave, ridge] */
-  parts?: number[][]; name?: string; outline?: string; hn?: string; wall?: string; note?: string;
+  parts?: number[][]; name?: string; outline?: string; hn?: string; wall?: string; /** Where a known wall colour came from. */ ws?: string; note?: string;
   front?: [number, number]; door?: [number, number, number];
 }
 export interface TileJson {
@@ -29,6 +29,8 @@ export interface Frame {
   /** Point the user is looking at (orbit) or standing on (walk/drive). */
   focus: THREE.Vector3;
   moved: boolean;
+  /** Triangles drawn in the previous frame, all layers and shadows. */
+  tris: number;
 }
 /** Every layer has the same life cycle. load() may be a generator so big tiles build over several frames. */
 export interface Layer {

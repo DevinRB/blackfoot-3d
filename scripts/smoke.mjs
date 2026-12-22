@@ -42,10 +42,15 @@ await page.waitForTimeout(400);
 const card = await page.locator('.card').innerText();
 ok('tap shows building data', card.includes(tap.id) && /sourced|inferred/i.test(card), card.replace(/\s+/g, ' ').slice(0, 130));
 
+const col = async () => page.evaluate((id) => { let n = 0; __app.scene.traverse((o) => { const g = o.geometry, a = g?.attributes?.aB, c = g?.attributes?.aCol; if (!a || !c) return; for (let i = 0; i < a.count; i += 3) n = (n * 31 + c.array[i * 4] + c.array[i * 4 + 1]) % 1e9; }); return n; });
+const c0 = await col();
+await page.locator('.walls input').evaluate((e) => { e.value = '#336699'; e.dispatchEvent(new Event('change')); });
+ok('a wall colour can be set and shows', (await col()) !== c0 && (await page.locator('.card').innerText()).includes('your colour'));
+
 await page.tap('text=Report');
 await page.waitForTimeout(400);
 const rep = await page.locator('.report textarea').inputValue();
-ok('report has url, build, device, building', ['url: http', 'build:', 'device:', 'where: 43.', tap.id, 'tris:'].every((k) => rep.includes(k)));
+ok('report has url, build, device, building', ['url: http', 'build:', 'device:', 'where: 43.', tap.id, 'tris:', `${tap.id} #336699`].every((k) => rep.includes(k)));
 ok('report is on the clipboard', (await page.evaluate(() => navigator.clipboard.readText())) === rep);
 await page.locator('.report button:has-text("Close")').tap();
 

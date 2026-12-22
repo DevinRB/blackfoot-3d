@@ -1,5 +1,5 @@
 // npm run shots -- [--only id,id] [--size phone,land,desk] [--baseline] [--tier medium] [--scale 1]
-// Captures the 14 fixed views and prints draw calls, triangles and memory for each. Cloud rendering is
+// Captures the 16 fixed views and prints draw calls, triangles and memory for each. Cloud rendering is
 // software-only, so frame rates seen here say nothing about a phone.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -10,7 +10,7 @@ export const VIEWS = [
   ['01-zoneA-overhead', 'a-over', 14], ['02-zoneA-street', 'a-street', 15], ['03-zoneB-overhead', 'b-over', 14], ['04-zoneB-street', 'b-street', 15],
   ['05-city-overhead', 'city', 14], ['06-downtown-overhead', 'downtown', 15], ['07-potato-museum', 'potato', 16], ['08-historic-downtown', 'historic', 16],
   ['09-jensen-grove', 'jensen', 15], ['10-fairgrounds', 'fair', 15], ['11-historical-museum', 'museum', 15], ['12-courthouse', 'court', 11],
-  ['13-snake-river', 'river', 17], ['14-dusk-zoneB', 'b-street', 21.25],
+  ['13-snake-river', 'river', 17], ['14-dusk-zoneB', 'b-street', 21.25], ['15-pavilion', 'pavilion', 14], ['16-main-street', 'main', 11],
 ];
 const SIZES = { phone: [412, 915], land: [915, 412], desk: [1440, 900] };
 const only = arg('only', '').toString().split(',').filter(Boolean), sizes = arg('size', 'phone,land,desk').split(','), tier = arg('tier', 'medium');

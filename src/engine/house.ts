@@ -42,7 +42,10 @@ const inside = (p: Part, x: number, z: number, m: number) => {
   return Math.abs(u) < p.hu - p.o + m && Math.abs(v) < p.hv - p.o + m ? roofAt(p, u, v) : -1;
 };
 
-export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+/** Changes a handmade model asks for. `front`: outward normals of walls that get a handmade facade, so no guessed openings there. */
+export interface HouseOpts { front?: [number, number][]; bare?: boolean; wall?: number; colour?: string; overhang?: number }
+
+export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base: number, opt: HouseOpts = {}) {
   const r = rng(hash(b.id)), lamp = rng(hash(b.id + ' lamp'));
   const Y = b.y - base;
   const bottom = b.ymin - base - 0.4;
@@ -58,14 +61,22 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
     wc = hex(wall === S.brick ? WALLS.brick[(r() * 5) | 0] : WALLS.siding[(r() * WALLS.siding.length) | 0]);
     if (b.use === 'shed' && r() < 0.35) { wall = S.batten; wc = [150, 118, 86]; }
   }
-  if (b.wall) wc = hex(b.wall);
+  if (b.wall) {
+    wc = hex(b.wall);
+    // A reddish wall in a street photo is nearly always brick here; a pale one never is.
+    const red = wc[0] - wc[2] > 38 && wc[0] < 190 && wc[0] - wc[1] > 18;
+    if (red && !metalShed) wall = S.brick; else if (wall === S.brick) wall = S.stucco;
+  }
+  if (opt.wall !== undefined) wall = opt.wall;
+  if (opt.colour) wc = hex(opt.colour);
+  const handmade = (nx: number, nz: number) => opt.bare || !!opt.front?.some(([x, z]) => x * nx + z * nz > 0.93);
   const trim = hex(WALLS.trim[(r() * WALLS.trim.length) | 0]);
   const doorC = hex(WALLS.door[(r() * WALLS.door.length) | 0]);
   const shutters = !big && r() < 0.3, wainscot = !big && b.use === 'house' && wall !== S.brick && r() < 0.35;
   const stone = hex(WALLS.brick[(r() * 5) | 0]);
 
-  if (!b.parts?.length) { extrude(m, b, ox, oz, Y, bottom, wall, wc); return; }
-  const over = b.use === 'house' ? 0.45 : b.use === 'garage' ? 0.28 : big ? 0.05 : 0.12;
+  if (!b.parts?.length) { extrude(m, b, ox, oz, Y, bottom, wall, wc, handmade); return; }
+  const over = opt.overhang ?? (b.use === 'house' ? 0.45 : b.use === 'garage' ? 0.28 : big ? 0.05 : 0.12);
   const P = b.parts.map((p) => toPart(p, b.ang, p[4] === 0 && big ? 0 : over));
   const flatBig = big && P.every((p) => p.t === 0);
   const roofLayer = P[0].t === 0 && big ? S.membrane : roofLum > 172 || metalShed ? S.ribbed : S.shingle;
@@ -204,7 +215,7 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
   for (const w of walls) {
     const used: [number, number][] = (w as any).used ?? [];
     const isFront = w.f > 0.7;
-    if (w.top < 1.75) continue;
+    if (w.top < 1.75 || handmade(w.nx, w.nz)) continue;
     for (const [a, c] of free(w)) {
       const len = c - a;
       const clear = (s: number, e: number) => !used.some(([x, y]) => s < y && e > x);
@@ -280,7 +291,7 @@ function stoop(m: Mesher, w: any, a: number, wd: number, dep: number, Y: number,
 }
 
 /** Irregular or very large footprints: straight walls, flat roof with parapet. */
-function extrude(m: Mesher, b: Building, ox: number, oz: number, Y: number, bottom: number, wall: number, wc: RGB) {
+function extrude(m: Mesher, b: Building, ox: number, oz: number, Y: number, bottom: number, wall: number, wc: RGB, handmade: (nx: number, nz: number) => boolean) {
   const ring = b.ring.map(([x, z]) => new Vector2(x - ox, z - oz));
   const cw = ShapeUtils.area(ring) > 0; // x right, z down: positive area is clockwise from above
   if (cw) ring.reverse();
@@ -292,7 +303,7 @@ function extrude(m: Mesher, b: Building, ox: number, oz: number, Y: number, bott
     m.poly([[q.x, H, q.y, 0, 0], [p.x, H, p.y, 1, 0], [p.x, H + 0.5, p.y, 1, 0.5], [q.x, H + 0.5, q.y, 0, 0.5]], mul(wc, 0.8), S.stucco);
     const k = Math.floor(L / 6);
     const nx = -(q.y - p.y) / L, nz = (q.x - p.x) / L;
-    if (wall !== S.ribbed && b.kind !== 'roof') for (let j = 0; j < k; j++) for (let f = 0; f < Math.max(1, Math.floor(b.h / 3.6)); f++) {
+    if (wall !== S.ribbed && b.kind !== 'roof' && !handmade(nx, nz)) for (let j = 0; j < k; j++) for (let f = 0; f < Math.max(1, Math.floor(b.h / 3.6)); f++) {
       const t0 = ((j + 0.5) * L) / k - 1, c = (t: number, y: number, u: number, v: number) => [p.x + ((q.x - p.x) * t) / L + nx * 0.05, Y + y, p.y + ((q.y - p.y) * t) / L + nz * 0.05, u, v];
       m.poly([c(t0, f * 3.6 + 1, 0, 0), c(t0 + 2, f * 3.6 + 1, 1, 0), c(t0 + 2, f * 3.6 + 2.5, 1, 1), c(t0, f * 3.6 + 2.5, 0, 1)], WHITE, S.window);
     }
