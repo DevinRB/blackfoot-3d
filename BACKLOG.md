@@ -9,7 +9,7 @@ Ranked by impact for the effort. Each item is done when its test holds.
 | 3 | House colours for Harmony and Lynn from the owner (tap a house, Set colour, send the Report) | high | low | Every house facing both streets has a confirmed or explicitly "guess" wall colour in `data/overrides.json` |
 | 4 | Skate park bowls, boat ramp, dock and beach at Jensen Grove | medium | medium | Each has a sourced position and shape, or is listed as not verifiable |
 | 5 | Gutter pans and corner ramps at crossings in both zones | medium | medium | Ramps slope at every corner with a sidewalk in the zone street shots |
-| 6 | M4: fairgrounds, Historical Museum, courthouse | medium | high | As item 2 |
+| 6 | M4: fairgrounds, Historical Museum, courthouse. Mapillary shows only the fairgrounds entrance: sign, ticket booth, yellow arched shed, grandstand roof (photo 434348816096247 and the 12 beside it, June 2024). No open street photo of the other two | medium | high | As item 2 |
 | 7 | Street lights and porch lights at dusk | medium | low | Dusk shot of zone B shows lit streets within the draw-call budget |
 | 8 | Tree species shapes: columnar poplar, cottonwood, spruce, juniper | medium | medium | At least 5 crown shapes chosen from the lidar height-to-width ratio |
 | 9 | Check fences traced from lidar | medium | medium | Zone fences compared with the photo; false runs removed in `overrides.json` |
