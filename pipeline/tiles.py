@@ -461,6 +461,7 @@ def plausible_fences(fences, F, B):
     """Drop lidar runs that are more likely parked vehicles: on parking or roadway, or short and touching nothing."""
     pave = STRtree([Polygon(a["rings"][0]).buffer(0) for a in F["areas"] if a["kind"] == "parking"]
                    + [LineString(r["line"]).buffer(r["width"] / 2 - 0.5) for r in F["roads"] if not r["tunnel"]])
+    verge = STRtree([LineString(r["line"]).buffer(r["width"] / 2 + 2) for r in F["roads"] if not r["tunnel"] and r["cls"] != "service"])
     # A run along the kerb in front of a shop is a row of parked cars, not a fence.
     shops = STRtree([Polygon(b["ring"]) for b in B if b["use"] == "large"])
     street = STRtree([LineString(r["line"]).buffer(r["width"] / 2 + 5) for r in F["roads"] if r["cls"] in ("primary", "secondary", "tertiary", "residential", "unclassified") and not r["tunnel"]])
@@ -473,10 +474,10 @@ def plausible_fences(fences, F, B):
             continue
         if l.length < 9 and len(T.query(l, "dwithin", 2.5)) < 2 and not len(H.query(l, "dwithin", 2.5)):
             continue
-        # Cut off ends that reach over a roadway
-        i = pave.query(l, "intersects")
+        # Cut off ends that reach the kerb: people keep fences behind the sidewalk
+        i = verge.query(l, "intersects")
         if len(i):
-            k = max(getattr(q := l.difference(unary_union(pave.geometries[i])), "geoms", [q]), key=lambda g: g.length)
+            k = max(getattr(q := l.difference(unary_union(verge.geometries[i])), "geoms", [q]), key=lambda g: g.length)
             if k.length < 2.5:
                 continue
             f = dict(f, a=[round(v, 2) for v in k.coords[0]], b=[round(v, 2) for v in k.coords[-1]])
@@ -568,7 +569,14 @@ def main():
     per = defaultdict(lambda: dict(b=[], t=[], f=[], s=[], p=[]))
     ways = STRtree([LineString(r["line"]) for r in F["roads"] if r["cls"] not in ("motorway", "motorway_link", "track", "service") and not r["tunnel"]])
     f = ROOT / "data" / "street-walls.json"  # from street.py; hand corrections win
-    street = json.loads(f.read_text()) if f.exists() else {}
+    # Only walls seen in direct sun and mostly unobstructed: shade in the photos reads as dark blue.
+    street = {k: v for k, v in (json.loads(f.read_text()) if f.exists() else {}).items() if v["lit"] and v["share"] >= 0.3}
+    for v in street.values():  # pale walls pick up sky light
+        c = [int(v["c"][i:i + 2], 16) for i in (1, 3, 5)]
+        m = sum(c) / 3
+        if m > 140 and 5 < c[2] - c[0] < 36:
+            v["c"] = "#" + "".join(f"{round(m + (q - m) * 0.3):02x}" for q in c)
+    print("street-photo wall colours:", len(street))
     for b in B:
         b["c"] = [round(float(v), 1) for v in Polygon(b["ring"]).representative_point().coords[0]]
         o = {k: b[k] for k in ("id", "tag", "src", "hs", "h", "y", "ymin", "use", "kind", "ang", "ring", "rgb", "area") if k in b}

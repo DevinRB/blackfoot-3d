@@ -146,7 +146,10 @@ def _albedo(a):
     clean = ~ndimage.binary_dilation(bad, iterations=1)
     paved = (nd < 0.06) & (sat < 34)
     even = np.clip(1.5 - np.abs(np.log(np.maximum(lum, 1) / ref)) * 3, 0.02, 1)
-    src = np.where(clean, np.where(paved | (lum > ref * 1.4), 1e-5, np.clip((nd - 0.02) / 0.2, 0.05, 1) * even), 0).astype("f4")
+    # Downtown, where most open ground is paved, it is the right guess after all.
+    box = lambda v: ndimage.uniform_filter(v.astype("f4"), 201)
+    town = np.clip((box(paved & open_) / np.maximum(box(open_), 0.02) - 0.62) / 0.15, 0, 1)
+    src = np.where(clean, np.where(paved | (lum > ref * 1.4), 1e-5 + 0.4 * town * even, np.clip((nd - 0.02) / 0.2, 0.05, 1) * even), 0).astype("f4")
     fillc = pushpull(rgb[..., :3], src)
     fillc = ndimage.gaussian_filter(fillc, (3, 3, 0))
     # Soft edge, and a little of the lawn's own grain so filled areas do not look airbrushed
