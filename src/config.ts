@@ -23,8 +23,8 @@ export interface TierSpec {
 }
 export const TIERS: Record<Tier, TierSpec> = {
   low: { pixelRatio: 1, nearRadius: 260, treeFull: 28, treeMid: 170, maxFull: 24, maxMid: 700, shadow: 0, shadowRange: 0, anisotropy: 1, farTreeShare: 0.6, signRange: 120, farSheds: 0 },
-  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 55, treeMid: 260, maxFull: 70, maxMid: 1300, shadow: 1024, shadowRange: 70, anisotropy: 4, farTreeShare: 1, signRange: 200, farSheds: 500 },
-  high: { pixelRatio: 2, nearRadius: 380, treeFull: 90, treeMid: 340, maxFull: 100, maxMid: 1150, shadow: 2048, shadowRange: 110, anisotropy: 8, farTreeShare: 1, signRange: 300, farSheds: 300 },
+  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 55, treeMid: 250, maxFull: 70, maxMid: 1200, shadow: 1024, shadowRange: 75, anisotropy: 4, farTreeShare: 1, signRange: 200, farSheds: 500 },
+  high: { pixelRatio: 2, nearRadius: 380, treeFull: 85, treeMid: 320, maxFull: 90, maxMid: 1050, shadow: 2048, shadowRange: 110, anisotropy: 8, farTreeShare: 1, signRange: 300, farSheds: 300 },
 };
 
 export const BUDGET = { drawCalls: 150, triangles: 500_000, gpuMB: 250, initialMB: 8 };
@@ -56,11 +56,11 @@ export const SKY = {
 export const START = { x: 640, z: 60, dist: 2600, az: 200, polar: 52, hour: 16.5, season: 'summer' as Season };
 
 export const WALLS = {
-  /** Wall colours are not in any data source, so these are guesses drawn from common local finishes. */
-  siding: ['#e9e6dd', '#dcd5c4', '#cfc6b2', '#b9b4a6', '#a8aca8', '#8f9a9e', '#c8c2b8', '#9aa48f', '#b8a68c', '#e4ddcb', '#7f8a92', '#d8cdb9'],
-  brick: ['#8d5a48', '#9c6a52', '#7c5145', '#a57b62', '#b08d74'],
-  trim: ['#f0eee8', '#e6e2d8', '#6a5d50', '#f2f1ee'],
-  door: ['#6b3a2e', '#3f4e5a', '#7a424a', '#4a5a48', '#e6e2d8', '#5a4636'],
-  large: ['#c9c2b4', '#b7ab98', '#a9a59c', '#d3cec4', '#9c8f7e', '#bdb8ad'],
-  metal: ['#c4c8c8', '#b5b09f', '#9fb0b8', '#d2cfc4', '#a8a393'],
+  /** Wall colours are not in any data source; harmonized with docs/STYLE.md Blackfoot reference palette. */
+  siding: ['#ebe6da', '#dcd3c0', '#cfc5b0', '#c9c2b4', '#b8b2a4', '#9eab94', '#8e9ea6', '#d6cbb6', '#b9a68c', '#e5decb', '#a8b0a6', '#d9ceb8'],
+  brick: ['#945846', '#a46b52', '#825042', '#ab7e62', '#b39076'],
+  trim: ['#f3f1eb', '#e8e3d8', '#746657', '#f5f3ee'],
+  door: ['#6f372d', '#3a4e5c', '#7a424a', '#495d4b', '#e6e1d5', '#5d4736'],
+  large: ['#cbc3b4', '#b9ad99', '#ada89e', '#d6d0c6', '#9e9180', '#bfb9ad'],
+  metal: ['#c6cacb', '#b8b3a2', '#a3b3bb', '#d4d0c5', '#aba696'],
 };

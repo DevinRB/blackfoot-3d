@@ -26,18 +26,23 @@ vec4 nz(vec2 p){ return texture2D(uNoise, p); }`;
 const SNOW = `
 float snowAt(vec2 p, float amt){ float n = nz(p * 0.021).r * 0.55 + nz(p * 0.13).g * 0.45; return smoothstep(0.62 - amt * 0.45, 0.74 - amt * 0.3, n + 0.12) * uSnow; }`;
 
-/** Aerial greens are cold and hazy, and cast shadows leave dark teal stains. Pull both towards sunlit grass. */
+/** Aerial greens are cold and hazy, and cast shadows leave dark teal stains. Pull both towards sunlit Idaho grass. */
 const LAWN = `
 vec3 lawn(vec3 g, float near){
   float l = dot(g, vec3(0.3, 0.6, 0.1));
-  float k = smoothstep(-0.004, 0.035, g.g - max(g.r, g.b));
-  float stain = smoothstep(0.0, 0.02, max(g.g, g.b) - g.r) * (1.0 - smoothstep(0.05, 0.12, l));
+  float k = smoothstep(-0.004, 0.032, g.g - max(g.r, g.b));
+  float stain = smoothstep(0.0, 0.022, max(g.g, g.b) - g.r) * (1.0 - smoothstep(0.05, 0.13, l));
   k = max(k, stain * near);
-  float l2 = mix(l, max(l, 0.055 + l * 0.35), near);
-  return mix(g, l2 * vec3(0.98, 1.2, 0.50) * 1.12, k * 0.75);
+  float l2 = mix(l, max(l, 0.075 + l * 0.42), near);
+  return mix(g, l2 * vec3(0.96, 1.24, 0.44) * 1.18, k * 0.78);
 }`;
 
-/** Photo ground colour with close-range detail: grass blades where it is green, grit where it is not. */
+/**
+ * Ground material:
+ * Near the camera (0..45 m), classifies the NAIP pixel into clean stylized Southeast Idaho surfaces
+ * (irrigated lawn, dry high-desert grass, gravel/soil, pale concrete) to remove blurred smears and
+ * purple/magenta aerial artifacts. Smoothly blends back to enhanced aerial photo at 45..110 m.
+ */
 export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: number, sz: number, far: boolean): THREE.MeshLambertMaterial {
   const m = lambert(far ? 'ground-far' : 'ground', { color: 0xffffff }, (s) => {
     s.uniforms.uG = { value: map };
@@ -50,30 +55,55 @@ export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: n
     Fr(s, '#include <common>', `#include <common>\nuniform sampler2D uG; uniform vec4 uB;` + NOISE + SNOW + LAWN);
     Fr(s, '#include <map_fragment>', `
       vec2 guv = (vW.xz - uB.xy) * uB.zw;
-      vec3 g = texture2D(uG, guv).rgb;
+      vec3 raw = texture2D(uG, guv).rgb;
       float dist = length(vW - cameraPosition);
-      float green = smoothstep(-0.004, 0.035, g.g - max(g.r, g.b));
-      g = lawn(g, ${far ? '0.0' : '1.0'});
+      vec3 aerial = lawn(raw, ${far ? '0.0' : '0.85'});
+      vec3 g = aerial;
       ${far ? '' : `
-      vec4 n1 = nz(vW.xz * 0.9), n2 = nz(vW.xz * 0.17), n3 = nz(vW.xz * 0.043);
-      float nearK = 1.0 - smoothstep(12.0, 70.0, dist);
-      float blade = mix(1.0, 0.62 + n1.a * 0.85, nearK);
-      float grit = mix(1.0, 0.8 + n1.b * 0.4, nearK);
-      float broad = 0.86 + 0.28 * (n2.g * 0.6 + n3.r * 0.4);
-      g *= mix(grit, blade, green) * broad;
-      g = mix(g, g * vec3(1.12, 1.05, 0.72), green * 0.3 * smoothstep(0.45, 0.7, n3.g));`}
+      // Surface classification from NAIP pixel hue/luminance (linear space).
+      float lum = dot(raw, vec3(0.3, 0.6, 0.1));
+      float greenness = raw.g - max(raw.r, raw.b);
+      float isLawn = smoothstep(-0.004, 0.028, greenness);
+      // Dark teal tree-shadow stains in aerial photos should read as lawn near the camera.
+      float darkShadow = (1.0 - smoothstep(0.04, 0.11, lum)) * smoothstep(-0.015, 0.015, max(raw.g, raw.b) - raw.r);
+      isLawn = clamp(max(isLawn, darkShadow * 0.9), 0.0, 1.0);
+      float isDry = (1.0 - isLawn) * smoothstep(0.008, 0.045, raw.r - raw.b) * smoothstep(0.06, 0.22, lum);
+      float isConcrete = (1.0 - isLawn) * (1.0 - isDry) * smoothstep(0.24, 0.42, lum);
+
+      vec4 n1 = nz(vW.xz * 0.95), n2 = nz(vW.xz * 0.19), n3 = nz(vW.xz * 0.045);
+      float nearStyl = 1.0 - smoothstep(42.0, 115.0, dist);
+      float microK = 1.0 - smoothstep(10.0, 58.0, dist);
+
+      // Clean stylized palette (linear RGB matching docs/STYLE.md).
+      vec3 cLawn = mix(vec3(0.115, 0.215, 0.042), vec3(0.175, 0.290, 0.062), n2.g * 0.65 + n3.r * 0.35);
+      // Subtle lawn mow bands & clover warmth
+      float mow = 0.95 + 0.08 * sin(vW.x * 1.15 + n3.r * 2.0);
+      cLawn *= mow * mix(1.0, 0.72 + 0.58 * n1.a, microK);
+
+      vec3 cDry = mix(vec3(0.34, 0.28, 0.145), vec3(0.45, 0.37, 0.195), n2.r) * mix(1.0, 0.78 + 0.45 * n1.a, microK);
+      vec3 cGravel = mix(vec3(0.27, 0.24, 0.195), vec3(0.36, 0.32, 0.26), n2.g) * mix(1.0, 0.80 + 0.42 * n1.b, microK);
+      vec3 cConc = vec3(0.52, 0.50, 0.46) * mix(1.0, 0.90 + 0.20 * n1.b, microK);
+
+      vec3 styl = cGravel;
+      styl = mix(styl, cDry, isDry);
+      styl = mix(styl, cConc, isConcrete);
+      styl = mix(styl, cLawn, isLawn);
+      // Keep gentle macro lightness cues from the real lot while stripping smears/purple tint.
+      float macroLight = clamp(0.84 + 0.32 * smoothstep(0.05, 0.38, lum), 0.84, 1.14);
+      styl *= macroLight;
+
+      g = mix(aerial, styl, nearStyl * 0.92);`}
       float sn = snowAt(vW.xz, 1.0);
-      g = mix(g, g * vec3(1.05, 0.92, 0.72) * 0.9, uSnow * 0.6);
-      g = mix(g, vec3(0.80, 0.83, 0.88) * (0.93 + 0.1 * nz(vW.xz * 0.31).g), sn);
+      g = mix(g, g * vec3(1.04, 0.92, 0.74) * 0.92, uSnow * 0.55);
+      g = mix(g, vec3(0.82, 0.85, 0.90) * (0.94 + 0.08 * nz(vW.xz * 0.31).g), sn);
       diffuseColor.rgb = g;`);
   });
   return m;
 }
 
-/** Roads, walks, driveways, markings. Colour comes from vertices; class id is in alpha. */
+/** Roads, walks, driveways, markings. Clean weathered Idaho asphalt, pale concrete curbs/walks, subtle expansion joints. */
 export function decalMaterial(): THREE.MeshLambertMaterial {
   const m = lambert('decal', { color: 0xffffff }, (s) => {
-    // three.js falls back to flat shading when a mesh has no normals, which blackens kerb faces.
     s.vertexShader = '#undef FLAT_SHADED\n' + s.vertexShader; s.fragmentShader = '#undef FLAT_SHADED\n' + s.fragmentShader;
     V(s, '#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);');
     V(s, '#include <common>', WORLD_V + `attribute vec4 aCol; varying vec3 vCol; flat varying float vCls;`);
@@ -81,24 +111,34 @@ export function decalMaterial(): THREE.MeshLambertMaterial {
     Fr(s, '#include <common>', `#include <common>\nvarying vec3 vCol; flat varying float vCls;` + NOISE + SNOW);
     Fr(s, '#include <map_fragment>', `
       vec3 g = vCol; float dist = length(vW - cameraPosition);
-      float nearK = 1.0 - smoothstep(10.0, 60.0, dist);
-      vec4 n1 = nz(vW.xz * 1.3), n2 = nz(vW.xz * 0.11), n3 = nz(vW.xz * 0.031);
+      float nearK = 1.0 - smoothstep(10.0, 62.0, dist);
+      vec4 n1 = nz(vW.xz * 1.6), n2 = nz(vW.xz * 0.14), n3 = nz(vW.xz * 0.035);
       float sn = 0.55;
       if (vCls == 4.0 || vCls == 3.0 || vCls == 1.0 || vCls == 11.0) {
-        g *= mix(1.0, 0.8 + 0.4 * n1.b, nearK) * (0.86 + 0.28 * n2.g);
-        g = mix(vec3(dot(g, vec3(0.3, 0.55, 0.15))), g, 0.3) * 0.70;   // aerial photos show asphalt too bright and pink
-        float cr = abs(nz(vW.xz * 0.013 + 0.37).g - 0.5 + (nz(vW.xz * 0.21).g - 0.5) * 0.035);   // sealed cracks
-        g *= mix(1.0, 0.76, (1.0 - smoothstep(0.002, 0.006, cr)) * smoothstep(0.48, 0.54, nz(vW.zx * 0.029).g) * (1.0 - smoothstep(14.0, 60.0, dist)));
-        sn = vCls == 4.0 ? 0.18 : 0.4;
+        // Clean weathered Southeast Idaho asphalt: medium neutral-warm gray, fine aggregate, no giant looping cracks.
+        float lum = dot(g, vec3(0.3, 0.55, 0.15));
+        vec3 baseAsph = vec3(0.195, 0.200, 0.210) * clamp(0.88 + 0.32 * lum, 0.85, 1.12);
+        baseAsph *= (0.92 + 0.16 * n2.g) * mix(1.0, 0.86 + 0.28 * n1.b, nearK);
+        // Very subtle fine hairline wear only up close.
+        float hair = smoothstep(0.0018, 0.0, abs(n2.r - 0.5)) * smoothstep(0.55, 0.72, n3.g) * nearK;
+        g = baseAsph * (1.0 - hair * 0.10);
+        sn = vCls == 4.0 ? 0.18 : 0.38;
       } else if (vCls == 5.0 || vCls == 2.0 || vCls == 12.0) {
-        g *= mix(1.0, 0.88 + 0.24 * n1.b, nearK) * (0.92 + 0.16 * n2.g);
-        if (vCls == 12.0) g = mix(g * 0.9, vec3(0.20), smoothstep(60.0, 260.0, dist) * 0.7);
-        sn = 0.5;
-      } else if (vCls == 7.0) { g *= mix(0.95, 0.55 + 0.9 * n1.b, nearK); sn = 0.6; }
-      else if (vCls == 9.0) { g = mix(g, uSky * 0.35, 0.35) * (0.8 + 0.4 * nz(vW.xz * 0.2 + vec2(0.0)).g); sn = 0.0; }
-      else if (vCls == 6.0) { g *= 0.82 + 0.3 * n2.g - 0.35 * nearK * smoothstep(0.5, 0.75, n1.g); sn = 0.12; }
-      else { g *= mix(1.0, 0.75 + 0.5 * n1.b, nearK) * (0.85 + 0.3 * n2.g); sn = 0.8; }
-      g = mix(g, vec3(0.78, 0.81, 0.86), snowAt(vW.xz, sn) * (0.35 + sn * 0.65));
+        // Pale warm concrete sidewalks, curbs, and driveways with crisp subtle expansion joints.
+        vec3 baseConc = mix(vec3(0.56, 0.54, 0.495), g, 0.22);
+        baseConc *= mix(1.0, 0.92 + 0.16 * n1.b, nearK) * (0.95 + 0.10 * n2.g);
+        // Subtle 1.6 m sidewalk expansion joint seams up close.
+        float jx = abs(fract(vW.x / 1.6) - 0.5);
+        float jz = abs(fract(vW.z / 1.6) - 0.5);
+        float seam = (1.0 - smoothstep(0.0, 0.018, min(jx, jz))) * nearK * (vCls == 5.0 ? 0.14 : 0.07);
+        g = baseConc * (1.0 - seam);
+        if (vCls == 12.0) g = mix(g * 0.86, vec3(0.24, 0.235, 0.225), smoothstep(55.0, 240.0, dist) * 0.65);
+        sn = 0.48;
+      } else if (vCls == 7.0) { g *= mix(0.95, 0.65 + 0.7 * n1.b, nearK); sn = 0.6; }
+      else if (vCls == 9.0) { g = mix(g, uSky * 0.35, 0.35) * (0.82 + 0.36 * nz(vW.xz * 0.2).g); sn = 0.0; }
+      else if (vCls == 6.0) { g *= 0.86 + 0.24 * n2.g - 0.22 * nearK * smoothstep(0.5, 0.75, n1.g); sn = 0.12; }
+      else { g *= mix(1.0, 0.82 + 0.36 * n1.b, nearK) * (0.88 + 0.24 * n2.g); sn = 0.8; }
+      g = mix(g, vec3(0.80, 0.83, 0.88), snowAt(vW.xz, sn) * (0.35 + sn * 0.65));
       diffuseColor.rgb = g;`);
   });
   m.polygonOffset = true;
@@ -112,8 +152,8 @@ export function buildingMaterial(alphaTest = 0): THREE.MeshLambertMaterial {
   const m = lambert(alphaTest ? 'fence' : 'bld', { color: 0xffffff, side: alphaTest ? THREE.DoubleSide : THREE.FrontSide }, (s) => {
     V(s, '#include <common>', WORLD_V + `
       attribute vec4 aCol; attribute vec2 aUv; attribute float aB; uniform float uPick;
-      varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vLit; varying float vNy; flat varying float vSel;
-      const float REP[${REPEAT.length}] = float[${REPEAT.length}](${REPEAT.map((r) => (r ? (1 / r).toFixed(5) : '1.0')).join(',')});`);
+      varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vLit; varying float vNy; flat varying float vSel;`);
+    V(s, '#include <common>', `#include <common>\nconst float REP[${REPEAT.length}] = float[${REPEAT.length}](${REPEAT.map((r) => (r ? (1 / r).toFixed(5) : '1.0')).join(',')});`);
     V(s, '#include <begin_vertex>', WORLD_P + `
       vCol = pow(aCol.rgb, vec3(2.2)); vL = int(aCol.a * 255.0 + 0.5); vT = aUv / ${UV_SCALE}.0 * REP[vL]; vLit = mod(floor(aCol.b * 255.0 + 0.5), 2.0); vNy = normal.y;
       vSel = uPick >= 0.0 && abs(aB - uPick) < 0.5 ? 1.0 : 0.0;`);
@@ -127,21 +167,30 @@ export function buildingMaterial(alphaTest = 0): THREE.MeshLambertMaterial {
       bool pane = vL == 6 || vL == 7 || vL == 11 || vL == 14;
       float glassK = pane ? 1.0 - t.a : 0.0;
       if (vNy > 0.3) {
-        g *= 0.84 + 0.32 * nz(vW.xz * 0.12).g;
+        g *= 0.86 + 0.28 * nz(vW.xz * 0.12).g;
         float sn = smoothstep(0.30, 0.42, nz(vW.xz * 0.06).r + 0.05) * uSnow * smoothstep(0.3, 0.6, vNy);
-        g = mix(g, vec3(0.82, 0.85, 0.90), sn);
+        g = mix(g, vec3(0.84, 0.87, 0.92), sn);
+      } else if (vNy < -0.3) {
+        // Shaded roof soffits under eaves give crisp architectural depth.
+        g *= 0.78;
       }
       if (glassK > 0.0) {
         vec3 vd = normalize(vW - cameraPosition);
         vec3 wn = normalize(cross(dFdx(vW), dFdy(vW)));
         vec3 rf = reflect(vd, wn);
-        float fr = 0.18 + 0.55 * pow(1.0 - abs(dot(vd, wn)), 3.0);
-        g = mix(g, g * 0.6 + mix(uHorizon, uSky, clamp(rf.y * 1.4, 0.0, 1.0)) * fr, glassK);
+        float fr = 0.22 + 0.58 * pow(1.0 - abs(dot(vd, wn)), 2.8);
+        g = mix(g, g * 0.52 + mix(uHorizon, uSky, clamp(rf.y * 1.4, 0.0, 1.0)) * fr, glassK);
       }
       diffuseColor.rgb = mix(g, vec3(0.20, 0.054, 0.069), vSel * 0.55);`);
     Fr(s, '#include <emissivemap_fragment>', `
       if (glassK > 0.0 && uNight > 0.02) {
-        totalEmissiveRadiance += vec3(1.0, 0.68, 0.34) * vLit * glassK * uNight * 0.85;
+        // Warm domestic amber glow in lit house windows at dusk/night.
+        float warmVar = fract(sin(floor(vW.x * 0.7) * 12.98 + floor(vW.z * 0.7) * 78.23) * 43758.5);
+        vec3 lampCol = mix(vec3(1.0, 0.66, 0.30), vec3(1.0, 0.82, 0.48), warmVar);
+        totalEmissiveRadiance += lampCol * vLit * glassK * uNight * 1.45;
+      } else if (vL == 0 && vLit > 0.5 && vCol.r > 0.85 && vCol.g > 0.65 && uNight > 0.02) {
+        // Porch sconces tagged with bright warm vertex colour + lit bit.
+        totalEmissiveRadiance += vec3(1.0, 0.76, 0.38) * uNight * 2.2;
       }`);
   });
   return m;
@@ -158,13 +207,13 @@ export function farBuildingMaterial(): THREE.MeshLambertMaterial {
     Fr(s, '#include <common>', `#include <common>\nvarying vec3 vCol; varying float vNy;` + NOISE);
     Fr(s, '#include <map_fragment>', `
       vec3 g = vCol;
-      g = mix(g, vec3(0.80, 0.83, 0.88), uSnow * smoothstep(0.3, 0.6, vNy) * 0.92);
+      g = mix(g, vec3(0.82, 0.85, 0.90), uSnow * smoothstep(0.3, 0.6, vNy) * 0.92);
       diffuseColor.rgb = g;`);
     Fr(s, '#include <emissivemap_fragment>', `
       if (uNight > 0.05 && vNy < 0.2) {
         vec3 c = floor(vec3(vW.x * 0.35, vW.y * 0.42, vW.z * 0.35));
-        float on = step(0.8, fract(sin(dot(c, vec3(12.99, 39.3, 78.23))) * 43758.5));
-        totalEmissiveRadiance += vec3(1.0, 0.68, 0.34) * on * uNight * 0.55;
+        float on = step(0.76, fract(sin(dot(c, vec3(12.99, 39.3, 78.23))) * 43758.5));
+        totalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * on * uNight * 0.75;
       }`);
   });
 }
@@ -182,8 +231,8 @@ export function waterMaterial(): THREE.MeshLambertMaterial {
       vec3 n = normalize(vec3((a.x + b.x - 1.0) * 0.5 * k, 1.0, (a.y + b.y - 1.0) * 0.5 * k));
       vec3 vd = normalize(vW - cameraPosition), r = reflect(vd, n);
       float fr = 0.05 + 0.95 * pow(1.0 - max(dot(-vd, n), 0.0), 5.0);
-      vec3 deep = vec3(0.028, 0.062, 0.064) * (0.8 + 0.5 * a.x);
-      vec3 sky = mix(uHorizon, uSky, clamp(pow(max(r.y, 0.0), 0.5), 0.0, 1.0)) * 0.85;
+      vec3 deep = vec3(0.032, 0.070, 0.072) * (0.8 + 0.5 * a.x);
+      vec3 sky = mix(uHorizon, uSky, clamp(pow(max(r.y, 0.0), 0.5), 0.0, 1.0)) * 0.88;
       vec3 c = mix(deep, sky, clamp(fr + 0.06, 0.0, 1.0));
       c += (1.0 - uNight) * vec3(1.0, 0.9, 0.7) * pow(max(dot(r, uSun), 0.0), 240.0) * 1.6;
       float ice = uSnow * smoothstep(0.40, 0.62, nz(p * 0.009).r + 0.05);
@@ -205,7 +254,7 @@ export function apronMaterial(map: THREE.Texture): THREE.MeshLambertMaterial {
     Fr(s, '#include <map_fragment>', `
       if (vW.x > ${X0 + 5}.0 && vW.x < ${X1 - 5}.0 && vW.z > ${Z0 + 5}.0 && vW.z < ${Z1 - 5}.0) discard;
       vec3 g = lawn(texture2D(uG, (vW.xz + ${r}.0) / ${2 * r}.0).rgb, 0.0);
-      diffuseColor.rgb = mix(g, vec3(0.78, 0.81, 0.86), uSnow * 0.8);`);
+      diffuseColor.rgb = mix(g, vec3(0.80, 0.83, 0.88), uSnow * 0.8);`);
   });
 }
 

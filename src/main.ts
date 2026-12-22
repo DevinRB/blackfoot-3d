@@ -13,6 +13,7 @@ import { toLonLat } from './geo';
 import { BuildingLayer, FarBuildingLayer } from './layers/buildings';
 import { DecalLayer, GroundLayer } from './layers/ground';
 import { BridgeLayer, FenceLayer, SignLayer, WaterLayer } from './layers/props';
+import { StreetscapeLayer } from './layers/streetscape';
 import { TreeLayer } from './layers/trees';
 import type { Building, Frame, Layer } from './layers/types';
 import { Ui } from './ui/ui';
@@ -43,7 +44,7 @@ async function start() {
   }
   const gl = renderer.getContext() as WebGL2RenderingContext;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const gpu = gpuName(gl), guess = rememberedTier(gpu) ?? guessTier(gl);
@@ -59,12 +60,14 @@ async function start() {
   const controls = new Controls(canvas, camera, world, scene);
   const ground = new GroundLayer(scene, world), buildings = new BuildingLayer(scene), trees = new TreeLayer(scene, world, aniso);
   // Ground first: other layers ask it for heights.
-  const layers: Layer[] = [ground, new DecalLayer(scene), buildings, new FarBuildingLayer(scene), new FenceLayer(scene, world), new SignLayer(scene, world, aniso), new WaterLayer(scene), new BridgeLayer(scene), trees];
+  const layers: Layer[] = [ground, new DecalLayer(scene), buildings, new FarBuildingLayer(scene), new FenceLayer(scene, world), new SignLayer(scene, world, aniso), new WaterLayer(scene), new BridgeLayer(scene), new StreetscapeLayer(scene, world), trees];
 
   let hour = START.hour, season: Season = START.season;
   const setTime = (h: number, s: Season) => { hour = h; season = s; env.set(h, s); ui.setTime(h, s); };
   const setMode = (m: Mode) => { controls.setMode(m); ui.setMode(m); };
+  let idle = 0;
   const go = (p: Place) => {
+    idle = 0;
     setMode(p.mode);
     controls.set({ x: p.x, z: p.z, az: p.az * DEG, ...(p.dist ? { dist: p.dist } : {}), ...(p.polar !== undefined ? { polar: p.polar * DEG } : {}), pitch: p.pitch ?? 0 });
     select(null);
@@ -192,7 +195,7 @@ async function start() {
   }
 
   // ---- loop ----
-  let running = true, lost = false, last = performance.now(), time = 0, raf = 0, idle = 0;
+  let running = true, lost = false, last = performance.now(), time = 0, raf = 0;
   const frame: Frame = { camera, dt: 0, time: 0, tier: perf.tier, spec: TIERS[perf.tier], mode: 'orbit', season, focus: controls.target, moved: true, tris: 0 };
   const shadowAt = new THREE.Vector3();
   const tick = (now: number) => {

@@ -27,19 +27,19 @@ export function sunAt(hour: number, season: Season): { az: number; el: number } 
 }
 
 const C = (h: string) => new THREE.Color(h);
-/** Sky keys by sun elevation in degrees. */
+/** Sky keys by sun elevation in degrees — tuned to high-altitude Southeast Idaho light and legible twilight. */
 const KEYS: { el: number; sky: THREE.Color; hor: THREE.Color; sun: THREE.Color; si: number; hi: number; gnd: THREE.Color }[] = [
-  { el: -14, sky: C('#0b1020'), hor: C('#1a2233'), sun: C('#8fa4d0'), si: 0.4, hi: 0.8, gnd: C('#1c1f26') },
-  { el: -5, sky: C('#26365c'), hor: C('#8a6a70'), sun: C('#b7a3b8'), si: 0.5, hi: 1.5, gnd: C('#3a3636') },
-  { el: 1, sky: C('#4a6a9c'), hor: C('#e2a47c'), sun: C('#ff9a5c'), si: 1.2, hi: 1.5, gnd: C('#5c5048') },
-  { el: 10, sky: C('#5583bd'), hor: C('#dcd0ba'), sun: C('#ffd2a0'), si: 2.7, hi: 1.55, gnd: C('#6e665a') },
-  { el: 30, sky: C('#4a86cc'), hor: C('#c3d6e6'), sun: C('#fff0dc'), si: 3.5, hi: 1.75, gnd: C('#7a7466') },
-  { el: 70, sky: C('#3f7cc8'), hor: C('#bfd5e8'), sun: C('#fff8ee'), si: 3.8, hi: 1.85, gnd: C('#7d7768') },
+  { el: -14, sky: C('#121b33'), hor: C('#253048'), sun: C('#9cb4e0'), si: 0.55, hi: 1.05, gnd: C('#262a34') },
+  { el: -5, sky: C('#263a6a'), hor: C('#c77c6c'), sun: C('#e0a092'), si: 0.85, hi: 1.95, gnd: C('#52484a') },
+  { el: 0, sky: C('#3c5e96'), hor: C('#e69d73'), sun: C('#ffa866'), si: 1.55, hi: 1.9, gnd: C('#6b5b4e') },
+  { el: 10, sky: C('#4a84c8'), hor: C('#e6d8be'), sun: C('#ffd59e'), si: 2.9, hi: 1.8, gnd: C('#807562') },
+  { el: 30, sky: C('#3f84d4'), hor: C('#d8e6f0'), sun: C('#fff1d8'), si: 3.6, hi: 1.95, gnd: C('#8a816c') },
+  { el: 70, sky: C('#377ccf'), hor: C('#d4e4f0'), sun: C('#fff6e8'), si: 3.9, hi: 2.0, gnd: C('#8c836f') },
 ];
 
 export class Environment {
   readonly sun = new THREE.DirectionalLight(0xffffff, 3);
-  readonly hemi = new THREE.HemisphereLight(0xffffff, 0x777777, 1.5);
+  readonly hemi = new THREE.HemisphereLight(0xffffff, 0x887f6e, 1.8);
   readonly fog = new THREE.Fog(0xffffff, SKY.fogNear, SKY.fogFar);
   readonly dome: THREE.Mesh;
   hour = 14;
@@ -55,17 +55,29 @@ export class Environment {
         side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: U as any,
         vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p; }`,
         fragmentShader: `
-          varying vec3 vD; uniform vec3 uSun, uSky, uHorizon; uniform float uNight; uniform sampler2D uNoise;
+          varying vec3 vD; uniform vec3 uSun, uSky, uHorizon; uniform float uNight, uTime; uniform sampler2D uNoise;
           void main(){
             vec3 d = normalize(vD);
             float h = max(d.y, 0.0);
-            vec3 c = mix(uHorizon, uSky, pow(h, 0.42));
+            // High-desert vertical gradient with soft warm horizon band.
+            vec3 c = mix(uHorizon, uSky, pow(h, 0.46));
             float s = max(dot(d, uSun), 0.0);
-            c += (1.0 - uNight) * (vec3(1.0,0.82,0.6) * (pow(s, 900.0) * 6.0 + pow(s, 24.0) * 0.16));
-            vec2 q = d.xz / (h + 0.16);
-            float n = texture2D(uNoise, q * 0.035).r * 0.6 + texture2D(uNoise, q * 0.09 + 0.3).g * 0.4;
-            float cl = smoothstep(0.52, 0.78, n) * smoothstep(0.02, 0.22, h) * 0.7;
-            c = mix(c, mix(uHorizon * 1.08, vec3(1.0), 0.45 * (1.0 - uNight)), cl * (1.0 - 0.75 * uNight));
+            float horizonBand = exp(-h * 9.0);
+            vec3 warmGlow = mix(vec3(1.0, 0.85, 0.65), vec3(1.0, 0.56, 0.34), uNight);
+            c += warmGlow * (pow(s, 6.0) * 0.16 * horizonBand + (1.0 - uNight * 0.75) * (pow(s, 900.0) * 5.0 + pow(s, 22.0) * 0.18));
+            // Soft drifting cumulus clouds in two layered octaves.
+            vec2 drift = vec2(uTime * 0.00055, uTime * 0.00022);
+            vec2 q = d.xz / (h + 0.19) + drift;
+            float n1 = texture2D(uNoise, q * 0.028).r;
+            float n2 = texture2D(uNoise, q * 0.072 + vec2(0.31, 0.17)).g;
+            float n3 = texture2D(uNoise, q * 0.16 - vec2(0.12, 0.41)).b;
+            float density = n1 * 0.55 + n2 * 0.32 + n3 * 0.13;
+            float cl = smoothstep(0.43, 0.66, density) * smoothstep(0.015, 0.14, h) * (1.0 - smoothstep(0.78, 0.99, h) * 0.3);
+            vec3 clLit = mix(vec3(1.0, 0.98, 0.94), vec3(0.95, 0.64, 0.50), uNight * 0.75);
+            vec3 clShade = mix(uHorizon * 0.94, uSky * 0.82, 0.35);
+            float sunEdge = smoothstep(0.45, 0.76, density + pow(s, 4.0) * 0.18);
+            vec3 clCol = mix(clShade, clLit, 0.45 + 0.55 * sunEdge);
+            c = mix(c, clCol, cl * mix(0.88, 0.48, uNight));
             gl_FragColor = vec4(c, 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
@@ -88,17 +100,17 @@ export class Environment {
     const a = KEYS[i], b = KEYS[i + 1], t = THREE.MathUtils.clamp((e - a.el) / (b.el - a.el), 0, 1);
     U.uSky.value.lerpColors(a.sky, b.sky, t);
     U.uHorizon.value.lerpColors(a.hor, b.hor, t);
-    if (season === 'winter') { U.uSky.value.lerp(C('#8fa3b8'), 0.35 * (1 - U.uNight.value)); }
-    U.uNight.value = THREE.MathUtils.smoothstep(-e, -3, 7);
+    if (season === 'winter') { U.uSky.value.lerp(C('#8fa3b8'), 0.32 * (1 - U.uNight.value)); }
+    U.uNight.value = THREE.MathUtils.smoothstep(-e, -2.5, 6.5);
     U.uSnow.value = season === 'winter' ? 1 : 0;
-    // Below the horizon the key light stands in for the moon.
-    const le = Math.max(el, 0.12), night = e < -4;
+    // Below the horizon the key light stands in for the moon/twilight bounce.
+    const le = Math.max(el, 0.14), night = e < -4;
     const la = night ? az + Math.PI : az;
-    const v = new THREE.Vector3(Math.sin(la) * Math.cos(night ? 0.7 : le), Math.sin(night ? 0.7 : le), -Math.cos(la) * Math.cos(night ? 0.7 : le));
+    const v = new THREE.Vector3(Math.sin(la) * Math.cos(night ? 0.65 : le), Math.sin(night ? 0.65 : le), -Math.cos(la) * Math.cos(night ? 0.65 : le));
     U.uSun.value.copy(v);
     this.sun.color.lerpColors(a.sun, b.sun, t);
     this.sun.intensity = THREE.MathUtils.lerp(a.si, b.si, t);
-    this.hemi.color.copy(U.uSky.value).lerp(new THREE.Color(1, 1, 1), 0.45);
+    this.hemi.color.copy(U.uSky.value).lerp(new THREE.Color(1, 1, 1), 0.48);
     this.hemi.groundColor.lerpColors(a.gnd, b.gnd, t);
     this.hemi.intensity = THREE.MathUtils.lerp(a.hi, b.hi, t) * (season === 'winter' ? 1.05 : 1);
     this.fog.color.copy(U.uHorizon.value);
@@ -113,8 +125,8 @@ export class Environment {
       this.sun.shadow.mapSize.set(size, size);
       this.sun.shadow.map?.dispose();
       this.sun.shadow.map = null as any;
-      this.sun.shadow.bias = -0.0006;
-      this.sun.shadow.normalBias = 0.06;
+      this.sun.shadow.bias = -0.0005;
+      this.sun.shadow.normalBias = 0.05;
     }
   }
 
