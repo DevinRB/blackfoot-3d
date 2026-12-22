@@ -1,0 +1,294 @@
+import * as THREE from 'three';
+import { U } from '../engine/env';
+import { buildingMaterial } from '../engine/materials';
+import { Mesher } from '../engine/mesher';
+import { hash, rng } from '../engine/rng';
+import { S } from '../engine/surfaces';
+import type { World } from '../engine/world';
+import type { Building, Frame, Layer, Unit } from './types';
+
+type RGB = [number, number, number];
+const LAMP_WARM: RGB = [254, 214, 131]; // odd blue bit triggers warm dusk emissive glow in buildingMaterial
+const CAR_COLORS: RGB[] = [
+  [214, 216, 218], // silver
+  [238, 236, 230], // white
+  [86, 102, 118],  // slate blue
+  [124, 58, 54],   // maroon
+  [82, 86, 90],    // charcoal
+  [184, 170, 146], // champagne tan
+  [66, 92, 74],    // forest green
+];
+const SHRUB_COLORS: RGB[] = [
+  [82, 112, 58],
+  [96, 126, 66],
+  [72, 100, 68],
+  [108, 132, 68],
+];
+
+/** Oriented box helper in local tile coordinates. */
+function obox(
+  m: Mesher,
+  cx: number, y0: number, cz: number,
+  ux: number, uz: number,
+  hl: number, h: number, hw: number,
+  c: RGB, layer: number = S.plain,
+) {
+  const vx = -uz, vz = ux, y1 = y0 + h;
+  const P = (l: number, w: number, y: number) => [cx + ux * l + vx * w, y, cz + uz * l + vz * w];
+  const a = P(-hl, hw, y0), b = P(hl, hw, y0), d = P(hl, -hw, y0), e = P(-hl, -hw, y0);
+  const A = P(-hl, hw, y1), B = P(hl, hw, y1), D = P(hl, -hw, y1), E = P(-hl, -hw, y1);
+  m.poly([a, b, B, A], c, layer);
+  m.poly([d, e, E, D], c, layer);
+  m.poly([b, d, D, B], c, layer);
+  m.poly([e, a, A, E], c, layer);
+  m.poly([A, B, D, E], c, layer);
+}
+
+/** Low-poly stylized sedan or Idaho pickup truck (~52 tris) parked along a driveway. */
+function addVehicle(m: Mesher, x: number, y: number, z: number, ux: number, uz: number, r: () => number) {
+  const paint = CAR_COLORS[(r() * CAR_COLORS.length) | 0];
+  const glass: RGB = [74, 92, 108];
+  const tire: RGB = [42, 44, 46];
+  const pickup = r() < 0.45;
+  const L = pickup ? 2.45 : 2.15, W = 0.90;
+  // Lower body
+  obox(m, x, y + 0.24, z, ux, uz, L, pickup ? 0.62 : 0.56, W, paint, S.plain);
+  // Cabin (set back on pickup, centered on sedan)
+  const cabOff = pickup ? 0.22 : -0.10, cabL = pickup ? 0.85 : 1.05, cabH = pickup ? 0.62 : 0.52;
+  obox(m, x + ux * cabOff, y + 0.82, z + uz * cabOff, ux, uz, cabL, cabH, W * 0.86, glass, S.plain);
+  // Roof cap
+  obox(m, x + ux * cabOff, y + 0.82 + cabH, z + uz * cabOff, ux, uz, cabL * 0.96, 0.06, W * 0.84, paint, S.plain);
+  // 4 simple wheel blocks
+  for (const sl of [-L * 0.62, L * 0.62]) for (const sw of [-W * 0.92, W * 0.92]) {
+    obox(m, x + ux * sl - uz * sw, y, z + uz * sl + ux * sw, ux, uz, 0.32, 0.44, 0.14, tire, S.plain);
+  }
+}
+
+/** Stylized low-poly foundation shrub cluster (2 overlapping faceted prisms, ~20 tris). */
+function addShrub(m: Mesher, x: number, y: number, z: number, rad: number, h: number, c: RGB, ang: number) {
+  const ux = Math.cos(ang), uz = Math.sin(ang);
+  obox(m, x, y, z, ux, uz, rad, h * 0.82, rad * 0.86, c, S.stucco);
+  const ux2 = Math.cos(ang + 0.78), uz2 = Math.sin(ang + 0.78);
+  obox(m, x + ux * rad * 0.15, y + h * 0.18, z + uz * rad * 0.15, ux2, uz2, rad * 0.78, h * 0.76, rad * 0.72, [Math.min(255, c[0] + 12), Math.min(255, c[1] + 14), Math.min(255, c[2] + 8)], S.stucco);
+}
+
+/** Cobra-head street light + warm dusk lamp lens. */
+function addStreetLight(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
+  const pole: RGB = [132, 134, 136];
+  const armL = 1.8;
+  obox(m, x, y, z, ux, uz, 0.09, 7.2, 0.09, pole, S.plain);
+  obox(m, x + ux * (armL * 0.5), y + 7.05, z + uz * (armL * 0.5), ux, uz, armL * 0.5, 0.09, 0.06, pole, S.plain);
+  // Lamp head + glowing warm underside lens
+  obox(m, x + ux * armL, y + 6.96, z + uz * armL, ux, uz, 0.24, 0.12, 0.14, [155, 158, 160], S.plain);
+  obox(m, x + ux * armL, y + 6.90, z + uz * armL, ux, uz, 0.18, 0.07, 0.11, LAMP_WARM, S.plain);
+}
+
+/** Wooden utility pole with crossarm. */
+function addUtilityPole(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
+  const wood: RGB = [122, 102, 84];
+  obox(m, x, y, z, ux, uz, 0.12, 9.4, 0.12, wood, S.plain);
+  obox(m, x, y + 8.65, z, ux, uz, 0.08, 0.14, 1.15, wood, S.plain);
+}
+
+/** Thin sagging wire ribbon between two pole-top endpoints. */
+function addWire(m: Mesher, ax: number, ay: number, az: number, bx: number, by: number, bz: number) {
+  const c: RGB = [52, 54, 58];
+  const segs = 4, w = 0.028;
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    const sag0 = -0.65 * 4 * t0 * (1 - t0), sag1 = -0.65 * 4 * t1 * (1 - t1);
+    const x0 = ax + (bx - ax) * t0, y0 = ay + (by - ay) * t0 + sag0, z0 = az + (bz - az) * t0;
+    const x1 = ax + (bx - ax) * t1, y1 = ay + (by - ay) * t1 + sag1, z1 = az + (bz - az) * t1;
+    m.poly([[x0, y0 - w, z0], [x1, y1 - w, z1], [x1, y1 + w, z1], [x0, y0 + w, z0]], c, S.plain);
+  }
+}
+
+/**
+ * Sparse, seeded suburban streetscape decoration layer:
+ * - Foundation shrubs along residential house fronts
+ * - Roadside mailboxes & sparse curbside trash bins
+ * - Sparse stylized parked cars/pickups on measured driveways
+ * - Intersection street lights (warm amber glow + dusk ground pools)
+ * - Residential wooden utility poles & sagging wires
+ * All items are deterministic per tile, tagged as decoration (never in building inspect data).
+ */
+export class StreetscapeLayer implements Layer {
+  readonly name = 'streetscape';
+  private mat = buildingMaterial();
+  private poolMat: THREE.ShaderMaterial;
+  private meshes = new Map<string, { main: THREE.Mesh; pools?: THREE.Mesh }>();
+
+  constructor(private scene: THREE.Scene, private world: World) {
+    this.poolMat = new THREE.ShaderMaterial({
+      uniforms: { uNight: U.uNight },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uNight; varying vec2 vUv;
+        void main(){
+          if (uNight < 0.03) discard;
+          float d = length(vUv * 2.0 - 1.0);
+          float a = smoothstep(1.0, 0.05, d);
+          a = a * a * 0.52 * uNight;
+          gl_FragColor = vec4(1.0, 0.72, 0.36, a);
+        }`,
+    });
+  }
+
+  load(u: Unit) {
+    if (u.kind !== 'tile') return;
+    const k = new Mesher(), base = u.js.base;
+    k.bid = 65534;
+    const poolPos: number[] = [], poolUv: number[] = [], poolIdx: number[] = [];
+    const addPool = (wx: number, wz: number, r = 7.5) => {
+      const y = this.world.ground(wx, wz) + 0.08;
+      const s = poolPos.length / 3;
+      poolPos.push(wx - r, y, wz - r, wx + r, y, wz - r, wx + r, y, wz + r, wx - r, y, wz + r);
+      poolUv.push(0, 0, 1, 0, 1, 1, 0, 1);
+      poolIdx.push(s, s + 2, s + 1, s, s + 3, s + 2);
+    };
+
+    const poles: [number, number, number][] = [];
+
+    // 1. Street lights & utility poles at intersections (from OSM intersection sign positions)
+    for (const s of u.js.s) {
+      const [sx, sz] = s.p as [number, number];
+      const ang = (s.n?.[0]?.[1] ?? 0) as number;
+      const ux = Math.cos(ang), uz = Math.sin(ang);
+      // Offset 1.8 m from the street sign post so they never collide
+      const lx = sx - uz * 1.8, lz = sz + ux * 1.8;
+      const ly = this.world.ground(lx, lz);
+      addStreetLight(k, lx - u.ox, ly - base, lz - u.oz, uz, -ux);
+      addPool(lx + uz * 1.8, lz - ux * 1.8, 8.5);
+      // streetlight stays separate from 9.4m timber utility poles
+    }
+
+    // 2. Per-house foundation shrubs, roadside mailboxes, sparse bins, and sparse driveway cars
+    for (const b of u.js.b as Building[]) {
+      if (b.use !== 'house' || !b.front) continue;
+      const r = rng(hash(b.id + ' street'));
+      const [fx, fz] = b.front;
+      const rx = -fz, rz = fx; // right along front face
+
+      // Find the front-most point of the footprint along `b.front`
+      let maxDot = -Infinity, cx = 0, cz = 0;
+      for (const [px, pz] of b.ring) { cx += px; cz += pz; }
+      cx /= b.ring.length; cz /= b.ring.length;
+      for (const [px, pz] of b.ring) {
+        const d = (px - cx) * fx + (pz - cz) * fz;
+        if (d > maxDot) maxDot = d;
+      }
+
+      // Foundation shrubs tucked along the front edge (~70% of houses)
+      if (r() < 0.72) {
+        const count = 2 + ((r() * 3) | 0);
+        for (let i = 0; i < count; i++) {
+          const lat = (r() - 0.5) * Math.min(8.5, Math.sqrt(b.area) * 0.55);
+          const wx = cx + fx * (maxDot + 0.55) + rx * lat;
+          const wz = cz + fz * (maxDot + 0.55) + rz * lat;
+          if (b.door && Math.hypot(wx - b.door[0], wz - b.door[1]) < 2.2) continue;
+          const wy = this.world.ground(wx, wz);
+          const col = SHRUB_COLORS[(r() * SHRUB_COLORS.length) | 0];
+          addShrub(k, wx - u.ox, wy - base - 0.04, wz - u.oz, 0.42 + r() * 0.24, 0.58 + r() * 0.34, col, r() * 6.28);
+        }
+      }
+
+      // Driveway items (when measured driveway-door point exists)
+      if (b.door) {
+        const [dx, dz] = b.door;
+        // Roadside mailbox near driveway apron (~62% of houses)
+        if (r() < 0.62) {
+          const side = r() > 0.5 ? 1 : -1;
+          const mx = dx + fx * 6.2 + rx * (side * 2.1);
+          const mz = dz + fz * 6.2 + rz * (side * 2.1);
+          const my = this.world.ground(mx, mz);
+          const postC: RGB = [118, 100, 82];
+          const boxC: RGB = r() < 0.5 ? [58, 60, 64] : r() < 0.8 ? [232, 230, 224] : [142, 146, 150];
+          obox(k, mx - u.ox, my - base, mz - u.oz, fx, fz, 0.05, 1.05, 0.05, postC);
+          obox(k, mx - u.ox, my - base + 1.02, mz - u.oz, fx, fz, 0.24, 0.20, 0.11, boxC);
+        }
+        // Sparse rolling curbside trash bin (~18% of houses)
+        if (r() < 0.18) {
+          const bx = dx + fx * 5.2 - rx * 1.9;
+          const bz = dz + fz * 5.2 - rz * 1.9;
+          const by = this.world.ground(bx, bz);
+          const binC: RGB = r() < 0.55 ? [56, 60, 64] : [52, 82, 62];
+          obox(k, bx - u.ox, by - base, bz - u.oz, fx, fz, 0.30, 0.96, 0.26, binC);
+        }
+        // Sparse parked car/pickup on driveway (~16% of houses)
+        if (r() < 0.16) {
+          const vx = dx + fx * 3.4, vz = dz + fz * 3.4;
+          const vy = this.world.ground(vx, vz);
+          addVehicle(k, vx - u.ox, vy - base, vz - u.oz, fx, fz, r);
+        }
+        // Occasional mid-block wooden utility pole behind curb (~16% of houses)
+        if (r() < 0.16) {
+          const px = dx + fx * 7.0 + rx * 4.2, pz = dz + fz * 7.0 + rz * 4.2;
+          const lx = px - u.ox, lz = pz - u.oz;
+          if (!poles.some(([ox2, , oz2]) => Math.hypot(ox2 - lx, oz2 - lz) < 28)) {
+            const py = this.world.ground(px, pz) - base;
+            addUtilityPole(k, lx, py, lz, fx, fz);
+            poles.push([lx, py, lz]);
+          }
+        }
+      }
+    }
+
+    // 3. Connect nearby utility poles along residential blocks with subtle sagging wires
+    for (let i = 0; i < poles.length; i++) {
+      let best = -1, bd = 62;
+      for (let j = i + 1; j < poles.length; j++) {
+        const d = Math.hypot(poles[i][0] - poles[j][0], poles[i][2] - poles[j][2]);
+        if (d > 20 && d < bd) { bd = d; best = j; }
+      }
+      if (best >= 0) {
+        const [ax, ay, az] = poles[i], [bx, by, bz] = poles[best];
+        addWire(k, ax, ay + 8.6, az, bx, by + 8.6, bz);
+        addWire(k, ax, ay + 7.9, az, bx, by + 7.9, bz);
+      }
+    }
+
+    if (!k.n) return;
+    const main = k.mesh(this.mat, u.ox, base, u.oz);
+    main.castShadow = true;
+    main.receiveShadow = true;
+    this.scene.add(main);
+
+    let pools: THREE.Mesh | undefined;
+    if (poolPos.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(poolPos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(poolUv, 2));
+      g.setIndex(poolIdx);
+      pools = new THREE.Mesh(g, this.poolMat);
+      pools.renderOrder = 2;
+      this.scene.add(pools);
+    }
+    this.meshes.set(u.key, { main, pools });
+  }
+
+  unload(u: Unit) {
+    const e = this.meshes.get(u.key);
+    if (!e) return;
+    this.scene.remove(e.main); e.main.geometry.dispose();
+    if (e.pools) { this.scene.remove(e.pools); e.pools.geometry.dispose(); }
+    this.meshes.delete(u.key);
+  }
+
+  update(_: Frame) {
+    const showPools = U.uNight.value > 0.03;
+    for (const e of this.meshes.values()) if (e.pools) e.pools.visible = showPools;
+  }
+
+  dispose() {
+    for (const e of this.meshes.values()) {
+      this.scene.remove(e.main); e.main.geometry.dispose();
+      if (e.pools) { this.scene.remove(e.pools); e.pools.geometry.dispose(); }
+    }
+    this.meshes.clear();
+    this.mat.dispose();
+    this.poolMat.dispose();
+  }
+}

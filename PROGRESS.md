@@ -1,5 +1,27 @@
 # Progress
 
+## 22 December 2026: style guide & Harmony Drive walking-height pass (items 1–4, 7)
+
+Created `docs/STYLE.md` grounded in public Blackfoot, Idaho reference imagery and completed the first stylized quality pass (verified on Harmony Drive walking height and dusk, awaiting owner approval before expanding to landmarks and horizon):
+
+| Item | Change |
+| --- | --- |
+| Trees (item 1) | Replaced dark round blobs with 5 Southeast Idaho species shapes (cottonwood with high canopy clearance & pale furrowed bark, columnar poplar, blue/Engelmann spruce, Rocky Mountain juniper, small ornamental), crisp 512×256 airy foliage atlas, sunlit varied greens, and ~45–50% fewer triangles per tree. |
+| Ground (item 2) | Added near-camera (0–45 m) stylized surface classification in `groundMaterial` (irrigated lawn, dry high-desert grass, gravel/soil, concrete) stripping aerial purple/pale smears, blending smoothly back to NAIP aerial at 45–115 m. |
+| Streets (item 3) | Replaced oversized repeated asphalt crack loops with clean weathered Southeast Idaho asphalt, warm pale concrete sidewalks/curbs with subtle 1.6 m expansion joints, and a lightweight seeded streetscape layer (`src/layers/streetscape.ts`). |
+| Houses (item 4) | Added deeper 0.55 m house roof overhangs with shaded soffits, covered front entry porches with slim posts & 2-step stoops, dusk porch sconces, 3D window sills/trim casings, brick/metal chimneys, roof vents, and gable attic vents. |
+| Light, sky & dusk (item 7) | Tuned daytime sun warmth, high-altitude azure sky, drifting multi-layered cumulus clouds, and legible rose-indigo twilight with glowing amber windows, porch sconces, and cobra-head street lights + warm ground pools. |
+
+### Seeded decoration (never shown as real building data)
+
+Listed explicitly per project rules (`src/layers/streetscape.ts`, deterministic per building/intersection ID):
+- Foundation shrubs along residential house fronts (~72% of houses)
+- Roadside mailboxes (~62% of houses with driveways)
+- Sparse rolling curbside trash bins (~18% of houses with driveways)
+- Sparse stylized sedans and pickup trucks parked on measured driveways (~16% of houses)
+- Intersection cobra-head street lights with dusk ground pools (at OSM intersection positions)
+- Sparse mid-block wooden utility poles with sagging wires
+
 ## 22 December 2026: ready for photos
 
 Houses can now be corrected from photos without the raw data: `data/photo-details.json`, `npm run house`, `npm run look`, `docs/PHOTOS.md`. The file is empty: no house on Harmony or Lynn is confirmed yet. Tests cover the format, left-to-right order, and that no photo is committed.
