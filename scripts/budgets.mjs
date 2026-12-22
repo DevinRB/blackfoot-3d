@@ -12,7 +12,8 @@ ok('largest file', +(Math.max(...files.map((f) => statSync(f).size)) / 1e6).toFi
 ok('reference photos in dist', files.filter((f) => /reference/i.test(f)).length, 0);
 console.log(`     dist total ${(files.reduce((a, f) => a + statSync(f).size, 0) / 1e6).toFixed(1)} MB in ${files.length} files`);
 
-const srv = await serve('dist'), VIEWS = [['b-over', 14], ['historic', 16], ['museum', 15], ['b-street', 15]];
+const srv = await serve('dist'), VIEWS = [['b-over', 14], ['potato', 16], ['historic', 16], ['main', 11], ['museum', 15], ['b-street', 15]];
+// The museum comes before downtown on purpose: its tiles stay loaded and make downtown the heaviest view.
 const problems = [];
 // Landscape phone is the worst case for triangles: widest field of view on a small screen.
 const run = async (tier, first) => {

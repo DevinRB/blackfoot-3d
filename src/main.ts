@@ -193,7 +193,7 @@ async function start() {
 
   // ---- loop ----
   let running = true, lost = false, last = performance.now(), time = 0, raf = 0, idle = 0;
-  const frame: Frame = { camera, dt: 0, time: 0, tier: perf.tier, spec: TIERS[perf.tier], mode: 'orbit', season, focus: controls.target, moved: true };
+  const frame: Frame = { camera, dt: 0, time: 0, tier: perf.tier, spec: TIERS[perf.tier], mode: 'orbit', season, focus: controls.target, moved: true, tris: 0 };
   const shadowAt = new THREE.Vector3();
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
@@ -205,7 +205,7 @@ async function start() {
     U.uTime.value = time;
     controls.update(dt);
     const g = world.ground(camera.position.x, camera.position.z);
-    frame.dt = dt; frame.time = time; frame.tier = perf.tier; frame.spec = TIERS[perf.tier]; frame.mode = controls.mode; frame.season = season;
+    frame.dt = dt; frame.time = time; frame.tier = perf.tier; frame.spec = TIERS[perf.tier]; frame.mode = controls.mode; frame.season = season; frame.tris = tris;
     streamer.update(frame, g);
     for (const l of layers) l.update(frame);
     trees.setLight(env.sun, env.hemi, env.fog, renderer.domElement.height, camera.fov);

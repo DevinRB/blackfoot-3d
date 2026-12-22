@@ -1,5 +1,25 @@
 # Progress
 
+## 22 December 2026: M3, ground, kerbs, tools
+
+| Item | State |
+| --- | --- |
+| Speed tuning | Tools done, phone not measured. View, Speed test times three heavy views at each quality level (about a minute) and opens the Report. The Report also lists speed by quality and mode, quality changes and time to first view. The app starts on the quality level it settled on last time. |
+| Landmarks | 21 downtown buildings, the depot with the giant potato, and 10 Jensen Grove structures are handmade. Tests check that each front fits its wall. |
+| House colours | Tap a building, Set colour. It shows at once, stays on that phone, and goes out with the Report. 92 buildings on photographed streets have colours from sunlit street photos. |
+| Lawn stains | Shadows are now predicted from the exact sun position. The photo date is known, so only the time of day is fitted, per 500 m block. Filled ground takes its colour from clean lawn or, downtown, pavement. |
+| Kerbs | Kerbs and sidewalks slope down over 1.2 m beside each driveway, and where a road without kerbs begins. |
+
+Also: one demolished building removed (`osm-w1408881505`, an empty lot in June 2024), 121 poles and signs beside shops no longer drawn as trees, fences cut back to 2 m behind the kerb.
+
+### Landmarks: what could not be verified
+
+- **Nuart Theater front**: no street photo shows it. Built from its 1978 National Register description; proportions are inferred.
+- **Real murals**: three original placeholder pictures stand in for them. Two are where a photo shows a mural (alley behind Main Street); one on Judicial Street is a guessed place.
+- **Depot**: track side and most of the south end are not in any photo, so those walls are plain.
+- **Jensen Grove**: roof shapes, shelter heights and play platforms are from lidar. Posts, tables, hoops and colours of play equipment are inferred. Skate park bowls are drawn flat. Boat ramp, dock, beach and splash pad have no sourced position, so they are missing.
+- **Shop signs**: only a few are lettered; the rest are blank boards. Businesses change.
+
 ## 22 December 2026: M1 and M2
 
 Done: data pipeline, whole city, zones A and B, orbit/walk/drive, places menu, time and season, tap to inspect, report, quality tiers, streaming, checks.
@@ -8,9 +28,9 @@ Done: data pipeline, whole city, zones A and B, orbit/walk/drive, places menu, t
 
 | | Count | Note |
 | --- | --- | --- |
-| Buildings | 10,026 | 1,344 OSM, 4,567 Microsoft, 4,115 traced from lidar (tagged inferred, mostly sheds and garages) |
-| Heights | 9,888 lidar | 138 use a default because trees hide the roof |
-| Trees | 59,519 | position, height and crown width from lidar |
+| Buildings | 10,025 | 1,343 OSM, 4,567 Microsoft, 4,115 traced from lidar (tagged inferred, mostly sheds and garages) |
+| Heights | 9,887 lidar | 138 use a default because trees hide the roof |
+| Trees | 59,519 found, 121 dropped as poles | position, height and crown width from lidar |
 | Fences | 24,323 runs | from lidar; material inferred; 1,967 doubtful runs dropped |
 | Driveways | 3,089 of 5,659 houses | found in the aerial photo |
 | Street signs | 534 | names from OSM, exact corner inferred, 1.5 times real size |
@@ -22,11 +42,13 @@ Zone house list and open questions: `docs/ZONE-HOUSES.md`.
 
 | Tier | Draw calls (150) | Triangles (500k) | Estimated GPU memory (250 MB) |
 | --- | --- | --- | --- |
-| Low (4 views) | 67 | 305k | 78 MB |
-| Medium (14 views, 3 sizes) | 95 | 481k | 128 MB |
-| High (14 views, landscape phone) | 98 | 481k | 116 MB |
+| Low (6 views) | 67 | 309k | 79 MB |
+| Medium (16 views, 3 sizes) | 92 | 480k | 130 MB |
+| High (16 views, landscape phone) | 98 | 480k settled, 490k in one frame after a jump | 119 MB |
 
-First download 4.8 MB of 8 MB. Largest file 0.95 MB of 20 MB. `dist/` is 60 MB in 1,772 files.
+The tree layer trims its farthest trees when the whole scene nears the triangle limit. Before that, downtown reached 518k on high.
+
+First download 4.8 MB of 8 MB. Largest file 1.0 MB of 20 MB. `dist/` is 60 MB in 1,772 files.
 
 No phone has been measured. Frame rates in the cloud mean nothing for a phone.
 
@@ -38,13 +60,12 @@ No phone has been measured. Frame rates in the cloud mean nothing for a phone.
 
 ### Known errors
 
-- Wall colour, windows, doors, trim and porch steps are guesses everywhere. No street photos exist for either zone.
-- Some dark or pale stains remain on lawns where trees and shadows were removed from the photo.
+- Wall colour, windows, doors, trim and porch steps are guesses outside downtown. No street photos exist for either zone.
 - Parked cars from the photo are painted flat on some lots.
 - Some short fence runs downtown and at the fairgrounds may be vehicles or railings.
 - Mono-pitch and flat roofs are over-used on complex houses; dormers are missing.
-- All six landmarks are data-only models until M3 and M4.
-- Kerbs end abruptly at driveways. Road markings are typical, not surveyed.
+- The fairgrounds, Historical Museum and courthouse are data-only models until M4.
+- Road markings are typical, not surveyed.
 - Zoomed out, the change from detailed to simple tiles is visible, most on the low tier.
 - Anything built after the 2023 lidar is missing.
 - OSM and the Census both spell it "Lynn Drive"; the brief says "Lyn". Signs say LYNN DR.

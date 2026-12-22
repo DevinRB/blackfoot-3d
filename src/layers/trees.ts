@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { NX, TIERS } from '../config';
+import { BUDGET, NX, TIERS } from '../config';
 import { U } from '../engine/env';
 import { tileOfChunk } from '../engine/materials';
 import { hash } from '../engine/rng';
@@ -29,6 +29,12 @@ export class TreeLayer implements Layer {
   private dirty = true;
   private last = new THREE.Matrix4();
   private wait = 0;
+  /** Triangles: drawn for trees since the last frame, everything else (slowly decaying peak), and what trees may use. */
+  private drawn = 0;
+  private rest = 0;
+  private allow = Infinity;
+  private spent = 0;
+  private cut = false;
 
   constructor(private scene: THREE.Scene, private world: World, aniso: number) {
     this.sets = makeTrees(aniso);
@@ -42,7 +48,9 @@ export class TreeLayer implements Layer {
       if (s.depth) m.customDepthMaterial = s.depth;
       // Instances are sorted near to far, so the shadow pass can stop at the last tree inside the shadow box.
       let all = 0;
-      m.onBeforeShadow = () => { all = m.count; m.count = Math.min(all, m.userData.sh ?? all); };
+      m.userData.tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      m.onBeforeRender = () => { this.drawn += m.count * m.userData.tri; };
+      m.onBeforeShadow = () => { all = m.count; m.count = Math.min(all, m.userData.sh ?? all); this.drawn += m.count * m.userData.tri; };
       m.onAfterShadow = () => { m.count = all; };
       scene.add(m);
       return m;
@@ -125,10 +133,16 @@ export class TreeLayer implements Layer {
   update(f: Frame) {
     for (const p of this.points) p.geometry.setDrawRange(0, Math.ceil(p.userData.n * f.spec.farTreeShare));
     this.wait -= f.dt;
+    // Buildings and ground come first. The farthest trees go when the whole scene nears the triangle budget.
+    this.rest = Math.max(f.tris - this.drawn, this.rest * 0.98); this.drawn = 0;
+    const allow = BUDGET.triangles * 0.96 - this.rest, over = allow < this.spent - 2000, stale = this.cut && allow > this.allow + 8000;
     const m = f.camera.matrixWorld;
     let d = 0;
     for (let i = 0; i < 16; i++) d = Math.max(d, Math.abs(m.elements[i] - this.last.elements[i]) * (i > 11 ? 0.12 : 1));
-    if (!this.dirty && (d < 0.12 || this.wait > 0)) return;
+    if (!this.dirty && !over && ((d < 0.12 && !stale) || this.wait > 0)) return;
+    // After a jump of 50 m or more the load of the new view is not known yet: nearest trees first, the rest 0.12 s later.
+    const most = d > 6 ? Math.min(allow, 60000) : allow;
+    this.allow = most; this.cut = false;
     this.wait = 0.12; this.dirty = false; this.last.copy(m);
     const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(f.camera.projectionMatrix, f.camera.matrixWorldInverse));
     const c = f.camera.position, near: [number, TileTrees, number][] = [], sp = new THREE.Sphere();
@@ -145,18 +159,24 @@ export class TreeLayer implements Layer {
     near.sort((a, b) => a[0] - b[0]);
     const nf = [0, 0, 0], nm = [0, 0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(), P = new THREE.Vector3();
     const maxF = f.spec.maxFull, maxM = f.spec.maxMid, SR = f.spec.shadowRange * 1.5, sh = [[0, 0, 0], [0, 0, 0]];
-    let tf = 0, tm = 0;
+    let tf = 0, tm = 0, spent = 0;
     for (const [e, T, i] of near) {
       const v = T.v[i];
       let set: THREE.InstancedMesh[], cnt: number[];
       if (e < f.spec.treeFull && tf < maxF) { set = this.full; cnt = nf; tf++; } else if (tm < maxM && (e < R * 3)) { set = this.mid; cnt = nm; tm++; } else break;
       const mesh = set[v], k = cnt[v]++;
       if (k >= mesh.instanceMatrix.count) { cnt[v]--; continue; }
-      if (Math.hypot(T.x[i] - f.focus.x, T.z[i] - f.focus.z) < SR) sh[set === this.full ? 0 : 1][v] = k + 1;
+      const cast = f.spec.shadow > 0 && Math.hypot(T.x[i] - f.focus.x, T.z[i] - f.focus.z) < SR;
+      // The shadow pass draws every instance up to the last one that casts.
+      const row = sh[set === this.full ? 0 : 1], cost = mesh.userData.tri * (cast ? k + 2 - row[v] : 1);
+      if (spent + cost > most) { cnt[v]--; this.cut = true; break; }
+      spent += cost;
+      if (cast) row[v] = k + 1;
       M.compose(P.set(T.x[i], T.y[i], T.z[i]), Q.setFromAxisAngle(Y, T.rot[i]), S.set(T.r[i] * 1.08, T.h[i], T.r[i] * 1.08));
       mesh.setMatrixAt(k, M);
       (mesh.geometry.attributes.aTint.array as Float32Array).set(T.tint.subarray(i * 3, i * 3 + 3), k * 3);
     }
+    this.spent = spent;
     [this.full, this.mid].forEach((set, s) => set.forEach((mesh, v) => {
       const n = (s ? nm : nf)[v];
       mesh.count = n; mesh.userData.sh = sh[s][v]; mesh.visible = n > 0;
