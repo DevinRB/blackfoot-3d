@@ -78,6 +78,7 @@ def make_terrain():
     low = ndimage.percentile_filter(np.asarray(T), 15, 7)
     for w in W:
         m = contains_xy(w["g"].buffer(2), xs[None], zs[:, None])
+        rim = contains_xy(w["g"].buffer(7), xs[None], zs[:, None]) & ~m
         near = contains_xy(w["g"].buffer(STEP * 2.5), xs[None], zs[:, None])
         if not near.any():
             continue
@@ -93,6 +94,7 @@ def make_terrain():
             L = np.full(T.shape, np.percentile(sub[mm], 30) if mm.any() else np.nanmin(T[near]), "f4")
         lvl = np.where(near, np.where(np.isnan(lvl), L, np.fmin(lvl, L)), lvl)
         T = np.where(m, np.minimum(T, L - 1.2), np.where(near & ~m, np.maximum(T, np.nan_to_num(L, nan=-1e9) - 0.6), T))
+        T = np.where(rim & np.isfinite(L), np.minimum(T, L + 0.1), T)  # steep banks must not poke through the sheet
     np.save(WORK / "terrain.npy", T.astype("f4"))
     np.save(WORK / "water_level.npy", lvl)
     return T

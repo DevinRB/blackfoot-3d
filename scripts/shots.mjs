@@ -17,27 +17,26 @@ const only = arg('only', '').toString().split(',').filter(Boolean), sizes = arg(
 const out = arg('baseline', false) ? 'shots/baseline' : 'shots/latest', season = arg('season', 'summer');
 mkdirSync(out, { recursive: true });
 
-const srv = await serve('dist'), browser = await chromium.launch(CHROME), rows = [], problems = [];
+const srv = await serve('dist'), rows = [], problems = [];
 const views = VIEWS.filter(([n, id]) => !only.length || only.some((o) => n.includes(o) || id === o));
-// One page per size in parallel; each walks through the views so tile streaming and disposal are exercised too.
+// One browser per size in parallel; each walks through the views so tile streaming and disposal are exercised too.
 await Promise.all(sizes.map(async (sz) => {
-  const [width, height] = SIZES[sz], page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: +arg('scale', 1), hasTouch: sz !== 'desk', isMobile: sz !== 'desk' });
+  const browser = await chromium.launch(CHROME), [width, height] = SIZES[sz], page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: +arg('scale', 1), hasTouch: sz !== 'desk', isMobile: sz !== 'desk' });
   page.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|swiftshader|GroupMarker/i.test(m.text()))) problems.push(`${sz}: ${m.text().slice(0, 400)}`); });
   page.on('pageerror', (e) => problems.push(`${sz}: ${e.message}`));
   await page.goto(`${srv.url}?tier=${tier}&debug=${arg('debug', 0)}`);
   await page.waitForFunction(() => window.__app, null, { timeout: 120000 });
+  await page.evaluate(() => window.__app.fast());
   for (const [name, id, hour] of views) {
     await page.evaluate(([i, h, s]) => { window.__app.setTime(h, s); window.__app.go(i); }, [id, hour, season]);
-    await page.waitForTimeout(400);
-    await page.waitForFunction(() => window.__app.settled, null, { timeout: 120000, polling: 200 });
+    await page.waitForFunction(() => window.__app.settled, null, { timeout: 120000, polling: 100 });
     await page.screenshot({ path: `${out}/${name}-${sz}.jpg`, type: 'jpeg', quality: 82 });
     const s = await page.evaluate(() => window.__app.stats);
     rows.push({ view: name, size: sz, calls: s.calls, tris: s.tris, gpuMB: Math.round(s.mem.total / 1e6), tiles: s.tiles });
   }
   problems.push(...(await page.evaluate(() => window.__app.errors())).map((e) => `${sz}: app ${e}`));
-  await page.close();
+  await browser.close();
 }));
-await browser.close();
 srv.close();
 rows.sort((a, b) => (a.view + a.size < b.view + b.size ? -1 : 1));
 console.table(rows);

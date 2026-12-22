@@ -26,6 +26,17 @@ vec4 nz(vec2 p){ return texture2D(uNoise, p); }`;
 const SNOW = `
 float snowAt(vec2 p, float amt){ float n = nz(p * 0.021).r * 0.55 + nz(p * 0.13).g * 0.45; return smoothstep(0.62 - amt * 0.45, 0.74 - amt * 0.3, n + 0.12) * uSnow; }`;
 
+/** Aerial greens are cold and hazy, and cast shadows leave dark teal stains. Pull both towards sunlit grass. */
+const LAWN = `
+vec3 lawn(vec3 g, float near){
+  float l = dot(g, vec3(0.3, 0.6, 0.1));
+  float k = smoothstep(-0.004, 0.035, g.g - max(g.r, g.b));
+  float stain = smoothstep(0.0, 0.02, max(g.g, g.b) - g.r) * (1.0 - smoothstep(0.05, 0.12, l));
+  k = max(k, stain * near);
+  float l2 = mix(l, max(l, 0.055 + l * 0.35), near);
+  return mix(g, l2 * vec3(0.98, 1.2, 0.50) * 1.12, k * 0.75);
+}`;
+
 /** Photo ground colour with close-range detail: grass blades where it is green, grit where it is not. */
 export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: number, sz: number, far: boolean): THREE.MeshLambertMaterial {
   const m = lambert(far ? 'ground-far' : 'ground', { color: 0xffffff }, (s) => {
@@ -36,14 +47,13 @@ export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: n
       bool hid(){ int i = int(aTile + 0.5); return texelFetch(uMask, ivec2(i % ${NX}, i / ${NX}), 0).r > 0.5; }` : ''));
     V(s, '#include <begin_vertex>', WORLD_P);
     if (far) V(s, '#include <project_vertex>', '#include <project_vertex>\nif (hid()) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');
-    Fr(s, '#include <common>', `#include <common>\nuniform sampler2D uG; uniform vec4 uB;` + NOISE + SNOW);
+    Fr(s, '#include <common>', `#include <common>\nuniform sampler2D uG; uniform vec4 uB;` + NOISE + SNOW + LAWN);
     Fr(s, '#include <map_fragment>', `
       vec2 guv = (vW.xz - uB.xy) * uB.zw;
       vec3 g = texture2D(uG, guv).rgb;
       float dist = length(vW - cameraPosition);
       float green = smoothstep(-0.004, 0.035, g.g - max(g.r, g.b));
-      float gl = dot(g, vec3(0.3, 0.6, 0.1));
-      g = mix(g, gl * vec3(0.96, 1.18, 0.50) * 1.12, green * 0.72);   // aerial greens are cold and hazy
+      g = lawn(g, ${far ? '0.0' : '1.0'});
       ${far ? '' : `
       vec4 n1 = nz(vW.xz * 0.9), n2 = nz(vW.xz * 0.17), n3 = nz(vW.xz * 0.043);
       float nearK = 1.0 - smoothstep(12.0, 70.0, dist);
@@ -76,7 +86,7 @@ export function decalMaterial(): THREE.MeshLambertMaterial {
         g *= mix(1.0, 0.8 + 0.4 * n1.b, nearK) * (0.86 + 0.28 * n2.g);
         g = mix(vec3(dot(g, vec3(0.3, 0.55, 0.15))), g, 0.3) * 0.70;   // aerial photos show asphalt too bright and pink
         float cr = abs(nz(vW.xz * 0.013 + 0.37).g - 0.5 + (nz(vW.xz * 0.21).g - 0.5) * 0.035);   // sealed cracks
-        g *= mix(1.0, 0.66, (1.0 - smoothstep(0.003, 0.008, cr)) * (1.0 - smoothstep(14.0, 60.0, dist)));
+        g *= mix(1.0, 0.76, (1.0 - smoothstep(0.002, 0.006, cr)) * smoothstep(0.48, 0.54, nz(vW.zx * 0.029).g) * (1.0 - smoothstep(14.0, 60.0, dist)));
         sn = vCls == 4.0 ? 0.18 : 0.4;
       } else if (vCls == 5.0 || vCls == 2.0 || vCls == 12.0) {
         g *= mix(1.0, 0.88 + 0.24 * n1.b, nearK) * (0.92 + 0.16 * n2.g);
@@ -191,10 +201,10 @@ export function apronMaterial(map: THREE.Texture): THREE.MeshLambertMaterial {
     s.uniforms.uG = { value: map };
     V(s, '#include <common>', WORLD_V);
     V(s, '#include <begin_vertex>', WORLD_P);
-    Fr(s, '#include <common>', `#include <common>\nuniform sampler2D uG;` + NOISE);
+    Fr(s, '#include <common>', `#include <common>\nuniform sampler2D uG;` + NOISE + LAWN);
     Fr(s, '#include <map_fragment>', `
       if (vW.x > ${X0 + 5}.0 && vW.x < ${X1 - 5}.0 && vW.z > ${Z0 + 5}.0 && vW.z < ${Z1 - 5}.0) discard;
-      vec3 g = texture2D(uG, (vW.xz + ${r}.0) / ${2 * r}.0).rgb;
+      vec3 g = lawn(texture2D(uG, (vW.xz + ${r}.0) / ${2 * r}.0).rgb, 0.0);
       diffuseColor.rgb = mix(g, vec3(0.78, 0.81, 0.86), uSnow * 0.8);`);
   });
 }

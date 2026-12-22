@@ -61,12 +61,13 @@ export class TreeLayer implements Layer {
           gl_PointSize = clamp(d * uScale / vF, 1.0, 200.0); vAsp = aSz.y * 2.0 / d; vC = aCol.rgb; vConif = aCol.a;
         }`,
       fragmentShader: `
-        uniform vec3 uSun, fogColor, uSunC, uAmb; uniform float fogNear, fogFar, uSnow; varying vec3 vC; varying float vConif, vF, vAsp;
+        uniform sampler2D uNoise; uniform vec3 uSun, fogColor, uSunC, uAmb; uniform float fogNear, fogFar, uSnow; varying vec3 vC; varying float vConif, vF, vAsp;
         void main(){
           vec2 p = gl_PointCoord * 2.0 - 1.0; p.y = -p.y;
           float w = vConif > 0.5 ? vAsp * (0.52 - 0.5 * p.y) : vAsp;
           vec2 q = vec2(p.x / max(w, 0.05), vConif > 0.5 ? p.y * 0.4 : p.y);
           float r2 = vConif > 0.5 ? abs(q.x) : dot(q, q);
+          r2 += (texture2D(uNoise, gl_PointCoord * 0.13 + vC.rg * 9.0).b - 0.42) * 1.1 * min(1.0, r2 * 1.4);
           if (r2 > 1.0) discard;
           if (uSnow > 0.5 && vConif < 0.5 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > 0.45) discard;
           vec3 n = normalize(vec3(q.x, q.y * 0.8 + 0.35, sqrt(max(0.05, 1.0 - min(r2, 1.0)))));

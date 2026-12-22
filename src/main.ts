@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './ui/style.css';
-import { BUDGET, REGION, START, TIERS, type Mode, type Season, type Tier } from './config';
+import { BUDGET, REGION, START, STREAM, TIERS, type Mode, type Season, type Tier } from './config';
 import { Controls } from './engine/controls';
 import { Environment, U } from './engine/env';
 import { fetchPack } from './engine/pack';
@@ -225,9 +225,12 @@ async function start() {
 
   // Hooks for scripts/shots.mjs and scripts/budgets.mjs.
   (window as any).__app = {
-    get settled() { return idle > 8; }, get stats() { return { calls, tris, mem, tier: perf.tier, fps: perf.fps, tiles: streamer.slots.size, peakCalls, peakTris }; },
-    errors: () => [...errors, ...streamer.errors], report, go: (id: string) => go(PLACES.find((p) => p.id === id)!), places: PLACES, controls, world, setTime, select, renderer, region: REGION, scene, THREE,
+    get settled() { return idle > 4; }, get stats() { return { calls, tris, mem, tier: perf.tier, fps: perf.fps, tiles: streamer.slots.size, peakCalls, peakTris }; },
+    errors: () => [...errors, ...streamer.errors], report, go: (id: string) => { idle = 0; go(PLACES.find((p) => p.id === id)!); }, places: PLACES, controls, world, setTime, select, renderer, region: REGION, scene, THREE,
     resetPeak() { peakCalls = peakTris = 0; },
+    /** Software rendering gives a few frames a second, so scripts lift the per-frame build limit. */
+    fast() { STREAM.buildMsPerFrame = 400; STREAM.concurrency = 12; },
+    unsettle() { idle = 0; }, loseContext: () => renderer.forceContextLoss(), restoreContext: () => renderer.forceContextRestore(),
   };
 }
 start().catch((e) => { note(e.message); console.error(e); });

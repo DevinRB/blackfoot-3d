@@ -64,7 +64,7 @@ function pole(k: Mesher, x: number, y: number, z: number, kind: string) {
 
 const ATLAS = { w: 2048, h: 1024, cw: 512, ch: 64 };
 
-/** Street-name signs at intersections. Names are from OSM; the exact corner is inferred. */
+/** Street-name signs at intersections, about 1.5 times real size so they can be read on a phone. Names are from OSM; the exact corner is inferred. */
 export class SignLayer implements Layer {
   readonly name = 'signs';
   private cv = document.createElement('canvas');
@@ -81,7 +81,7 @@ export class SignLayer implements Layer {
     this.cx.fillStyle = '#8b8f92'; this.cx.fillRect(0, 0, ATLAS.w, ATLAS.h);
     this.tex = new THREE.CanvasTexture(this.cv);
     this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = Math.max(4, aniso);
-    this.mat = new THREE.MeshLambertMaterial({ map: this.tex, emissiveMap: this.tex, emissive: 0x222222 });
+    this.mat = new THREE.MeshLambertMaterial({ map: this.tex, emissiveMap: this.tex, emissive: 0x4a4a4a });
   }
 
   /** Atlas cell for a name. Cells are reference counted so a name is never overwritten while visible. */
@@ -128,7 +128,7 @@ export class SignLayer implements Layer {
       }
       s.n.forEach(([text, a]: [string, number], i: number) => {
         const k = this.slot(text), u0 = ((k % 4) * ATLAS.cw + 2) / ATLAS.w, u1 = u0 + (ATLAS.cw - 4) / ATLAS.w, v1 = 1 - (((k / 4) | 0) * ATLAS.ch + 1) / ATLAS.h, v0 = v1 - (ATLAS.ch - 2) / ATLAS.h;
-        const dx = Math.cos(a), dz = Math.sin(a), L = 0.56, y0 = y + 2.72 + i * 0.16, h = 0.15;
+        const dx = Math.cos(a), dz = Math.sin(a), L = 0.86, y0 = y + 2.5 + i * 0.25, h = 0.235;
         for (const q of [1, -1]) { // both faces read left to right
           const X = dx * q, Z = dz * q, nx = -Z, nz = X, o = 0.012;
           quad([x - X * L + nx * o, y0, z - Z * L + nz * o], [x + X * L + nx * o, y0, z + Z * L + nz * o], [x + X * L + nx * o, y0 + h, z + Z * L + nz * o], [x - X * L + nx * o, y0 + h, z - Z * L + nz * o], [nx, 0, nz], [u0, v0, u1, v1]);

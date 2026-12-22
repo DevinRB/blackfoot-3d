@@ -141,7 +141,7 @@ function treeMaterial(tex: THREE.Texture, conif: boolean): THREE.MeshLambertMate
         transformed.x += sin(uTime * 1.3 + ip.x * 0.3 + position.y * 4.0) * sw; transformed.z += cos(uTime * 1.1 + ip.z * 0.3) * sw;`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifdef FLIP_SIDED\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D uF, uNoise; uniform float uSnow; varying vec3 vK, vTint, vW; varying vec2 vF;`)
+      uniform sampler2D uF, uNoise; uniform float uSnow, uNight; varying vec3 vK, vTint, vW; varying vec2 vF;`)
       .replace('#include <map_fragment>', `
         vec3 g; float wood = step(vK.x, 0.5);
         if (vK.x < 0.5) g = vec3(0.105, 0.082, 0.062) * vK.z;
@@ -153,7 +153,11 @@ function treeMaterial(tex: THREE.Texture, conif: boolean): THREE.MeshLambertMate
           vec3 leaf = vTint * (0.5 + 0.75 * a) * vK.z;
           ${conif ? `g = mix(leaf, vec3(0.78, 0.81, 0.86), uSnow * smoothstep(0.45, 0.75, texture2D(uNoise, vW.xz * 0.3 + vW.y * 0.21).g + vK.z * 0.12) * 0.8);` : `g = mix(leaf, vec3(0.13, 0.108, 0.09), uSnow);`}
         }
-        diffuseColor.rgb = g;`)
+        diffuseColor.rgb = g;
+        lit = g * (1.0 - wood) * (1.0 - uNight);`)
+      // Sunlight scattered through leaves, so shaded sides stay green instead of black.
+      .replace('void main() {', 'vec3 lit;\nvoid main() {')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lit * vec3(0.62, 0.66, 0.42);')
       // Two-sided cards keep their outward normal; flipping would blacken half the crown.
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
