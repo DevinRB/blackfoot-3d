@@ -32,7 +32,7 @@ A full `shots` run takes minutes in the cloud: use `--only` while working. Look 
 ## Conventions
 
 - Local metres: +X east, -Z north, Y up (true elevation). Origin is the OSM place node. `src/geo.ts` and `pipeline/common.py` must agree; `tests/geo.test.ts` checks both against PROJ.
-- Never invent geometry silently. Every building has `tag` (sourced, inferred, handmade), `src` and `hs` (where the height came from). Wall colours, windows and doors are always guesses.
+- Never invent geometry silently. Every building has `tag` (sourced, inferred, handmade), `src` and `hs` (where the height came from). Wall colours, windows and doors are guesses unless `data/photo-details.json`, a street photo or a handmade model says otherwise.
 - The repository is public: no photo of a home, no list of house numbers. Refer to houses by building ID. `PHOTO:` in the code marks what waits for a photo.
 - No resident names or property records. No runtime map APIs or keys. `reference/` photos never reach `dist/`.
 - Decals (roads, walks) are cut to the terrain triangles in `tiles.py`. If the terrain step changes, `height()` there and `cell()` in `world.ts` must change together.
