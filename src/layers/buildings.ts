@@ -16,15 +16,25 @@ export class BuildingLayer implements Layer {
   selected: Building | null = null;
   constructor(private scene: THREE.Scene) {}
 
+  private units = new Map<string, Unit>();
+  /** Wall colours chosen on this device, by building ID. They end up in the Report, not on a server. */
+  readonly mine: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem('bf3d.walls') ?? '{}'); } catch { return {}; } })();
+  paint(b: Building, colour: string | null) {
+    if (colour) this.mine[b.id] = colour; else delete this.mine[b.id];
+    try { localStorage.setItem('bf3d.walls', JSON.stringify(this.mine)); } catch { /* private mode: kept until reload */ }
+    for (const u of this.units.values()) if (u.js.b.includes(b)) { this.unload(u); for (const _ of this.load(u)); break; }
+  }
+
   *load(u: Unit): Generator<void> {
     if (u.kind !== 'tile') return;
     const list: Building[] = u.js.b;
     if (!list.length) return;
+    this.units.set(u.key, u);
     const k = new Mesher();
     for (let i = 0; i < list.length; i++) {
       k.bid = u8(list[i].id);
-      const b = list[i], custom = HANDMADE[b.id];
-      if (custom) { b.tag = 'handmade'; b.note = custom.note; }
+      const raw = list[i], own = this.mine[raw.id], b: Building = own ? { ...raw, wall: own } : raw, custom = HANDMADE[b.id];
+      if (custom) { raw.tag = 'handmade'; raw.note = custom.note; }
       if (custom) custom.build(k, b, u.ox, u.oz, u.js.base); else buildHouse(k, b, u.ox, u.oz, u.js.base);
       if (i % 6 === 5) yield;
     }
@@ -35,6 +45,7 @@ export class BuildingLayer implements Layer {
   }
   select(b: Building | null) { this.selected = b; U.uPick.value = b ? u8(b.id) : -1; }
   unload(u: Unit) {
+    this.units.delete(u.key);
     const m = this.m.get(u.key);
     if (m) { this.scene.remove(m); m.geometry.dispose(); this.m.delete(u.key); }
   }

@@ -5,7 +5,7 @@ export interface Place { id: string; name: string; note?: string; mode: Mode; x:
 const P = (group: string, id: string, name: string, lat: number, lon: number, az: number, dist: number, polar: number, note?: string): Place => ({ group, id, name, note, mode: 'orbit', ...toLocal(lon, lat), az, dist, polar });
 const L = (group: string, id: string, name: string, lat: number, lon: number, az: number, note?: string): Place => ({ group, id, name, note, mode: 'walk', ...toLocal(lon, lat), az, pitch: 0 });
 
-/** Teleport targets. Azimuth is the heading you face, in degrees. Landmark buildings are data-driven until M3 and M4. */
+/** Teleport targets. Azimuth is the heading you face, in degrees. Fair, museum and courthouse are data-driven until M4. */
 export const PLACES: Place[] = [
   L('Neighborhoods', 'a-street', 'W Harmony Dr, street', 43.196481, -112.322644, 178),
   L('Neighborhoods', 'a-east', 'E Harmony Dr, street', 43.196192, -112.319605, 180),
@@ -17,9 +17,10 @@ export const PLACES: Place[] = [
   P('City', 'river', 'Snake River and I-15', 43.1960, -112.3640, 40, 700, 66),
   P('City', 'airport', 'McCarley Field airport', 43.2095, -112.3500, 30, 900, 58),
   P('City', 'farm', 'Farmland edge', 43.1650, -112.3700, 60, 900, 68),
-  P('Landmarks', 'potato', 'Idaho Potato Museum', 43.18959, -112.34367, 45, 90, 68, 'data only, handmade in M3'),
-  L('Landmarks', 'historic', 'Historic downtown', 43.18868, -112.34486, 45, 'data only, handmade in M3'),
-  P('Landmarks', 'jensen', 'Jensen Grove', 43.2040, -112.3560, 25, 620, 66, 'data only, handmade in M3'),
+  P('Landmarks', 'potato', 'Idaho Potato Museum', 43.18955, -112.34378, 129, 48, 74),
+  P('Landmarks', 'historic', 'Historic downtown', 43.18950, -112.34450, 318, 105, 71),
+  P('Landmarks', 'jensen', 'Jensen Grove', 43.2040, -112.3560, 25, 620, 66),
+  P('Landmarks', 'pavilion', 'Jensen Grove pavilion', 43.20222, -112.35560, 332, 48, 76),
   P('Landmarks', 'fair', 'Eastern Idaho State Fair', 43.19717, -112.34167, 20, 420, 60, 'data only, handmade in M4'),
   P('Landmarks', 'museum', 'Bingham County Historical Museum', 43.18857, -112.34125, 30, 80, 68, 'data only, handmade in M4'),
   P('Landmarks', 'court', 'Bingham County Courthouse', 43.19443, -112.34445, 30, 130, 66, 'data only, handmade in M4'),

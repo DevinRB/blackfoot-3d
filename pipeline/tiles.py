@@ -16,7 +16,7 @@ import mapbox_earcut as earcut
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from shapely import intersection as sh_inter, prepare
+from shapely import intersection as sh_inter, points, prepare
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import substring, unary_union
 from shapely.strtree import STRtree
@@ -30,6 +30,10 @@ LIFT = dict(dirt=.02, canal=.02, pitch=.02, parking=.03, drive=.05, service=.04,
 DEF_RGB = dict(dirt=(150, 135, 112), parking=(118, 116, 114), drive=(172, 168, 160), service=(124, 121, 118), road=(112, 110, 109),
                walk=(178, 174, 166), curb=(176, 173, 166), ballast=(122, 114, 106), rail=(92, 80, 72), canal=(62, 84, 82),
                pitch=(84, 118, 62), runway=(120, 119, 117))
+RAMP = 1.2  # metres over which kerbs and walks sink to driveway level beside an opening
+FOOT = dict(curbR=.055, walkR=.052)  # height they sink to
+CLS.update(curbR=CLS["curb"], walkR=CLS["walk"])
+LIFT.update(curbR=LIFT["curb"], walkR=LIFT["walk"])
 WHITE, YELLOW = (226, 226, 220), (206, 168, 60)
 
 
@@ -219,11 +223,17 @@ def prep_vectors():
         # dropped kerb where a driveway crosses it
         items["drive"].append((p, c))
     DU = unary_union([p for p, _ in drvU])
-    items["walk"] = [(W.difference(DU.buffer(0.01)), DEF_RGB["walk"]), ]
+    # The last stretch of kerb or walk beside each opening is its own piece, so that it can slope down
+    W1 = W.difference(DU.buffer(0.01))
+    near = DU.buffer(RAMP)
+    items["walk"], items["walkR"] = [(W1.difference(near), DEF_RGB["walk"])], [(W1.intersection(near), DEF_RGB["walk"])]
     items["drive"].append((W.intersection(DU), DEF_RGB["walk"]))
     items["drive"] = [(minus(p, W) if i < len(drvU) else p, c) for i, (p, c) in enumerate(items["drive"])]
     cut = unary_union([p.buffer(1.0) for p, _ in drvU]).union(US.buffer(0.6))
-    items["curb"] = [(C.difference(cut), DEF_RGB["curb"])]
+    # Kerbs also run out where they meet a road that has none
+    bare = unary_union([p for p in parts(U.difference(curbroads.buffer(0.3))) if p.area > 4])
+    C1, near = C.difference(cut), cut.union(bare).buffer(RAMP)
+    items["curb"], items["curbR"] = [(C1.difference(near), DEF_RGB["curb"])], [(C1.intersection(near), DEF_RGB["curb"])]
     items["drive"].append((C.intersection(cut), DEF_RGB["curb"]))
     items["dirt"] = [(minus(r["L"].buffer(r["width"] / 2), allroad), r["rgb"]) for r in dirt]
     items["canal"] = [(minus(LineString(c["line"]).buffer(c["width"] / 2), allroad), DEF_RGB["canal"]) for c in F["canals"]]
@@ -270,7 +280,18 @@ def prep_vectors():
             marks.append((L.buffer(.08, cap_style="flat"), YELLOW))
     items["mark"] = marks
     # Sports pitches keep their photo colour; nothing is drawn for them.
-    return dict(items), [dict(rgb=r["rgb"], L=r["L"]) for r in roads if not r["bridge"]], F
+    return dict(items), [dict(rgb=r["rgb"], L=r["L"]) for r in roads if not r["bridge"]], F, dict(curbR=parts(cut.union(bare)), walkR=parts(DU))
+
+
+def lift(cls, v):
+    """Height above ground of decal vertices. Ramp pieces rise with distance from the opening they lead to."""
+    if cls not in FOOT:
+        return np.full(len(v), LIFT[cls])
+    t = OPEN[cls]
+    (i, _), d = t.query_nearest(points(v), return_distance=True, all_matches=False)
+    o = np.zeros(len(v))
+    o[i] = d
+    return FOOT[cls] + (LIFT[cls] - FOOT[cls]) * np.clip(o / RAMP, 0, 1)
 
 
 def slice_tile(a):
@@ -299,7 +320,7 @@ def slice_tile(a):
                         cen = s.representative_point()
                         # height plane of the owning triangle
                         y = height(T, np.clip(v[:, 0], cen.x - STEP, cen.x + STEP), v[:, 1])
-                        P.append(np.column_stack([v[:, 0] - x0, y + LIFT[cls], v[:, 1] - z0]))
+                        P.append(np.column_stack([v[:, 0] - x0, y + lift(cls, v), v[:, 1] - z0]))
                         c = np.empty((len(v), 4), "u1")
                         c[:, :3] = rgb if rgb is not None else GRID.color(cen.x, cen.y)
                         c[:, 3] = CLS[cls]
@@ -311,14 +332,25 @@ def slice_tile(a):
                         ff = np.where(up[:, None], ff[:, ::-1], ff)
                         I.append(ff.ravel() + n)
                         n += len(v)
-                if cls in ("walk", "curb"):  # vertical faces so kerbs read as raised
+                if cls in ("walk", "curb", "walkR", "curbR"):  # vertical faces so kerbs read as raised
                     for r in (p.exterior, *p.interiors):
                         q = np.array(r.segmentize(STEP).coords)
                         edge = (np.isclose(q[:-1] % TILE, 0).any(1) & np.isclose(q[1:] % TILE, 0).any(1) & (np.isclose(q[:-1], q[1:]).any(1)))
                         y = height(T, q[:, 0], q[:, 1])
                         m = len(q)
-                        top_ = np.column_stack([q[:, 0] - x0, y + LIFT[cls], q[:, 1] - z0])
-                        bot = top_ - [0, LIFT[cls] + .02, 0]
+                        up = lift(cls, q)
+                        if cls in FOOT:  # no face where the ramp meets the full kerb or the driveway
+                            for lv in (FOOT[cls], LIFT[cls]):
+                                e = np.abs(up - lv) < .003
+                                edge |= e[:-1] & e[1:]
+                        elif OPEN.get(cls + "R"):
+                            i, d = OPEN[cls + "R"].query_nearest(points(q), return_distance=True, all_matches=False)
+                            o = np.zeros(m)
+                            o[i[0]] = d
+                            e = np.abs(o - RAMP) < .02
+                            edge |= e[:-1] & e[1:]
+                        top_ = np.column_stack([q[:, 0] - x0, y + up, q[:, 1] - z0])
+                        bot = np.column_stack([q[:, 0] - x0, y - .02, q[:, 1] - z0])
                         P += [top_, bot]
                         c = np.empty((2 * m, 4), "u1")
                         c[:, :3], c[:, 3] = np.array(rgb) * 0.82, CLS[cls]
@@ -338,9 +370,10 @@ class RoadColor:
         return s.r[int(s.t.nearest(Point(x, z)))]["rgb"]
 
 
-def _init(roads):
-    global GRID
+def _init(roads, opens):
+    global GRID, OPEN
     GRID = RoadColor(roads)
+    OPEN = {k: STRtree(v) for k, v in opens.items() if v}
 
 
 def split_items(items):
@@ -428,12 +461,15 @@ def plausible_fences(fences, F, B):
     """Drop lidar runs that are more likely parked vehicles: on parking or roadway, or short and touching nothing."""
     pave = STRtree([Polygon(a["rings"][0]).buffer(0) for a in F["areas"] if a["kind"] == "parking"]
                    + [LineString(r["line"]).buffer(r["width"] / 2 - 0.5) for r in F["roads"] if not r["tunnel"]])
+    # A run along the kerb in front of a shop is a row of parked cars, not a fence.
+    shops = STRtree([Polygon(b["ring"]) for b in B if b["use"] == "large"])
+    street = STRtree([LineString(r["line"]).buffer(r["width"] / 2 + 5) for r in F["roads"] if r["cls"] in ("primary", "secondary", "tertiary", "residential", "unclassified") and not r["tunnel"]])
     L = [LineString([f["a"], f["b"]]) for f in fences]
     T, H = STRtree(L), STRtree([Polygon(b["ring"]) for b in B])
     out = []
     for f, l in zip(fences, L):
         m = l.interpolate(0.5, normalized=True)
-        if len(pave.query(m, "intersects")):
+        if len(pave.query(m, "intersects")) or (len(shops.query(m, "dwithin", 7)) and len(street.query(m, "intersects"))):
             continue
         if l.length < 9 and len(T.query(l, "dwithin", 2.5)) < 2 and not len(H.query(l, "dwithin", 2.5)):
             continue
@@ -507,7 +543,7 @@ def bridges(F, T):
 def main():
     ensure(OUT / "t"); ensure(OUT / "c")
     T = make_terrain()
-    items, roads, F = prep_vectors()
+    items, roads, F, opens = prep_vectors()
     print("vectors ready", flush=True)
     sp = split_items(items)
     print("split into", len(sp), "tiles", flush=True)
@@ -524,9 +560,13 @@ def main():
     tk = lambda x, z: (math.floor(x / TILE), math.floor(z / TILE))
     per = defaultdict(lambda: dict(b=[], t=[], f=[], s=[], p=[]))
     ways = STRtree([LineString(r["line"]) for r in F["roads"] if r["cls"] not in ("motorway", "motorway_link", "track", "service") and not r["tunnel"]])
+    f = ROOT / "data" / "street-walls.json"  # from street.py; hand corrections win
+    street = json.loads(f.read_text()) if f.exists() else {}
     for b in B:
         b["c"] = [round(float(v), 1) for v in Polygon(b["ring"]).representative_point().coords[0]]
         o = {k: b[k] for k in ("id", "tag", "src", "hs", "h", "y", "ymin", "use", "kind", "ang", "ring", "rgb", "area") if k in b}
+        if b["id"] in street and not b.get("wall"):
+            o["wall"], o["ws"] = street[b["id"]]["c"], "street photo"
         for k in ("parts", "name", "outline", "hn", "wall", "note"):
             if b.get(k):
                 o[k] = b[k]
@@ -536,7 +576,10 @@ def main():
             if "door" in d:
                 o["door"] = d["door"]
         per[tk(*b["c"])]["b"].append(o)
+    clear = np.array(ov.get("clear", [])).reshape(-1, 3)
     for t in trees:
+        if len(clear) and (np.hypot(clear[:, 0] - t[0], clear[:, 1] - t[1]) < clear[:, 2]).any():
+            continue
         per[tk(t[0], t[1])]["t"].append(t)
     for f in fences:
         per[tk((f["a"][0] + f["b"][0]) / 2, (f["a"][1] + f["b"][1]) / 2)]["f"].append(f)
@@ -547,7 +590,7 @@ def main():
     W = water_bodies(F, None)
     lvl = np.load(WORK / "water_level.npy")
     br = bridges(F, T)
-    with Pool(workers(), _init, (roads,)) as P:
+    with Pool(workers(), _init, (roads, opens)) as P:
         res = {t: r for t, *r in P.imap_unordered(slice_tile, [((x, z), {k: v for k, v in sp.get((x, z), {}).items()}) for z in range(TZ0, TZ1 + 1) for x in range(TX0, TX1 + 1)], chunksize=2)}
     idx, size = {}, 0
     for z in range(TZ0, TZ1 + 1):

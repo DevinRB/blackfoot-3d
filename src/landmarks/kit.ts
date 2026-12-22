@@ -95,10 +95,14 @@ export class Frame {
       const t = ((i % n) / n) * Math.PI * 2, q = a0 + ((Math.PI / 2 - a0) * j) / rows, k = 1 + wob * Math.sin(i * 2.4 + j * 1.7) * (j < rows ? 1 : 0), dip = j === 0 ? wob * 2.2 * Math.sin((i % n) * 2.6) * ry : 0;
       return this.p(x + Math.cos(t) * Math.cos(q) * rx * k, y + Math.sin(q) * ry + dip, out - Math.sin(t) * Math.cos(q) * rz * k, i / n, j / rows);
     };
-    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
-      const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-      this.m.poly(j === rows - 1 ? q.slice(0, 3) : q, c, S.plain);
-    }
+    // Shared vertices with smooth normals: the one thing here that should not look faceted
+    const m = this.m, id: number[][] = [];
+    for (let j = 0; j <= rows; j++) id.push(Array.from({ length: n + 1 }, (_, i) => {
+      const p = at(i, j), t = ((i % n) / n) * Math.PI * 2, q = a0 + ((Math.PI / 2 - a0) * j) / rows;
+      const nx = (Math.cos(t) * Math.cos(q)) / rx, ny = Math.sin(q) / ry, no = (-Math.sin(t) * Math.cos(q)) / rz, l = Math.hypot(nx, ny, no);
+      return m.vert(p[0], p[1], p[2], (this.e[0] * nx + this.n[0] * no) / l, ny / l, (this.e[1] * nx + this.n[1] * no) / l, c, S.plain, 0, 0);
+    }));
+    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { m.tri(id[j][i], id[j][i + 1], id[j + 1][i + 1]); if (j < rows - 1) m.tri(id[j][i], id[j + 1][i + 1], id[j + 1][i]); }
   }
   /** Picnic table, 1.8 m long. */
   table(x: number, out: number, col = '#8b6a4c') {

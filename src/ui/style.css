@@ -35,6 +35,10 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 28px; background: var
 .card { left: calc(8px + var(--l)); right: calc(8px + var(--r)); bottom: calc(34px + var(--b)); max-width: 400px; padding: 10px 14px 12px; }
 .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 1px 12px; margin: 4px 0 0; }
 .card dt { color: var(--muted); } .card dd { margin: 0; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.walls { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.walls .pick, .walls button { position: relative; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; border: 0; padding: 0; background: none; color: var(--accent); cursor: pointer; }
+.walls .pick input { width: 28px; height: 20px; min-height: 0; margin-left: 8px; padding: 0; border: 1px solid var(--line, #ccc); border-radius: 0; background: none; }
+.walls .pick input::before { content: ''; position: absolute; inset: 0; }
 .card .row { min-height: 36px; } .card .row button { border: 0; padding: 0; background: none; color: var(--accent); }
 .tag { display: inline-block; border: 1px solid var(--accent); color: var(--accent); padding: 0 6px; }
 .attr { position: absolute; right: calc(8px + var(--r)); bottom: calc(6px + var(--b)); min-height: 0; padding: 3px 6px; font: 400 10.5px/1.4 var(--mono); border: 0; background: rgba(241,242,242,.86); color: var(--text); max-width: calc(100vw - 16px); text-align: right; }

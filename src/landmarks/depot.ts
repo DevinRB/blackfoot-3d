@@ -9,7 +9,7 @@ import { buildHouse } from '../engine/house';
 import { S } from '../engine/surfaces';
 import { Facade, Frame, signUv } from './kit';
 
-const STONE = '#a8937f', QUOIN = '#bfae9a', EAVE = '#e9e7e0';
+const STONE = '#bba894', QUOIN = '#cfc0ae', EAVE = '#e9e7e0';
 
 export function buildDepot(m: Mesher, b: Building, ox: number, oz: number, base: number) {
   buildHouse(m, b, ox, oz, base, { bare: true, wall: S.ashlar, colour: STONE, overhang: 1.25 });

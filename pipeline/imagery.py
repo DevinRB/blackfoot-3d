@@ -56,23 +56,33 @@ def _shift(a, dr, dc):
     return o
 
 
+DECL = 22.7  # solar declination on 7 June 2021, the day of the NAIP flight
+
+
+def sun_at(h):
+    """(azimuth, elevation) in degrees at hour angle h (deg, morning negative). The date is known, so time is the only unknown."""
+    la, de, h = np.radians(LAT0), np.radians(DECL), np.radians(h)
+    el = np.arcsin(np.sin(la) * np.sin(de) + np.cos(la) * np.cos(de) * np.cos(h))
+    az = np.arctan2(-np.sin(h) * np.cos(de), np.cos(la) * np.sin(de) - np.sin(la) * np.cos(de) * np.cos(h))
+    return np.degrees(az) % 360, np.degrees(el)
+
+
 def fit_sun(rgb, top):
-    """Sun direction of the NAIP photo under this block (photos come from different flight lines).
-    Matches predicted shadows to dark pixels at 1 m. Returns (azimuth, elevation, IoU)."""
+    """Time of the photo under this block (flight lines differ), as (hour angle, correlation of predicted shadow with darkness)."""
     t = np.maximum(top[::2, ::2], 0)
     g = ndimage.uniform_filter(rgb[..., :3].mean(2), 2)[::2, ::2]
-    low = top[::2, ::2] < 0.7
+    low = (top[::2, ::2] < 0.7) & (g > 0)
     if low.sum() < 1000 or (t > 3).mean() < 0.004:
         return None
-    dark = low & (g < np.percentile(g[low], 100 * min(0.2, 1.2 * (t > 3).mean() + 0.01)))
-    best = (0, 0, 0)
-    for az in range(80, 175, 12):
-        for el in (40, 48, 56, 64):
-            m = cast_shadow(t, az, el, 15, 1.0) & low
-            s = (m & dark).sum() / max(1, (m | dark).sum())
-            if s > best[2]:
-                best = (az, el, float(s))
-    return best
+    d = -np.log(np.maximum(g, 8) / np.maximum(ndimage.uniform_filter(g, 61), 8))[low]
+    d = np.clip(d, -1, 1.2)
+
+    def score(h):
+        m = cast_shadow(t, *sun_at(h), 15, 1.0)[low]
+        return float(np.corrcoef(m, d)[0, 1]) if m.any() else 0
+    best = max((score(h), h) for h in range(-75, 61, 6))
+    best = max([best, *((score(best[1] + k), best[1] + k) for k in (-4, -2, 2, 4))])
+    return best[1], best[0]
 
 
 def pushpull(rgb, w):
@@ -90,33 +100,60 @@ def pushpull(rgb, w):
     return rgb * w[..., None] + up * (1 - w[..., None])
 
 
-def _albedo(rc):
+def _block(rc):
     r, c = rc
-    pad = 60
-    r0, r1, c0, c1 = max(0, r - pad), min(H, r + CH + pad), max(0, c - pad), min(W, c + CH + pad)
-    rgb = np.asarray(np.load(WORK / "naip.npy", mmap_mode="r")[r0:r1, c0:c1]).astype("f4")
-    top = np.asarray(np.load(WORK / "top.npy", mmap_mode="r")[r0:r1, c0:c1])
-    fit = fit_sun(rgb, top)
-    az, el = fit[:2] if fit and fit[2] > 0.15 else (110, 52)
-    tall = ndimage.binary_dilation(ndimage.binary_opening(top > 1.2), iterations=2)
+    pad = 100
+    s = slice(max(0, r - pad), min(H, r + CH + pad)), slice(max(0, c - pad), min(W, c + CH + pad))
+    return s, np.asarray(np.load(WORK / "naip.npy", mmap_mode="r")[s]).astype("f4"), np.asarray(np.load(WORK / "top.npy", mmap_mode="r")[s])
+
+
+def _fit(rc):
+    _, rgb, top = _block(rc)
+    return fit_sun(rgb, top)
+
+
+def _albedo(a):
+    (r, c), h = a
+    s, rgb, top = _block((r, c))
+    r0, c0 = s[0].start, s[1].start
     lum = rgb[..., :3].mean(2)
-    sh = ndimage.binary_dilation(cast_shadow(np.where(top > 1.2, top, 0), az, el), iterations=1)
-    local = ndimage.uniform_filter(lum, 81)
-    bad = tall | (sh & (lum < local * 0.98)) | (lum == 0)
-    # Hidden ground (under trees and roofs) is far more often lawn or soil than pavement, so paved
-    # pixels count little as fill sources. Fully paved areas still fill with pavement.
+    # Anything standing, widened by the lean of tall things in the photo
+    up = ndimage.median_filter(top, 3) > 1.0
+    tall = ndimage.binary_dilation(up, iterations=2) | ndimage.binary_dilation(ndimage.binary_opening(top > 2.5), iterations=3)
+    sh = ndimage.binary_dilation(cast_shadow(np.where(top > 1.0, top, 0), *sun_at(h)), iterations=2)
     nd = (rgb[..., 3] - rgb[..., 0]) / (rgb[..., 3] + rgb[..., 0] + 1)
     sat = rgb[..., :3].max(2) - rgb[..., :3].min(2)
-    paved = (nd < 0.06) & (sat < 30)
-    lawn = np.clip((nd - 0.02) / 0.2, 0.06, 1) * np.clip((lum / np.maximum(local, 1) - 0.45) / 0.3, 0.05, 1)
-    src = np.where(bad, 0.0, np.where(paved, 0.01, lawn)).astype("f4")
+    green = nd > 0.1
+    open_ = ~tall & ~sh & (lum > 0)
+
+    def typical(m):  # brightness of sunlit open ground of one kind, nearby
+        w = (m & open_).astype("f4")
+        f = lambda v: ndimage.uniform_filter(ndimage.uniform_filter(v, 121), 61)
+        q = lum[m & open_]
+        base = float(np.median(q)) if len(q) > 50 else float(np.median(lum))
+        return (f(lum * w) + base * 0.02) / (f(w) + 0.02)
+    ref = np.where(green, typical(green), typical(~green))
+    # Predicted shadow, unless plainly sunlit; and dark patches beside tall things that the prediction missed
+    near = ndimage.binary_dilation(tall, iterations=10)
+    dark = ndimage.binary_opening((lum < ref * 0.66) & near)
+    bad = tall | (sh & (lum < ref * 0.88)) | ndimage.binary_dilation(dark, iterations=1) | (lum == 0)
+    # Hidden ground (under trees and roofs) is far more often lawn or soil than pavement, so pavement only
+    # counts where there is nothing else around. Pixels touching the mask are mixed, so they do not count.
+    clean = ~ndimage.binary_dilation(bad, iterations=1)
+    paved = (nd < 0.06) & (sat < 34)
+    even = np.clip(1.5 - np.abs(np.log(np.maximum(lum, 1) / ref)) * 3, 0.02, 1)
+    src = np.where(clean, np.where(paved | (lum > ref * 1.4), 1e-5, np.clip((nd - 0.02) / 0.2, 0.05, 1) * even), 0).astype("f4")
     fillc = pushpull(rgb[..., :3], src)
-    o = np.where(bad[..., None], fillc, rgb[..., :3])
-    o = np.where(bad[..., None], ndimage.gaussian_filter(o, (1.5, 1.5, 0)), o)
+    fillc = ndimage.gaussian_filter(fillc, (3, 3, 0))
+    # Soft edge, and a little of the lawn's own grain so filled areas do not look airbrushed
+    rng = np.random.default_rng(r * 7919 + c)
+    grain = ndimage.gaussian_filter(rng.standard_normal(lum.shape), 1.1) * 9 + ndimage.gaussian_filter(rng.standard_normal(lum.shape), 5) * 26
+    fillc = fillc * (1 + np.clip(grain, -8, 8) / 100)[..., None]
+    k = np.maximum(ndimage.gaussian_filter(bad.astype("f4"), 1.6), bad)[..., None]
+    o = rgb[..., :3] * (1 - k) + fillc * k
     out = np.load(WORK / "albedo.npy", mmap_mode="r+")
     out[r:r + CH, c:c + CH] = np.clip(o[r - r0:r - r0 + CH, c - c0:c - c0 + CH], 0, 255)
     out.flush()
-    return fit
 
 
 def main():
@@ -127,11 +164,23 @@ def main():
     clean()
 
 
-def clean():
+def clean(only=None):
+    """only: (x0, z0, x1, z1) limits the work to blocks touching that box, for trying things out."""
+    rc = [(r, c) for r in range(0, H, CH) for c in range(0, W, CH)]
+    if only:
+        rc = [(r, c) for r, c in rc if X0 + c / 2 < only[2] and X0 + (c + CH) / 2 > only[0] and Z0 + r / 2 < only[3] and Z0 + (r + CH) / 2 > only[1]]
     with Pool(workers()) as P:
-        fits = P.map(_albedo, [(r, c) for r in range(0, H, CH) for c in range(0, W, CH)], chunksize=2)
-    good = [f for f in fits if f and f[2] > 0.15]
-    print(f"NAIP shadow direction fitted for {len(good)}/{len(fits)} blocks, median IoU {np.median([f[2] for f in good]):.2f}")
+        fits = P.map(_fit, rc, chunksize=2)
+        good = {q: f for q, f in zip(rc, fits) if f and f[1] > 0.12}
+        # A block with few shadows takes the time of its best neighbours
+        def hour(q):
+            if q in good:
+                return good[q][0]
+            n = sorted(good, key=lambda g: abs(g[0] - q[0]) + 2 * abs(g[1] - q[1]))[:3]
+            return float(np.median([good[g][0] for g in n])) if n else -20
+        P.map(_albedo, [(q, hour(q)) for q in rc], chunksize=2)
+    print(f"photo time fitted for {len(good)}/{len(rc)} blocks, median correlation {np.median([f[1] for f in good.values()]):.2f}, hour angles",
+          sorted({f[0] for f in good.values()}))
 
 
 if __name__ == "__main__":

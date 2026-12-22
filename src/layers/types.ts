@@ -7,7 +7,7 @@ export interface Building {
   use: 'house' | 'garage' | 'shed' | 'large'; kind: string; ang: number; area: number;
   ring: [number, number][]; rgb: [number, number, number];
   /** [cx, cz, halfU, halfV, type, eave, ridge] */
-  parts?: number[][]; name?: string; outline?: string; hn?: string; wall?: string; note?: string;
+  parts?: number[][]; name?: string; outline?: string; hn?: string; wall?: string; /** Where a known wall colour came from. */ ws?: string; note?: string;
   front?: [number, number]; door?: [number, number, number];
 }
 export interface TileJson {

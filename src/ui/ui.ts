@@ -17,12 +17,14 @@ export const ATTRIBUTION = [
   ['Map data', '© OpenStreetMap contributors, ODbL', 'https://www.openstreetmap.org/copyright'],
   ['Building outlines', 'Microsoft ML Buildings via Overture Maps Foundation, ODbL', 'https://docs.overturemaps.org/attribution/'],
   ['Heights, trees, fences', 'USGS 3DEP lidar, 2023, public domain', 'https://www.usgs.gov/3d-elevation-program'],
+  ['Shopfronts and wall colours downtown', 'Measured from Mapillary street photos, June 2024, © contributors, CC BY-SA', 'https://www.mapillary.com/'],
   ['Ground colour', 'USDA NAIP imagery via USGS, public domain', 'https://www.usgs.gov/centers/eros'],
 ];
 
 export interface UiHooks {
   mode(m: Mode): void; go(p: Place): void; time(h: number): void; season(s: Season): void; tier(t: Tier | 'auto'): void;
   report(): string; stick(x: number, y: number): void; closeCard(): void;
+  wall(b: Building): string | null; paint(b: Building, colour: string | null): void; speed(): void;
 }
 
 export class Ui {
@@ -61,6 +63,7 @@ export class Ui {
       h('h3', {}, 'Time of day'), h('div', { class: 'row' }, this.range, this.clock),
       h('h3', {}, 'Season'), h('div', { class: 'seg' }, this.seasonB.summer, this.seasonB.winter),
       h('h3', {}, 'Quality'), h('div', { class: 'seg' }, ...Object.values(this.tierB)), this.tierNow,
+      b('Speed test, about 1 minute', () => { this.open(null); hooks.speed(); }),
       h('h3', {}, 'Controls'), h('p', { class: 'hint' }, 'Orbit: drag to turn, pinch to zoom, two fingers to pan. Walk and drive: left stick moves, drag elsewhere to look. Keyboard: WASD or arrows, Shift to run. Tap a building for its data.'));
     this.card = h('div', { class: 'panel card', hidden: true, role: 'status' });
     this.stats = h('div', { class: 'stats', hidden: !debug });
@@ -71,7 +74,7 @@ export class Ui {
     this.rep = h('div', { class: 'panel report', hidden: true, role: 'dialog', 'aria-label': 'Report' });
     this.about = h('div', { class: 'panel sheet', hidden: true, role: 'dialog', 'aria-label': 'Data sources' }, h('h2', {}, 'Data sources'),
       ...ATTRIBUTION.flatMap(([t, d, u]) => [h('h3', {}, t), h('a', { href: u, target: '_blank', rel: 'noopener', style: 'color:inherit;display:block;padding:4px 0' }, d)]),
-      h('p', { class: 'hint' }, 'Wall colours, windows and doors are guesses. Tap a building to see what is measured.'));
+      h('p', { class: 'hint' }, 'Outside downtown, wall colours, windows and doors are guesses. Murals are original placeholders. Tap a building to see what is known about it.'));
     this.load = h('div', { class: 'load' }, h('div', {}, h('h1', {}, 'Blackfoot 3D'), h('p', {}, 'Loading the city.'), h('div', { class: 'bar' }, this.bar = h('i'))));
     root.append(
       h('div', { class: 'top' }, h('div', { class: 'seg' }, b('Places', () => this.open('places')), b('View', () => this.open('settings'))),
@@ -131,6 +134,11 @@ export class Ui {
     if (!b) return;
     const height = b.hs === 'lidar' ? 'lidar 2023' : b.hs === 'osm' ? 'OpenStreetMap' : 'default, not measured';
     const rows: [string, Kid][] = [['ID', b.id], ['Source', b.src + (b.outline ? `, ${b.outline}` : '')], ['Height', `${b.h.toFixed(1)} m (${height})`], ...(b.note ? [["Note", b.note] as [string, Kid]] : []), ['Tag', h('span', { class: 'tag' }, b.tag)]];
+    const mine = this.hooks.wall(b), pick = h('input', { type: 'color', value: mine ?? b.wall ?? '#c8c2b8', 'aria-label': 'Wall colour' }) as HTMLInputElement;
+    pick.addEventListener('change', () => { this.hooks.paint(b, pick.value); this.showBuilding(b); this.toast('Saved here. Send it with Report.'); });
+    rows.push(['Walls', h('span', { class: 'walls' }, mine ? 'your colour' : b.ws ?? (b.tag === 'handmade' ? 'modelled' : b.wall ? 'confirmed' : 'guess'),
+      ...(b.tag === 'handmade' ? [] : [h('label', { class: 'pick' }, mine ? 'Change' : 'Set colour', pick)]),
+      ...(mine ? [h('button', { type: 'button', onclick: () => { this.hooks.paint(b, null); this.showBuilding(b); } }, 'Undo')] : []))]);
     this.card.replaceChildren(
       h('div', { class: 'row' }, h('h2', {}, b.name ?? { house: 'House', garage: 'Garage or outbuilding', shed: 'Shed', large: 'Large building' }[b.use]), h('button', { type: 'button', 'aria-label': 'Close building details', onclick: () => this.hooks.closeCard() }, 'Close')),
       h('dl', {}, ...rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));

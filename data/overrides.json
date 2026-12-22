@@ -1,5 +1,22 @@
 {
-  "comment": "Hand corrections keyed by building ID (tap a building in the app to read its ID). Any field from the building record can be set, or {\"remove\": true}. Applied after fitting, so they survive data reruns.",
-  "buildings": {},
-  "streets": {}
+  "comment": "Hand corrections keyed by building ID (tap a building in the app to read its ID). Any field from the building record can be set (wall: '#rrggbb' sets the wall colour), or {\"remove\": true}. Applied after fitting, so they survive data reruns. clear: [x, z, radius] circles where lidar trees are false.",
+  "buildings": {
+    "osm-w1408881505": {
+      "remove": true,
+      "note": "Demolished: an empty lot in the June 2024 street photos"
+    }
+  },
+  "streets": {},
+  "clear": [
+    [
+      -588.2,
+      -1353.5,
+      9.5
+    ],
+    [
+      -841,
+      -1286,
+      13.5
+    ]
+  ]
 }
