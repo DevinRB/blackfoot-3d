@@ -7,10 +7,10 @@ const L = (group: string, id: string, name: string, lat: number, lon: number, az
 
 /** Teleport targets. Azimuth is the heading you face, in degrees. Landmark buildings are data-driven until M3 and M4. */
 export const PLACES: Place[] = [
-  L('Neighborhoods', 'a-street', 'W Harmony Dr, street', 43.19492, -112.32262, 0),
-  L('Neighborhoods', 'a-east', 'E Harmony Dr, street', 43.19480, -112.31939, 0),
+  L('Neighborhoods', 'a-street', 'W Harmony Dr, street', 43.196427, -112.322447, 180),
+  L('Neighborhoods', 'a-east', 'E Harmony Dr, street', 43.196192, -112.319605, 180),
   P('Neighborhoods', 'a-over', 'Harmony Dr, overhead', 43.1944, -112.3210, 0, 330, 48),
-  L('Neighborhoods', 'b-street', 'Lynn Dr, street', 43.17365, -112.34056, 0),
+  L('Neighborhoods', 'b-street', 'Lynn Dr, street', 43.175169, -112.340547, 180),
   P('Neighborhoods', 'b-over', 'Lynn Dr, overhead', 43.1741, -112.3405, 0, 300, 48),
   P('City', 'city', 'Whole city', 43.1880, -112.3440, 0, 5200, 48),
   P('City', 'downtown', 'Downtown, overhead', 43.1889, -112.3446, 45, 420, 55),

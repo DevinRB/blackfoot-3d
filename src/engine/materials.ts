@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { NX, REGION, TILE, X0, X1, Z0, Z1 } from '../config';
 import { U } from './env';
+import { UV_SCALE } from './mesher';
 import { REPEAT } from './surfaces';
 
 type Patch = (s: { vertexShader: string; fragmentShader: string; uniforms: Record<string, any> }) => void;
@@ -41,6 +42,8 @@ export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: n
       vec3 g = texture2D(uG, guv).rgb;
       float dist = length(vW - cameraPosition);
       float green = smoothstep(-0.004, 0.035, g.g - max(g.r, g.b));
+      float gl = dot(g, vec3(0.3, 0.6, 0.1));
+      g = mix(g, gl * vec3(0.96, 1.18, 0.50) * 1.12, green * 0.72);   // aerial greens are cold and hazy
       ${far ? '' : `
       vec4 n1 = nz(vW.xz * 0.9), n2 = nz(vW.xz * 0.17), n3 = nz(vW.xz * 0.043);
       float nearK = 1.0 - smoothstep(12.0, 70.0, dist);
@@ -71,13 +74,14 @@ export function decalMaterial(): THREE.MeshLambertMaterial {
       float sn = 0.55;
       if (vCls == 4.0 || vCls == 3.0 || vCls == 1.0 || vCls == 11.0) {
         g *= mix(1.0, 0.8 + 0.4 * n1.b, nearK) * (0.86 + 0.28 * n2.g);
-        float cr = abs(n3.g - 0.5) + abs(nz(vW.xz * 0.23).r - 0.5) * 0.6;   // sealed cracks
-        g *= mix(1.0, 0.62, (1.0 - smoothstep(0.012, 0.03, cr)) * (1.0 - smoothstep(20.0, 90.0, dist)));
+        g = mix(vec3(dot(g, vec3(0.3, 0.55, 0.15))), g, 0.3) * 0.70;   // aerial photos show asphalt too bright and pink
+        float cr = abs(nz(vW.xz * 0.013 + 0.37).g - 0.5 + (nz(vW.xz * 0.21).g - 0.5) * 0.035);   // sealed cracks
+        g *= mix(1.0, 0.66, (1.0 - smoothstep(0.003, 0.008, cr)) * (1.0 - smoothstep(14.0, 60.0, dist)));
         sn = vCls == 4.0 ? 0.18 : 0.4;
       } else if (vCls == 5.0 || vCls == 2.0 || vCls == 12.0) {
         g *= mix(1.0, 0.88 + 0.24 * n1.b, nearK) * (0.92 + 0.16 * n2.g);
-        vec2 j = abs(fract(vW.xz / (vCls == 2.0 ? 3.0 : 1.5)) - 0.5);
-        g *= 1.0 - 0.0 * j.x; sn = 0.5;
+        if (vCls == 12.0) g = mix(g * 0.9, vec3(0.20), smoothstep(60.0, 260.0, dist) * 0.7);
+        sn = 0.5;
       } else if (vCls == 7.0) { g *= mix(0.95, 0.55 + 0.9 * n1.b, nearK); sn = 0.6; }
       else if (vCls == 9.0) { g = mix(g, uSky * 0.35, 0.35) * (0.8 + 0.4 * nz(vW.xz * 0.2 + vec2(0.0)).g); sn = 0.0; }
       else if (vCls == 6.0) { g *= 0.82 + 0.3 * n2.g - 0.35 * nearK * smoothstep(0.5, 0.75, n1.g); sn = 0.12; }
@@ -91,7 +95,7 @@ export function decalMaterial(): THREE.MeshLambertMaterial {
   return m;
 }
 
-/** Buildings: int16 positions (1/128 m), vertex colour, texture-array layer in colour alpha. */
+/** Buildings: int16 positions, vertex colour, texture-array layer in colour alpha. */
 export function buildingMaterial(alphaTest = 0): THREE.MeshLambertMaterial {
   const m = lambert(alphaTest ? 'fence' : 'bld', { color: 0xffffff, side: alphaTest ? THREE.DoubleSide : THREE.FrontSide }, (s) => {
     V(s, '#include <common>', WORLD_V + `
@@ -99,7 +103,7 @@ export function buildingMaterial(alphaTest = 0): THREE.MeshLambertMaterial {
       varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vB; varying float vNy; flat varying float vSel;
       const float REP[16] = float[16](${REPEAT.map((r) => (r ? (1 / r).toFixed(5) : '1.0')).join(',')});`);
     V(s, '#include <begin_vertex>', WORLD_P + `
-      vCol = pow(aCol.rgb, vec3(2.2)); vL = int(aCol.a * 255.0 + 0.5); vT = aUv / 128.0 * REP[vL]; vB = aB; vNy = normal.y;
+      vCol = pow(aCol.rgb, vec3(2.2)); vL = int(aCol.a * 255.0 + 0.5); vT = aUv / ${UV_SCALE}.0 * REP[vL]; vB = aB; vNy = normal.y;
       vSel = uPick >= 0.0 && abs(aB - uPick) < 0.5 ? 1.0 : 0.0;`);
     Fr(s, '#include <common>', `#include <common>
       precision highp sampler2DArray; uniform sampler2DArray uArray;

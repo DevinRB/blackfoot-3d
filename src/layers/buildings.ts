@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { YBASE } from '../config';
+import { TILE, YBASE } from '../config';
 import { U } from '../engine/env';
 import { buildHouse } from '../engine/house';
 import { buildingMaterial, farBuildingMaterial, tileOfChunk } from '../engine/materials';
-import { MESH_SCALE, Mesher } from '../engine/mesher';
+import { Mesher } from '../engine/mesher';
 import { hash } from '../engine/rng';
 import { HANDMADE } from '../landmarks';
 import type { Building, Frame, Layer, Unit } from './types';
@@ -27,12 +27,8 @@ export class BuildingLayer implements Layer {
       if (custom) custom.build(k, b, u.ox, u.oz, u.js.base); else buildHouse(k, b, u.ox, u.oz, u.js.base);
       if (i % 6 === 5) yield;
     }
-    const m = new THREE.Mesh(k.geometry(), this.mat);
-    m.geometry.computeBoundingSphere();
-    m.position.set(u.ox, u.js.base, u.oz);
-    m.scale.setScalar(MESH_SCALE);
+    const m = k.mesh(this.mat, u.ox, u.js.base, u.oz);
     m.castShadow = m.receiveShadow = true;
-    m.matrixAutoUpdate = false; m.updateMatrix();
     this.m.set(u.key, m);
     this.scene.add(m);
   }
@@ -59,7 +55,8 @@ export class FarBuildingLayer implements Layer {
   load(u: Unit) {
     if (u.kind !== 'chunk') return;
     const f: Int16Array = u.buf.far, n = f.length / 13;
-    const P: number[] = [], Q: number[] = [], C: number[] = [], T: number[] = [], I: number[] = [];
+    const P: number[] = [], Q: number[] = [], C: number[] = [], T: number[] = [], main: number[] = [], small: number[] = [];
+    let I = main;
     const face = (v: number[][], c: number[], t: number) => {
       const a = v[0], b = v[1], d = v[v.length - 1], s = P.length / 3;
       const nx = (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), nz = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]);
@@ -68,7 +65,9 @@ export class FarBuildingLayer implements Layer {
       for (let i = 2; i < v.length; i++) I.push(s, s + i - 1, s + i);
     };
     for (let i = 0; i < n; i++) {
-      const o = i * 13, x = (f[o] + 16384) / 16, z = (f[o + 1] + 16384) / 16;
+      const o = i * 13;
+      I = f[o + 2] * f[o + 3] < 15 * 2500 ? small : main; // under 60 m2: sheds and small garages
+      const x = (f[o] + 16384) / 16, z = (f[o + 1] + 16384) / 16;
       let hu = f[o + 2] / 50, hv = f[o + 3] / 50, a = f[o + 4] / 1000, t = f[o + 5];
       let e = f[o + 6] / 10, r = f[o + 7] / 10;
       const y = (f[o + 8] + 16384) / 100 + YBASE, rc = [f[o + 9], f[o + 10], f[o + 11]], ti = tileOfChunk(u.ix, u.iz, f[o + 12]);
@@ -94,6 +93,7 @@ export class FarBuildingLayer implements Layer {
         if (!gable) { face([p(k, 0, r), p(hu, hv, e), p(hu, -hv, e)], rc, ti); face([p(-k, 0, r), p(-hu, -hv, e), p(-hu, hv, e)], rc, ti); }
       }
     }
+    I = main;
     for (const [ti0, y, h, cr, cg, cb, flat] of u.js.rings) {
       const ring: THREE.Vector2[] = [];
       for (let i = 0; i < flat.length; i += 2) ring.push(new THREE.Vector2(flat[i], flat[i + 1]));
@@ -110,13 +110,15 @@ export class FarBuildingLayer implements Layer {
     g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(Q), 4, true));
     g.setAttribute('aCol', new THREE.BufferAttribute(Uint8Array.from(C), 4, true));
     g.setAttribute('aTile', new THREE.BufferAttribute(Uint16Array.from(T), 1));
-    g.setIndex(I);
+    g.setIndex([...main, ...small]);
     const m = new THREE.Mesh(g, this.mat);
     m.position.set(u.ox, 0, u.oz);
+    m.userData = { main: main.length, all: main.length + small.length, box: new THREE.Box3(new THREE.Vector3(u.ox, 1300, u.oz), new THREE.Vector3(u.ox + u.js.nx * TILE, 1420, u.oz + u.js.nz * TILE)) };
     this.m.push(m);
     this.scene.add(m);
   }
   unload(_: Unit) {}
-  update(_: Frame) {}
+  /** Sheds are left out of chunks that are far away. */
+  update(f: Frame) { for (const m of this.m) m.geometry.setDrawRange(0, m.userData.box.distanceToPoint(f.camera.position) < f.spec.farSheds ? m.userData.all : m.userData.main); }
   dispose() { for (const m of this.m) { this.scene.remove(m); m.geometry.dispose(); } this.m = []; this.mat.dispose(); }
 }

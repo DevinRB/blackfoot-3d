@@ -421,6 +421,16 @@ def make_signs(F, ov):
     return out
 
 
+def street_side(b, ways):
+    """Building axis that points most directly at the nearest street."""
+    c = Point(b["c"])
+    q = ways.geometries[int(ways.nearest(c))]
+    q = q.interpolate(q.project(c))
+    d = (q.x - c.x, q.y - c.y)
+    a = max((b["ang"] + k * math.pi / 2 for k in range(4)), key=lambda t: math.cos(t) * d[0] + math.sin(t) * d[1])
+    return [round(math.cos(a), 3), round(math.sin(a), 3)]
+
+
 # ---------- bridges ----------
 def bridges(F, T):
     """Decks of bridge=yes roads/rail, at the height of the 2023 lidar surface along the way."""
@@ -490,16 +500,16 @@ def main():
     signs = make_signs(F, ov["streets"])
     tk = lambda x, z: (math.floor(x / TILE), math.floor(z / TILE))
     per = defaultdict(lambda: dict(b=[], t=[], f=[], s=[], p=[]))
+    ways = STRtree([LineString(r["line"]) for r in F["roads"] if r["cls"] not in ("motorway", "motorway_link", "track", "service") and not r["tunnel"]])
     for b in B:
-        r = np.array(b["ring"])
         b["c"] = [round(float(v), 1) for v in Polygon(b["ring"]).representative_point().coords[0]]
         o = {k: b[k] for k in ("id", "tag", "src", "hs", "h", "y", "ymin", "use", "kind", "ang", "ring", "rgb", "area") if k in b}
         for k in ("parts", "name", "outline", "hn", "wall", "note"):
             if b.get(k):
                 o[k] = b[k]
         d = D.get(b["id"])
+        o["front"] = d["front"] if d else street_side(b, ways)
         if d:
-            o["front"] = d["front"]
             if "door" in d:
                 o["door"] = d["door"]
         per[tk(*b["c"])]["b"].append(o)
@@ -539,6 +549,9 @@ def main():
             size += n
     # far chunks
     cs = CT * TILE
+    wet = ndimage.binary_dilation(T < np.nan_to_num(lvl, nan=-1e9) - 1, iterations=1)
+    k = 9
+    Tfar = np.where(ndimage.maximum_filter(wet, k), np.minimum(ndimage.minimum_filter(np.where(wet, T, 1e9), k), T), T)
     csize = 0
     for cz in range(math.ceil((Z1 - Z0) / cs)):
         for cx in range(math.ceil((X1 - X0) / cs)):
@@ -565,12 +578,12 @@ def main():
                     for k in q["t"]:
                         if k[2] >= 3.4:
                             tr.append([k[0] - ox, k[1] - oz, k[2], k[3], k[4], *k[5:8], ti])
-            H = []
+            H = []  # coarse terrain; dips under water wherever water is near so shorelines follow the outline
             for tz in range(nz):
                 for tx in range(nx):
                     j0, i0 = (cz * CT + tz) * N, (cx * CT + tx) * N
                     ii = np.round(np.linspace(0, N, 5)).astype(int)
-                    H.append(T[np.ix_(j0 + ii, i0 + ii)])
+                    H.append(Tfar[np.ix_(j0 + ii, i0 + ii)])
             fa = np.array(far, "f8").reshape(-1, 13)
             fb = np.empty((len(fa), 13), "i2")
             fb[:, :2] = np.round(fa[:, :2] * 16 - 16384)

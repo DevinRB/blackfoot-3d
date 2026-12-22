@@ -11,13 +11,13 @@ interface TileTrees { x: Float32Array; y: Float32Array; z: Float32Array; h: Floa
 
 /** Foliage tint: the photo colour of this very crown, pulled towards plausible leaf green. */
 function tint(type: number, r: number, g: number, b: number, k: number, out: Float32Array, o: number) {
-  const base = type === 1 ? [0.030, 0.062, 0.036] : type === 2 ? [0.066, 0.118, 0.036] : [0.060, 0.122, 0.030];
+  const base = type === 1 ? [0.034, 0.056, 0.036] : type === 2 ? [0.082, 0.112, 0.038] : [0.074, 0.108, 0.034];
   const lum = (r + g + b) / 3 / 95, warm = (r - g) / 60;
   const s = THREE.MathUtils.clamp(0.65 + 0.42 * lum, 0.6, 1.5) * (0.88 + 0.24 * k);
   out[o] = base[0] * s * (1.12 + warm * 0.7); out[o + 1] = base[1] * s; out[o + 2] = base[2] * s * (1 + (b - r) / 120);
 }
 
-/** Trees measured from lidar. Leaf-card models close by, solid blobs at mid range, lit points for the rest of the city. */
+/** Trees measured from lidar. Leaf-card models close by, a few large cards at mid range, lit points for the rest of the city. */
 export class TreeLayer implements Layer {
   readonly name = 'trees';
   private tiles = new Map<string, TileTrees>();
@@ -40,6 +40,10 @@ export class TreeLayer implements Layer {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.frustumCulled = false; m.count = 0; m.castShadow = shadow; m.receiveShadow = false;
       if (s.depth) m.customDepthMaterial = s.depth;
+      // Instances are sorted near to far, so the shadow pass can stop at the last tree inside the shadow box.
+      let all = 0;
+      m.onBeforeShadow = () => { all = m.count; m.count = Math.min(all, m.userData.sh ?? all); };
+      m.onAfterShadow = () => { m.count = all; };
       scene.add(m);
       return m;
     };
@@ -139,7 +143,7 @@ export class TreeLayer implements Layer {
     }
     near.sort((a, b) => a[0] - b[0]);
     const nf = [0, 0, 0], nm = [0, 0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(), P = new THREE.Vector3();
-    const maxF = f.spec.maxFull, maxM = f.spec.maxMid;
+    const maxF = f.spec.maxFull, maxM = f.spec.maxMid, SR = f.spec.shadowRange * 1.5, sh = [[0, 0, 0], [0, 0, 0]];
     let tf = 0, tm = 0;
     for (const [e, T, i] of near) {
       const v = T.v[i];
@@ -147,13 +151,14 @@ export class TreeLayer implements Layer {
       if (e < f.spec.treeFull && tf < maxF) { set = this.full; cnt = nf; tf++; } else if (tm < maxM && (e < R * 3)) { set = this.mid; cnt = nm; tm++; } else break;
       const mesh = set[v], k = cnt[v]++;
       if (k >= mesh.instanceMatrix.count) { cnt[v]--; continue; }
+      if (Math.hypot(T.x[i] - f.focus.x, T.z[i] - f.focus.z) < SR) sh[set === this.full ? 0 : 1][v] = k + 1;
       M.compose(P.set(T.x[i], T.y[i], T.z[i]), Q.setFromAxisAngle(Y, T.rot[i]), S.set(T.r[i] * 1.08, T.h[i], T.r[i] * 1.08));
       mesh.setMatrixAt(k, M);
       (mesh.geometry.attributes.aTint.array as Float32Array).set(T.tint.subarray(i * 3, i * 3 + 3), k * 3);
     }
     [this.full, this.mid].forEach((set, s) => set.forEach((mesh, v) => {
       const n = (s ? nm : nf)[v];
-      mesh.count = n; mesh.visible = n > 0;
+      mesh.count = n; mesh.userData.sh = sh[s][v]; mesh.visible = n > 0;
       mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
       const a = mesh.geometry.attributes.aTint as THREE.InstancedBufferAttribute;
       a.clearUpdateRanges(); a.addUpdateRange(0, n * 3); a.needsUpdate = true;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { buildingMaterial, waterMaterial } from '../engine/materials';
-import { MESH_SCALE, Mesher } from '../engine/mesher';
+import { Mesher } from '../engine/mesher';
 import { hash, rng } from '../engine/rng';
 import { S } from '../engine/surfaces';
 import type { World } from '../engine/world';
@@ -40,12 +40,8 @@ export class FenceLayer implements Layer {
     }
     for (const [x, z, kind] of u.js.p) pole(k, x - u.ox, this.world.ground(x, z) - base, z - u.oz, kind);
     if (!k.n) return;
-    const m = new THREE.Mesh(k.geometry(), this.mat);
-    m.geometry.computeBoundingSphere();
-    m.position.set(u.ox, base, u.oz);
-    m.scale.setScalar(MESH_SCALE);
-    m.castShadow = false; m.receiveShadow = true;
-    m.matrixAutoUpdate = false; m.updateMatrix();
+    const m = k.mesh(this.mat, u.ox, base, u.oz);
+    m.receiveShadow = true;
     this.m.set(u.key, m);
     this.scene.add(m);
   }

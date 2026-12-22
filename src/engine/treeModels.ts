@@ -42,28 +42,38 @@ class Cards {
   geometry() { return geo(this.P, this.N, this.T, this.K, this.I); }
 }
 
-function broadleaf(seed: number, cards: number): THREE.BufferGeometry {
+/** With lod the crown is a dark core and a few large cards, for trees a street or more away. */
+function broadleaf(seed: number, cards: number, lod = false): THREE.BufferGeometry {
   const r = rng(seed), parts: THREE.BufferGeometry[] = [], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const lean = (r() - 0.5) * 0.1;
-  parts.push(wood([V(0, -0.03, 0), V(lean * 0.4, 0.2, 0), V(lean, 0.5, lean), V(lean * 1.3, 0.78, 0)], 0.075, 0.02, 6));
-  const tips: THREE.Vector3[] = [];
-  for (let i = 0; i < 9; i++) {
+  parts.push(wood([V(0, -0.03, 0), V(lean * 0.4, 0.2, 0), V(lean, 0.5, lean), V(lean * 1.3, 0.78, 0)].slice(0, lod ? 2 : 4), 0.075, lod ? 0.05 : 0.02, lod ? 3 : 6));
+  for (let i = 0; i < (lod ? 0 : 9); i++) {
     const a = i * 2.4 + r(), y0 = 0.22 + 0.05 * i, ln = 0.5 + r() * 0.35, up = 0.16 + r() * 0.2;
     const s = V(lean * y0, y0, 0), e = V(Math.cos(a) * ln, y0 + up, Math.sin(a) * ln), mid = s.clone().lerp(e, 0.5).add(V(0, 0.04, 0));
     parts.push(wood([s, mid, e], 0.03, 0.007, 3));
-    tips.push(e);
   }
   const c = new Cards(), o = V(0, 0.52, 0);
   for (let i = 0; i < cards; i++) {
     const t = (i + 0.5) / cards, ph = Math.acos(1 - 1.86 * t), th = i * 2.39996 + r() * 0.5;
     const lob = 0.74 + 0.2 * Math.sin(th * 3 + seed) * Math.sin(ph) + r() * 0.12;
     const p = V(Math.sin(ph) * Math.cos(th) * lob, 0.58 + Math.cos(ph) * 0.36 * (0.9 + r() * 0.1), Math.sin(ph) * Math.sin(th) * lob);
-    const s = 0.34 + r() * 0.16, a = V(r() - 0.5, (r() - 0.5) * 0.35, r() - 0.5).normalize(), b = a.clone().cross(p.clone().sub(o)).normalize();
+    const s = (0.34 + r() * 0.16) * (lod ? 1.55 : 1), a = V(r() - 0.5, (r() - 0.5) * 0.35, r() - 0.5).normalize(), b = a.clone().cross(p.clone().sub(o)).normalize();
     a.multiplyScalar(s); b.multiplyScalar(s); a.y *= 0.45; b.y *= 0.45;
     c.add(p, a, b, o, 0.62 + 0.42 * THREE.MathUtils.clamp((p.y - 0.25) / 0.65, 0, 1), i);
   }
+  if (lod) parts.push(core(seed));
   parts.push(c.geometry());
   return mergeGeometries(parts)!;
+}
+
+/** Low solid inside a crown so gaps between cards read as deep shade, not sky. */
+function core(seed: number): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(0.72, 0), p = g.attributes.position, P: number[] = [], N: number[] = [], K: number[] = [], T: number[] = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    P.push(x, 0.57 + y * 0.44, z); N.push(x, y * 0.8 + 0.2, z); T.push(x * 0.5 + seed * 0.1, y * 0.5); K.push(2, 1, 0.5 + 0.2 * (y + 0.7));
+  }
+  return geo(P, N, T, K, [...Array(p.count).keys()]);
 }
 
 function conifer(seed: number, layers: number, per: number): THREE.BufferGeometry {
@@ -81,33 +91,6 @@ function conifer(seed: number, layers: number, per: number): THREE.BufferGeometr
     }
   }
   return mergeGeometries([wood([V(0, -0.03, 0), V(0, 0.9, 0)], 0.055, 0.008, 5), c.geometry()])!;
-}
-
-/** Middle distance: a lumpy solid, cheap to draw and free of alpha testing. */
-function blob(kind: 'broad' | 'conifer', seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  let g: THREE.BufferGeometry;
-  if (kind === 'broad') {
-    g = new THREE.IcosahedronGeometry(1, 1);
-    const p = g.attributes.position as THREE.BufferAttribute, cache = new Map<string, number>();
-    for (let i = 0; i < p.count; i++) {
-      const v = new THREE.Vector3().fromBufferAttribute(p, i), k = v.toArray().map((q) => q.toFixed(2)).join();
-      if (!cache.has(k)) cache.set(k, 0.8 + r() * 0.32);
-      v.multiplyScalar(cache.get(k)! * 0.96);
-      p.setXYZ(i, v.x, 0.58 + v.y * 0.42, v.z);
-    }
-  } else {
-    g = new THREE.ConeGeometry(0.92, 0.94, 7, 2, true).toNonIndexed();
-    g.translate(0, 0.53, 0);
-  }
-  const p = g.attributes.position as THREE.BufferAttribute, N: number[] = [], K: number[] = [], T: number[] = [], P: number[] = [];
-  for (let i = 0; i < p.count; i++) {
-    const v = new THREE.Vector3().fromBufferAttribute(p, i), n = new THREE.Vector3(v.x, (v.y - 0.5) * (kind === 'broad' ? 1.7 : 0.6) + 0.15, v.z).normalize();
-    P.push(v.x, v.y, v.z); N.push(n.x, n.y, n.z); T.push(v.x * 0.7 + 0.5, v.y); K.push(2, 1, 0.58 + 0.42 * THREE.MathUtils.clamp((v.y - 0.15) / 0.75, 0, 1));
-  }
-  const body = geo(P, N, T, K, [...Array(p.count).keys()]);
-  const tr = wood([new THREE.Vector3(0, -0.03, 0), new THREE.Vector3(0, 0.4, 0)], 0.06, 0.03, 4);
-  return mergeGeometries([tr, body])!;
 }
 
 /** Left half: leaf cluster / right half: another. G channel holds bare twigs for winter; B holds needles. */
@@ -145,8 +128,8 @@ function foliageTexture(aniso: number): THREE.Texture {
   return t;
 }
 
-function treeMaterial(tex: THREE.Texture, conif: boolean, cards: boolean): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ side: cards ? THREE.DoubleSide : THREE.FrontSide });
+function treeMaterial(tex: THREE.Texture, conif: boolean): THREE.MeshLambertMaterial {
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uF: { value: tex } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -163,10 +146,10 @@ function treeMaterial(tex: THREE.Texture, conif: boolean, cards: boolean): THREE
         vec3 g; float wood = step(vK.x, 0.5);
         if (vK.x < 0.5) g = vec3(0.105, 0.082, 0.062) * vK.z;
         else {
-          ${cards ? `vec3 f = texture2D(uF, vF).rgb;
+          vec3 f = texture2D(uF, vF).rgb;
           float a = ${conif ? 'f.b' : 'mix(f.r, f.g, uSnow)'};
-          if (a < 0.2) discard;` : `float a = 0.62 + 0.55 * (texture2D(uNoise, vF * 1.4 + vW.xz * 0.07).b - 0.25);
-          ${conif ? '' : `if (uSnow > 0.5 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > 0.34) discard;`}`}
+          if (vK.x > 1.5) { if (uSnow > 0.5) discard; a = 0.3 + 0.4 * texture2D(uNoise, vF + vW.xz * 0.05).b; }
+          else if (a < mix(0.2, ${conif ? '0.14' : 'mix(0.16, 0.07, uSnow)'}, smoothstep(30.0, 140.0, length(vW - cameraPosition)))) discard;
           vec3 leaf = vTint * (0.5 + 0.75 * a) * vK.z;
           ${conif ? `g = mix(leaf, vec3(0.78, 0.81, 0.86), uSnow * smoothstep(0.45, 0.75, texture2D(uNoise, vW.xz * 0.3 + vW.y * 0.21).g + vK.z * 0.12) * 0.8);` : `g = mix(leaf, vec3(0.13, 0.108, 0.09), uSnow);`}
         }
@@ -174,21 +157,21 @@ function treeMaterial(tex: THREE.Texture, conif: boolean, cards: boolean): THREE
       // Two-sided cards keep their outward normal; flipping would blacken half the crown.
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
-  m.customProgramCacheKey = () => `tree-${conif}-${cards}`;
+  m.customProgramCacheKey = () => `tree-${conif}`;
   return m;
 }
 
 export interface TreeSet { geo: THREE.BufferGeometry; mat: THREE.Material; depth?: THREE.Material }
 export function makeTrees(aniso: number): { full: TreeSet[]; mid: TreeSet[]; tex: THREE.Texture } {
   const tex = foliageTexture(aniso);
-  const lb = treeMaterial(tex, false, true), lc = treeMaterial(tex, true, true), mb = treeMaterial(tex, false, false), mc = treeMaterial(tex, true, false);
+  const lb = treeMaterial(tex, false), lc = treeMaterial(tex, true);
   const depth = (channel: string) => {
     const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
     d.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, { uF: { value: tex } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aK; varying vec3 vK; varying vec2 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK = aK; vF = uv;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uF; uniform float uSnow; varying vec3 vK; varying vec2 vF;')
-        .replace('#include <map_fragment>', `if (vK.x > 0.5) { vec3 f = texture2D(uF, vF).rgb; if (${channel} < 0.2) discard; }`);
+        .replace('#include <map_fragment>', `if (vK.x > 1.5) { if (uSnow > 0.5) discard; } else if (vK.x > 0.5) { vec3 f = texture2D(uF, vF).rgb; if (${channel} < 0.2) discard; }`);
     };
     d.customProgramCacheKey = () => 'tree-depth-' + channel;
     return d;
@@ -199,6 +182,6 @@ export function makeTrees(aniso: number): { full: TreeSet[]; mid: TreeSet[]; tex
     full: [
       { geo: broadleaf(3, 92), mat: lb, depth: db }, { geo: broadleaf(11, 92), mat: lb, depth: db }, { geo: conifer(7, 12, 9), mat: lc, depth: dc },
     ],
-    mid: [{ geo: blob('broad', 21), mat: mb }, { geo: blob('broad', 33), mat: mb }, { geo: blob('conifer', 9), mat: mc }],
+    mid: [{ geo: broadleaf(21, 20, true), mat: lb, depth: db }, { geo: broadleaf(33, 20, true), mat: lb, depth: db }, { geo: conifer(9, 6, 5), mat: lc, depth: dc }],
   };
 }
