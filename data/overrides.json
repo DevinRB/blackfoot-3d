@@ -1,0 +1,5 @@
+{
+  "comment": "Hand corrections keyed by building ID (tap a building in the app to read its ID). Any field from the building record can be set, or {\"remove\": true}. Applied after fitting, so they survive data reruns.",
+  "buildings": {},
+  "streets": {}
+}
