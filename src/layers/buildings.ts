@@ -24,6 +24,7 @@ export class BuildingLayer implements Layer {
     for (let i = 0; i < list.length; i++) {
       k.bid = u8(list[i].id);
       const b = list[i], custom = HANDMADE[b.id];
+      if (custom) { b.tag = 'handmade'; b.note = custom.note; }
       if (custom) custom.build(k, b, u.ox, u.oz, u.js.base); else buildHouse(k, b, u.ox, u.oz, u.js.base);
       if (i % 6 === 5) yield;
     }

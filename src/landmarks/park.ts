@@ -1,0 +1,111 @@
+/**
+ * Jensen Grove. Positions: OpenStreetMap. Roof shapes, shelter heights, play platforms and light poles: lidar.
+ * Inferred: post positions and thickness, tables, hoop positions, slide and roof colours beyond what the aerial shows.
+ * Skate park bowls and the splash pad are flat here: the aerial photo colours the ground, nothing measures their depth.
+ */
+import type { Building } from '../layers/types';
+import type { Mesher } from '../engine/mesher';
+import { S } from '../engine/surfaces';
+import { Frame, rgb } from './kit';
+
+const BLUE = '#3f69a6', WOOD = '#8a6a4e', STEEL = '#8d9196', YELLOW = '#cfae56', RED = '#a94a3e';
+type Args = [Mesher, Building, number, number, number];
+
+/** The lakeside pavilion: a wedge-shaped steel roof, wide and high towards the amphitheatre. */
+export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const f = Frame.at(m, -588.2 - ox, b.y - base, -1354 - oz, 0);
+  const k = 0.89, N = -6.9, SO = 7.2; // roof ends, metres north and south of the frame
+  f.box(-7.2, 7.2, -0.9, 0.06, N + 0.3, SO + 0.6, '#b3afa5', S.stucco, false, true);
+  f.gable(N, SO, 4.6, 8.4, 8.2, 10.8, k, BLUE, S.ribbed, WOOD);
+  const at = (o: number) => { const t = (o - N) / (SO - N); return { w: 4.6 + 3.8 * t, r: 8.2 + 2.6 * t }; };
+  for (const o of [-5.8, -1.9, 2, 5.9]) {
+    const { w, r } = at(o), x = w - 1.15, y = r - x * k - 0.2;
+    for (const s of [-1, 1]) {
+      f.post(s * x, o, 0, 2.3, 0.62, 0.42, '#9d9080', S.cobble, 6); f.box(s * x - 0.5, s * x + 0.5, 2.3, 2.42, o - 0.5, o + 0.5, '#c4beb0', S.plain, true, true);
+      if (y > 2.5) f.box(s * x - 0.15, s * x + 0.15, 2.42, y, o - 0.15, o + 0.15, WOOD, S.plain, false, true);
+    }
+    // Truss: tie beam, king post and rafters under the roof
+    f.box(-x, x, y - 0.3, y, o - 0.12, o + 0.12, WOOD, S.plain, true, true); f.box(-0.13, 0.13, y, r - 0.3, o - 0.1, o + 0.1, WOOD, S.plain, false, true);
+    for (const s of [-1, 1]) { const q: [number, number][] = [[0, r - 0.62], [x, r - x * k - 0.62], [x, r - x * k - 0.24], [0, r - 0.24]]; f.slab(s > 0 ? q : (q.map(([a, c]) => [-a, c]) as [number, number][]).reverse(), o - 0.1, o + 0.1, WOOD, S.plain, true); }
+  }
+}
+
+/** Small open shelters: a hipped roof over the mapped outline, on posts, with a table below. */
+const SHELTER: Record<string, { eave: number; ridge: number; colour?: string; tables?: number }> = {
+  'osm-w1528360194': { eave: 2.65, ridge: 3.35 }, 'osm-w1528360195': { eave: 2.65, ridge: 3.35 }, 'osm-w1528360196': { eave: 2.65, ridge: 3.35 },
+  'osm-w1528360197': { eave: 2.65, ridge: 3.35 }, 'osm-w1528360198': { eave: 2.9, ridge: 3.8, colour: '#3f5a40' }, 'osm-w1528360199': { eave: 2.25, ridge: 2.65 },
+  'osm-w1528360200': { eave: 2.5, ridge: 3.85, tables: 4 }, 'osm-w1532174168': { eave: 2.45, ridge: 3.1, colour: '#6d6c74' },
+};
+export function buildShelter(...[m, b, ox, oz, base]: Args) {
+  const s = SHELTER[b.id], y = b.y - base, n = b.ring.length;
+  let r = b.ring, a = 0;
+  for (let i = 0; i < n; i++) { const p = r[i], q = r[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; }
+  if (a > 0) r = [...r].reverse(); // counter-clockwise seen from above
+  const cx = r.reduce((t, p) => t + p[0], 0) / n - ox, cz = r.reduce((t, p) => t + p[1], 0) / n - oz;
+  const c = rgb(s.colour ?? BLUE), P = (p: number[], h: number, k = 1): [number, number, number] => [cx + (p[0] - ox - cx) * k, y + h, cz + (p[1] - oz - cz) * k];
+  r.forEach((p, i) => {
+    const q = r[(i + 1) % n], L = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    m.poly([[...P(p, s.eave), 0, 0], [...P(q, s.eave), 0, L], [cx, y + s.ridge, cz, L / 2, L / 2]], c, S.ribbed);
+    m.poly([[...P(q, s.eave - 0.12)], [...P(p, s.eave - 0.12)], [cx, y + s.ridge - 0.12, cz]], rgb(WOOD), S.plain);
+    m.poly([[...P(p, s.eave - 0.14)], [...P(q, s.eave - 0.14)], [...P(q, s.eave)], [...P(p, s.eave)]], c, S.plain);
+    const [px, , pz] = P(p, 0, 0.82);
+    Frame.at(m, px, y, pz, 0).post(0, 0, -0.3, s.eave + 0.05, 0.08, 0.08, WOOD, S.plain, 4, false);
+  });
+  m.poly(r.map((p) => [...P(p, 0.05, 0.98), p[0] - ox, p[1] - oz]), [178, 174, 164], S.stucco);
+  const f = Frame.at(m, cx, y + 0.05, cz, b.ang);
+  if (s.tables) for (const [x, o] of [[-2, -1.7], [2, -1.7], [-2, 1.7], [2, 1.7]]) f.table(x, o); else f.table(0, 0);
+  if (b.id === 'osm-w1528360199') playEast(m, ox, oz, base);
+  if (b.id === 'osm-w1532174168') court(m, ox, oz, base);
+}
+
+/** The big picnic hall in the middle of the park. */
+export function buildHall(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const f = Frame.at(m, -841.3 - ox, b.y - base, -1286.1 - oz, -0.37);
+  f.box(-6.4, 6.4, -0.5, 0.05, -12.8, 12.8, '#b3afa5', S.stucco, false, true);
+  f.gable(-12.9, 12.9, 6.8, 6.8, 5.7, 5.7, 0.33, BLUE, S.ribbed, '#c9c4b8');
+  for (let i = 0; i < 6; i++) { const o = -11.4 + i * 4.56; for (const x of [-5.9, 5.9]) f.box(x - 0.16, x + 0.16, 0, 3.6, o - 0.16, o + 0.16, '#cfcac0', S.plain, false, true); f.box(-5.9, 5.9, 3.25, 3.55, o - 0.08, o + 0.08, '#cfcac0', S.plain, true, true); }
+  for (let i = 0; i < 5; i++) for (const x of [-3, 0, 3]) f.table(x, -9.1 + i * 4.56);
+  playWest(m, ox, oz, base);
+}
+
+const deck = (f: Frame, x0: number, x1: number, o0: number, o1: number, h: number, top: number, roof: string | null, rail = BLUE) => {
+  f.box(x0, x1, h - 0.1, h, o0, o1, '#6a6d72', S.plain, true, true);
+  for (const x of [x0, x1]) for (const o of [o0, o1]) f.post(x, o, -0.2, top, 0.06, 0.06, rail, S.plain, 4);
+  for (const o of [o0, o1]) f.box(x0, x1, h + 0.75, h + 0.82, o - 0.03, o + 0.03, rail, S.plain, true, true);
+  if (roof) { const c = rgb(roof), e = 0.3, a = [[x0 - e, o1 + e], [x1 + e, o1 + e], [x1 + e, o0 - e], [x0 - e, o0 - e]], ap = f.p((x0 + x1) / 2, top + 0.75, (o0 + o1) / 2); a.forEach((p, i) => { const q = a[(i + 1) % 4]; f.m.poly([f.p(p[0], top, p[1]), f.p(q[0], top, q[1]), ap], c, S.plain); f.m.poly([f.p(q[0], top, q[1]), f.p(p[0], top, p[1]), ap], c, S.plain); }); }
+};
+/** Chute from (x0, o0) at height h down to the ground at (x1, o1). */
+const slide = (f: Frame, x0: number, o0: number, h: number, x1: number, o1: number, col: string) => {
+  const L = Math.hypot(x1 - x0, o1 - o0), ex = (x1 - x0) / L, eo = (o1 - o0) / L, w = 0.32, c = rgb(col);
+  const P = (t: number, s: number, dy: number) => f.p(x0 + ex * L * t - eo * w * s, h + (0.2 - h) * t + dy, o0 + eo * L * t + ex * w * s);
+  f.m.poly([P(0, -1, 0), P(0, 1, 0), P(1, 1, 0), P(1, -1, 0)], c, S.plain); f.m.poly([P(0, 1, -0.03), P(0, -1, -0.03), P(1, -1, -0.03), P(1, 1, -0.03)], c, S.plain);
+  for (const s of [-1, 1]) { const q = [P(0, s, 0), P(1, s, 0), P(1, s, 0.25), P(0, s, 0.25)]; f.m.poly(q, c, S.plain); f.m.poly([...q].reverse(), c, S.plain); }
+};
+/** Playground by the pavilion. Two linked platforms with four chutes, as the lidar and aerial show. */
+function playEast(m: Mesher, ox: number, oz: number, base: number) {
+  const f = Frame.at(m, -603 - ox, 1366.53 - base, -1310 - oz, 0);
+  deck(f, -0.4, 1.4, -3.4, -1.4, 1.45, 2.6, null); deck(f, -0.2, 3.4, 2.9, 4.9, 1.9, 3.1, null); deck(f, 1, 2.2, -1.4, 0.8, 1.45, 2.5, null); deck(f, 1.2, 2.4, 0.8, 2.9, 1.65, 2.6, null);
+  slide(f, 1.4, -2.6, 1.45, 4, -3, BLUE); slide(f, -0.2, 4, 1.9, -3, 4.4, BLUE); slide(f, 3.4, 3.4, 1.9, 6, 2.2, BLUE); slide(f, 0.5, 4.9, 1.8, -0.4, 7, BLUE);
+}
+/** Western playground: a tall roofed tower with three lower roofs around it, a chute to the east, and the swings. */
+function playWest(m: Mesher, ox: number, oz: number, base: number) {
+  const f = Frame.at(m, -931 - ox, 1365.8 - base, -1261.3 - oz, 0);
+  deck(f, -1.4, 1.4, -1.5, 1.4, 1.8, 4.9, YELLOW, RED); deck(f, -4.5, -3, -1.2, 0.2, 1.4, 3.5, YELLOW, RED); deck(f, -2.6, -1, -5.6, -4.1, 1.4, 2.6, YELLOW, RED); deck(f, 3, 4.5, -4.9, -3.6, 1.4, 2.7, YELLOW, RED); deck(f, 0.2, 1.6, -4.9, -3.4, 1.4, 2.5, YELLOW, RED);
+  deck(f, -0.6, 0.6, -3.4, -1.5, 1.6, 2.6, null, RED); deck(f, -3, -1.4, -0.9, 0.1, 1.6, 2.6, null, RED);
+  slide(f, 0.8, 1.4, 1.8, 3.9, 4.6, YELLOW); slide(f, 1.6, -4.1, 1.4, 1.8, -1.8, RED);
+  const s = Frame.at(m, -899.8 - ox, 1365.6 - base, -1281.5 - oz, 0.08);
+  for (const x of [-3, 3]) for (const o of [-1, 1]) s.slab([[x - 0.05, 0], [x + 0.05, 0], [x + 0.05, 2.5], [x - 0.05, 2.5]], o - 0.05, o + 0.05, STEEL, S.plain, true);
+  s.box(-3.1, 3.1, 2.42, 2.52, -1.05, 1.05, STEEL, S.plain, true, true);
+  for (const x of [-2, -0.7, 0.7, 2]) { for (const d of [-0.22, 0.22]) s.box(x + d - 0.012, x + d + 0.012, 0.5, 2.42, -0.01, 0.01, '#55585c', S.plain, false, true); s.box(x - 0.24, x + 0.24, 0.46, 0.5, -0.1, 0.1, '#2f3033', S.plain, true, true); }
+}
+/** Concrete courts: a hoop at each end and the four light poles found in the lidar. */
+function court(m: Mesher, ox: number, oz: number, base: number) {
+  const y = 1366.5 - base;
+  for (const [x, z, a] of [[-802.4, -1272.8, -0.52], [-819.8, -1242.6, 2.62]]) {
+    const f = Frame.at(m, x - ox, y, z - oz, a);
+    f.post(0, 0, -0.3, 3.2, 0.08, 0.07, STEEL, S.plain, 6); f.box(-0.05, 0.05, 3, 3.1, 0, 1, STEEL, S.plain, true); f.box(-0.9, 0.9, 2.85, 3.95, 1, 1.05, '#eceae4', S.plain, true, true);
+    f.box(-0.25, 0.25, 3.03, 3.06, 1.05, 1.5, '#b8553c', S.plain, true, true);
+  }
+  for (const [x, z] of [[-822, -1257], [-796, -1259], [-803, -1247], [-814, -1269.7]]) { const f = Frame.at(m, x - ox, y, z - oz, 0.5); f.post(0, 0, -0.3, 9.2, 0.11, 0.06, STEEL, S.plain, 6); f.box(-0.5, 0.5, 9.1, 9.25, -0.15, 0.15, '#5a5d61', S.plain, true, true); }
+}
+export const SHELTER_IDS = Object.keys(SHELTER);

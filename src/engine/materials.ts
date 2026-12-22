@@ -113,7 +113,7 @@ export function buildingMaterial(alphaTest = 0): THREE.MeshLambertMaterial {
     V(s, '#include <common>', WORLD_V + `
       attribute vec4 aCol; attribute vec2 aUv; attribute float aB; uniform float uPick;
       varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vLit; varying float vNy; flat varying float vSel;
-      const float REP[16] = float[16](${REPEAT.map((r) => (r ? (1 / r).toFixed(5) : '1.0')).join(',')});`);
+      const float REP[${REPEAT.length}] = float[${REPEAT.length}](${REPEAT.map((r) => (r ? (1 / r).toFixed(5) : '1.0')).join(',')});`);
     V(s, '#include <begin_vertex>', WORLD_P + `
       vCol = pow(aCol.rgb, vec3(2.2)); vL = int(aCol.a * 255.0 + 0.5); vT = aUv / ${UV_SCALE}.0 * REP[vL]; vLit = mod(floor(aCol.b * 255.0 + 0.5), 2.0); vNy = normal.y;
       vSel = uPick >= 0.0 && abs(aB - uPick) < 0.5 ? 1.0 : 0.0;`);
