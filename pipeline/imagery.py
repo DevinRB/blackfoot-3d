@@ -36,16 +36,16 @@ def _warp(f):
         out.flush()
 
 
-def cast_shadow(top, az, el, maxh=25.0):
+def cast_shadow(top, az, el, maxh=25.0, px=0.5):
     """Shadow mask for heights `top` (0.5 m px, row = +z) with the sun at azimuth az, elevation el (deg)."""
     a, t = np.radians(az), np.tan(np.radians(el))
     dx, dz = -np.sin(a), np.cos(a)  # direction the shadow falls (+z is south)
     m = np.zeros(top.shape, bool)
-    n = int(maxh / t / 0.5)
+    n = int(maxh / t / px)
     for i in range(1, n + 1):
         sx, sz = int(round(dx * i)), int(round(dz * i))
-        s = ndimage.shift(top, (sz, sx), order=0, cval=0) if False else _shift(top, sz, sx)
-        m |= s - i * 0.5 * t > np.maximum(top, 0) + 0.3
+        s = _shift(top, sz, sx)
+        m |= s - i * px * t > np.maximum(top, 0) + 0.3
     return m
 
 
@@ -56,32 +56,38 @@ def _shift(a, dr, dc):
     return o
 
 
-def fit_sun():
-    """Find the sun direction of the NAIP flight by matching predicted shadows to dark pixels."""
-    n, top = np.load(WORK / "naip.npy", mmap_mode="r"), np.load(WORK / "top.npy", mmap_mode="r")
-    best = []
-    for cx, cz in ((650, -1900), (650, 1800), (-300, 0)):
-        r, c = (cz - Z0) * 2, (cx - X0) * 2
-        s = np.s_[r - 400:r + 400, c - 400:c + 400]
-        t = np.asarray(top[s])
-        g = np.asarray(n[s]).astype("f4").mean(2)
-        low = t < 0.7
-        dark = ndimage.gaussian_filter(g, 1) < np.percentile(g[low], 18)
-        scores = {}
-        for az in range(80, 285, 10):
-            for el in (30, 38, 46, 54, 62):
-                m = cast_shadow(t, az, el) & low
-                scores[az, el] = (m & dark).sum() / max(1, (m | (dark & low)).sum())
-        best.append(max(scores, key=scores.get) + (round(max(scores.values()), 3),))
-    print("NAIP sun fits (az, el, IoU):", best, flush=True)
-    b = max(best, key=lambda v: v[2])
-    dump_json(WORK / "naip_sun.json", [b[0], b[1]])
+def fit_sun(rgb, top):
+    """Sun direction of the NAIP photo under this block (photos come from different flight lines).
+    Matches predicted shadows to dark pixels at 1 m. Returns (azimuth, elevation, IoU)."""
+    t = np.maximum(top[::2, ::2], 0)
+    g = ndimage.uniform_filter(rgb[..., :3].mean(2), 2)[::2, ::2]
+    low = top[::2, ::2] < 0.7
+    if low.sum() < 1000 or (t > 3).mean() < 0.004:
+        return None
+    dark = low & (g < np.percentile(g[low], 100 * min(0.2, 1.2 * (t > 3).mean() + 0.01)))
+    best = (0, 0, 0)
+    for az in range(80, 175, 12):
+        for el in (40, 48, 56, 64):
+            m = cast_shadow(t, az, el, 15, 1.0) & low
+            s = (m & dark).sum() / max(1, (m | dark).sum())
+            if s > best[2]:
+                best = (az, el, float(s))
+    return best
 
 
-def pushpull(rgb, bad):
-    a = np.where(bad[..., None], np.nan, rgb.astype("f4"))
-    from lidar_grid import fill
-    return np.stack([fill(a[..., i]) for i in range(3)], -1)
+def pushpull(rgb, w):
+    """Weighted push-pull: cells with weight < 1 blend towards nearby high-weight colour."""
+    h, k = w.shape
+    if min(h, k) < 2 or (w >= 0.999).all():
+        return rgb
+    p = np.pad(rgb, ((0, h % 2), (0, k % 2), (0, 0)), mode="edge")
+    q = np.pad(w, ((0, h % 2), (0, k % 2)), mode="edge")
+    f = lambda a: a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2, *a.shape[2:]).sum((1, 3))
+    sw = f(q)
+    lo = f(p * q[..., None]) / np.maximum(sw, 1e-6)[..., None]
+    lo = pushpull(lo, np.minimum(sw, 1))
+    up = ndimage.zoom(lo, (2, 2, 1), order=1, mode="nearest", grid_mode=True)[:h, :k]
+    return rgb * w[..., None] + up * (1 - w[..., None])
 
 
 def _albedo(rc):
@@ -90,19 +96,27 @@ def _albedo(rc):
     r0, r1, c0, c1 = max(0, r - pad), min(H, r + CH + pad), max(0, c - pad), min(W, c + CH + pad)
     rgb = np.asarray(np.load(WORK / "naip.npy", mmap_mode="r")[r0:r1, c0:c1]).astype("f4")
     top = np.asarray(np.load(WORK / "top.npy", mmap_mode="r")[r0:r1, c0:c1])
-    az, el = json.loads((WORK / "naip_sun.json").read_text())
+    fit = fit_sun(rgb, top)
+    az, el = fit[:2] if fit and fit[2] > 0.15 else (110, 52)
     tall = ndimage.binary_dilation(ndimage.binary_opening(top > 1.2), iterations=2)
     lum = rgb[..., :3].mean(2)
     sh = ndimage.binary_dilation(cast_shadow(np.where(top > 1.2, top, 0), az, el), iterations=1)
     local = ndimage.uniform_filter(lum, 81)
     bad = tall | (sh & (lum < local * 0.98)) | (lum == 0)
-    if bad.all():
-        bad[:] = False
-    o = pushpull(rgb[..., :3], bad)
+    # Hidden ground (under trees and roofs) is far more often lawn or soil than pavement, so paved
+    # pixels count little as fill sources. Fully paved areas still fill with pavement.
+    nd = (rgb[..., 3] - rgb[..., 0]) / (rgb[..., 3] + rgb[..., 0] + 1)
+    sat = rgb[..., :3].max(2) - rgb[..., :3].min(2)
+    paved = (nd < 0.06) & (sat < 30)
+    lawn = np.clip((nd - 0.02) / 0.2, 0.06, 1) * np.clip((lum / np.maximum(local, 1) - 0.45) / 0.3, 0.05, 1)
+    src = np.where(bad, 0.0, np.where(paved, 0.01, lawn)).astype("f4")
+    fillc = pushpull(rgb[..., :3], src)
+    o = np.where(bad[..., None], fillc, rgb[..., :3])
     o = np.where(bad[..., None], ndimage.gaussian_filter(o, (1.5, 1.5, 0)), o)
     out = np.load(WORK / "albedo.npy", mmap_mode="r+")
     out[r:r + CH, c:c + CH] = np.clip(o[r - r0:r - r0 + CH, c - c0:c - c0 + CH], 0, 255)
     out.flush()
+    return fit
 
 
 def main():
@@ -110,9 +124,14 @@ def main():
     np.lib.format.open_memmap(WORK / "albedo.npy", "w+", "u1", (H, W, 3)).flush()
     for f in sorted((RAW / "naip").glob("*.tif")):  # sequential: squares overlap by a pixel
         _warp(f)
-    fit_sun()
+    clean()
+
+
+def clean():
     with Pool(workers()) as P:
-        P.map(_albedo, [(r, c) for r in range(0, H, CH) for c in range(0, W, CH)], chunksize=2)
+        fits = P.map(_albedo, [(r, c) for r in range(0, H, CH) for c in range(0, W, CH)], chunksize=2)
+    good = [f for f in fits if f and f[2] > 0.15]
+    print(f"NAIP shadow direction fitted for {len(good)}/{len(fits)} blocks, median IoU {np.median([f[2] for f in good]):.2f}")
 
 
 if __name__ == "__main__":

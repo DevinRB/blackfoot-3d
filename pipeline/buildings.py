@@ -188,6 +188,137 @@ def fit_rect(u, v, h, q, allow_pitch=True):
     return (t, res[t][1], res[t][2], res[t][0])
 
 
+def fit_split(u, v, h, q, depth=0):
+    """fit_rect, then try cutting the rectangle where roof height jumps (1- and 2-storey wings).
+    Returns a list of (rect, fit)."""
+    f = fit_rect(u, v, h, q)
+    if f is None:
+        return []
+    if depth >= 2 or f[3] < 0.13 or len(h) < 60:
+        return [(q, f)]
+    best = (f[3], None)
+    for ax, t in ((0, u), (1, v)):
+        lo, hi = q[ax], q[ax + 2]
+        n = int((hi - lo) * 2)
+        if hi - lo < 5:
+            continue
+        i = np.clip(((t - lo) * 2).astype(int), 0, n - 1)
+        o = np.argsort(i, kind="stable")
+        cuts = np.searchsorted(i[o], np.arange(n + 1))
+        med = np.array([np.median(h[o][cuts[k]:cuts[k + 1]]) if cuts[k + 1] > cuts[k] else np.nan for k in range(n)])
+        med = np.where(np.isfinite(med), med, np.nanmedian(med))
+        step = np.array([abs(med[min(k + 2, n - 1)] - med[max(k - 1, 0)]) if 5 <= k < n - 4 else 0 for k in range(n)])
+        for k in np.argsort(-step, kind="stable")[:3]:
+            if step[k] < 0.35:
+                continue
+            c = lo + k / 2 + 0.25
+            a, b = t < c - 0.25, t > c + 0.25
+            qa, qb = list(q), list(q)
+            qa[ax + 2], qb[ax] = c, c
+            fa, fb = fit_rect(u[a], v[a], h[a], qa), fit_rect(u[b], v[b], h[b], qb)
+            if fa is None or fb is None:
+                continue
+            e = (fa[3] * a.sum() + fb[3] * b.sum()) / (a.sum() + b.sum())
+            if e < best[0] * 0.72:
+                best = (e, (ax, c))
+    if best[1] is None:
+        return [(q, f)]
+    ax, c = best[1]
+    t = u if ax == 0 else v
+    qa, qb = list(q), list(q)
+    qa[ax + 2], qb[ax] = c, c
+    a, b = t < c, t >= c
+    return fit_split(u[a], v[a], h[a], qa, depth + 1) + fit_split(u[b], v[b], h[b], qb, depth + 1)
+
+
+def roof_mask(b, pad):
+    """Cells that look like roof (raised, smooth, single-return, not green) around bounds b."""
+    a, x0, z0 = crop("top", b, pad)
+    mu = crop("multi", b, pad)[0]
+    n = crop("naip", b, pad)[0].astype("f4")
+    nd = (n[..., 3] - n[..., 0]) / (n[..., 3] + n[..., 0] + 1)
+    a = np.where(a < 0, ndimage.maximum_filter(a, 3), a)  # dark shingles drop some returns
+    sm = ndimage.median_filter(a, 3)
+    rough = np.abs(sm - ndimage.uniform_filter(sm, 3))
+    ok = (sm > 1.75) & (sm < 14) & (ndimage.uniform_filter(mu.astype("f4"), 3) < 35) & (rough < 0.45) & (nd < 0.22)
+    return ndimage.binary_opening(ok, iterations=1), sm, rough, nd, x0, z0
+
+
+def trace_mask(X, Z, ang, maxn=5):
+    """Rectilinear outline of roof cells (centres X,Z) in the frame rotated by ang."""
+    from shapely.ops import unary_union
+    ca, sa = np.cos(-ang), np.sin(-ang)
+    u, v = X * ca - Z * sa, X * sa + Z * ca
+    u0, v0 = u.min() - 1, v.min() - 1
+    M = np.zeros((int((v.max() - v0) * 2) + 4, int((u.max() - u0) * 2) + 4), bool)
+    for du in (-0.2, 0.2):
+        for dv in (-0.2, 0.2):
+            M[((v + dv - v0) * 2).astype(int), ((u + du - u0) * 2).astype(int)] = True
+    M = ndimage.binary_opening(ndimage.binary_closing(M, iterations=2), iterations=2)
+    tot, left, out = M.sum(), M.copy(), []
+    while len(out) < maxn and left.sum() > max(16, 0.04 * tot):
+        best = (0,)
+        hgt = np.zeros(M.shape[1], int)
+        lc = np.vstack([np.zeros(M.shape[1] + 1, int), np.cumsum(np.pad(left, ((0, 0), (1, 0))), 1)]).cumsum(0)
+        for i in range(M.shape[0]):
+            hgt = np.where(M[i], hgt + 1, 0)
+            st = []
+            for j in range(M.shape[1] + 1):
+                cur, k = (hgt[j] if j < M.shape[1] else 0), j
+                while st and st[-1][1] >= cur:
+                    k, hh = st.pop()
+                    if hh > 3 and j - k > 3:
+                        new = lc[i + 1, j] - lc[i + 1 - hh, j] - lc[i + 1, k] + lc[i + 1 - hh, k]
+                        if new > best[0]:
+                            best = (new, k, i + 1 - hh, j, i + 1)
+                if cur:
+                    st.append((k, cur))
+        if best[0] < max(12, 0.03 * tot):
+            break
+        _, j0, i0, j1, i1 = best
+        left[i0:i1, j0:j1] = False
+        out.append([u0 + j0 / 2, v0 + i0 / 2, u0 + j1 / 2, v0 + i1 / 2])
+    if not out:
+        return None
+    for ax in (0, 1):  # align nearly equal edges between rectangles
+        vals = np.array([q[k] for q in out for k in (ax, ax + 2)])
+        s = snap(vals, 1.1)
+        for q in out:
+            for k in (ax, ax + 2):
+                q[k] = float(s[np.argmin(np.abs(s - q[k]))])
+    g = unary_union([box(*q) for q in out if q[2] - q[0] > 1 and q[3] - q[1] > 1])
+    if g.geom_type != "Polygon":
+        g = max(g.geoms, key=lambda k: k.area)
+    return affinity.rotate(Polygon(g.exterior), ang, origin=(0, 0), use_radians=True)
+
+
+def refine_outline(g, nb):
+    """Replace an outline that clearly disagrees with the roof seen by lidar. Returns (polygon, iou or None)."""
+    ok, *_, x0, z0 = roof_mask(g.bounds, 5)
+    for o in nb:
+        ok &= ~mask_of(o.buffer(0.3), ok.shape, x0, z0)
+    lab, k = ndimage.label(ndimage.binary_closing(ok, iterations=1))
+    m = mask_of(g, ok.shape, x0, z0)
+    if not k or not m.any():
+        return g, None
+    share = np.bincount(lab[m], minlength=k + 1)
+    share[0] = 0
+    ids = [i for i in np.nonzero(share)[0] if share[i] > 0.1 * m.sum()]
+    if not ids:
+        return g, None
+    r = np.isin(lab, ids) & mask_of(g.buffer(5), ok.shape, x0, z0)
+    iou = (r & m).sum() / (r | m).sum()
+    if iou > 0.86 or not 0.6 < r.sum() / m.sum() < 1.9:
+        return g, None
+    rr, cc = np.nonzero(r)
+    t = trace_mask(x0 + cc / 2, z0 + rr / 2, dominant_angle(g))
+    if t is None:
+        return g, None
+    tm = mask_of(t, ok.shape, x0, z0)
+    i2 = (r & tm).sum() / (r | tm).sum()
+    return (t, round(float(i2), 2)) if i2 > max(0.85, iou + 0.05) else (g, None)
+
+
 def shift_to_lidar(g, top):
     """Translate a footprint up to 2.5 m to match raised lidar cells. Imagery-traced outlines lean."""
     a, x0, z0 = top
@@ -233,11 +364,17 @@ def roof_color(g, sun=None):
 def process(b):
     g = b.pop("g")
     area = g.area
+    nb = b.pop("nb", [])
     top = crop("top", g.bounds)
     if b["src"] != "lidar":
         g, sh = shift_to_lidar(g, top)
         if sh:
             b["shift"] = sh
+        if 40 < g.area < 1500:
+            g, i2 = refine_outline(g, nb)
+            if i2:
+                b["outline"] = "retraced from lidar"
+        area = g.area
     a, x0, z0 = top
     m = mask_of(g, a.shape, x0, z0)
     p = np.array(g.exterior.coords)[:-1]
@@ -273,20 +410,15 @@ def process(b):
                 s = ins & ~used
                 if s.sum() < 14:
                     s = ins
-                f = fit_rect(u[s], v[s], h[s], q)
                 used |= ins
-                if f is None:
-                    continue
-                t, e, rr, err = f
-                if t in (1, 2, 3) and parts and s.sum() < 60 and parts[0][4] in (1, 2, 3):
-                    e = 0.5 * e + 0.5 * parts[0][5] if abs(e - parts[0][5]) < 0.8 else e
-                e, rr = max(1.7, e), max(1.7, rr)
-                if t in (1, 2, 3):
-                    rr = max(rr, e + 0.15)
-                parts.append([round(float((q[0] + q[2]) / 2), 2), round(float((q[1] + q[3]) / 2), 2),
-                              round(float((q[2] - q[0]) / 2), 2), round(float((q[3] - q[1]) / 2), 2),
-                              int(t), round(float(e), 2), round(float(rr), 2)])
-                errs.append(err)
+                for q2, (t, e, rr, err) in fit_split(u[s], v[s], h[s], list(q)):
+                    e, rr = max(1.7, e), max(1.7, rr)
+                    if t in (1, 2, 3):
+                        rr = max(rr, e + 0.15)
+                    parts.append([round(float((q2[0] + q2[2]) / 2), 2), round(float((q2[1] + q2[3]) / 2), 2),
+                                  round(float((q2[2] - q2[0]) / 2), 2), round(float((q2[3] - q2[1]) / 2), 2),
+                                  int(t), round(float(e), 2), round(float(rr), 2)])
+                    errs.append(err)
         if parts:
             ca, sa = np.cos(ang), np.sin(ang)
             for q in parts:
@@ -321,14 +453,7 @@ def process(b):
 def blob_tile(t):
     """Raised, smooth, non-green lidar components in one 250 m tile, with a 20 m halo."""
     b = (t[0] * TILE, t[1] * TILE, (t[0] + 1) * TILE, (t[1] + 1) * TILE)
-    a, x0, z0 = crop("top", b, 20)
-    mu, _, _ = crop("multi", b, 20)
-    n, _, _ = crop("naip", b, 20)
-    n = n.astype("f4")
-    nd = (n[..., 3] - n[..., 0]) / (n[..., 3] + n[..., 0] + 1)
-    sm = ndimage.median_filter(a, 3)
-    rough = np.abs(sm - ndimage.uniform_filter(sm, 3))
-    ok = (sm > 1.75) & (sm < 14) & (ndimage.uniform_filter(mu.astype("f4"), 3) < 35) & (rough < 0.45) & (nd < 0.2)
+    ok, sm, rough, nd, x0, z0 = roof_mask(b, 20)
     ok = ndimage.binary_opening(ok, iterations=2)
     lab, k = ndimage.label(ok)
     out = []
@@ -342,7 +467,9 @@ def blob_tile(t):
         if not (b[0] <= X.mean() < b[2] and b[1] <= Z.mean() < b[3]):
             continue
         hh = sm[sl][m]
-        out.append((X, Z, float(ar), float(np.median(hh)), float(rough[sl][m].mean())))
+        core = ndimage.binary_erosion(m)
+        q = core if core.sum() > 6 else m
+        out.append((X, Z, float(ar), float(np.median(hh)), float(rough[sl][q].mean()), float(np.median(nd[sl][m])), float(np.ptp(np.percentile(hh, [5, 95])))))
     return out
 
 
@@ -350,19 +477,28 @@ def find_missing(known):
     """Lidar blobs that no footprint covers. Vehicle-shaped blobs are rejected."""
     geoms = [b["g"].buffer(1.0) for b in known]
     tree = STRtree(geoms)
-    out, veh = [], 0
+    angs = [dominant_angle(b['g']) for b in known]
+    out, veh, bush = [], 0, 0
     with Pool(workers()) as P:
         blobs = [q for r in P.imap(blob_tile, [(x, z) for z in range(TZ0, TZ1 + 1) for x in range(TX0, TX1 + 1)], chunksize=8) for q in r]
     F = json.loads((WORK / "features.json").read_text())
     from shapely.geometry import LineString
     roads = STRtree([LineString(r["line"]).buffer(r["width"] / 2 + 0.5) for r in F["roads"] if len(r["line"]) > 1 and r["cls"] != "service"])
     rail = STRtree([LineString(r["line"]).buffer(5) for r in F["rail"]])
-    for X, Z, ar, h, rough in blobs:
+    for X, Z, ar, h, rough, nd, spread in blobs:
         pts = MultiPoint(np.stack([X, Z], 1))
         k = sum(int(contains_xy(geoms[i], X, Z).sum()) for i in tree.query(pts))
         if k > 0.15 * len(X):
             continue
-        mr = pts.minimum_rotated_rectangle.buffer(0.45, join_style="mitre")
+        mr = pts.minimum_rotated_rectangle.buffer(0.35, join_style="mitre")
+        i = int(tree.nearest(Point(X.mean(), Z.mean())))
+        ang = angs[i] if geoms[i].distance(pts) < 60 else dominant_angle(mr)
+        al = affinity.rotate(affinity.rotate(pts, -ang, origin=(0, 0), use_radians=True).envelope.buffer(0.35, join_style="mitre"),
+                             ang, origin=(0, 0), use_radians=True)
+        if al.area < (1.6 if ar < 25 else 1.12) * mr.area:
+            mr = al
+        elif ar >= 25:
+            ang = dominant_angle(mr)
         c = np.array(mr.exterior.coords)
         e = sorted([np.hypot(*(c[1] - c[0])), np.hypot(*(c[2] - c[1]))])
         cen = Point(X.mean(), Z.mean())
@@ -373,31 +509,26 @@ def find_missing(known):
             veh += 1
             continue
         fillr = ar / mr.area
-        if fillr < 0.5:
+        if fillr < 0.45 or (ar < 40 and (rough > 0.13 or nd > 0.1 or spread > 1.6)) or (ar >= 40 and rough > 0.2):
+            bush += 1
             continue
-        g = mr if fillr > 0.72 or ar < 40 else trace(X, Z)
+        g = mr if fillr > 0.74 or ar < 30 else trace_mask(X, Z, ang)
         if g is None or g.geom_type != "Polygon":
             continue
         out.append(dict(id=f"lidar-{int(round(cen.x*10))}_{int(round(cen.y*10))}", src="lidar", kind="lidar", name=None, g=g))
-    print("lidar-only structures:", len(out), " vehicle-like rejected:", veh)
+    print("lidar-only structures:", len(out), " vehicle-like rejected:", veh, " shrub-like rejected:", bush)
     return out
-
-
-def trace(X, Z):
-    """Rectilinear outline of a blob: rasterize in its dominant frame and take the snapped union."""
-    from shapely.ops import unary_union
-    g = unary_union([box(x - .26, z - .26, x + .26, z + .26) for x, z in zip(X, Z)]).buffer(0.45, join_style="mitre")
-    if g.geom_type != "Polygon":
-        g = max(g.geoms, key=lambda q: q.area)
-    g = Polygon(g.exterior).simplify(1.0)
-    return g.buffer(0)
 
 
 def main():
     known = footprints()
     extra = find_missing(known)
+    allb = known + extra
+    tr = STRtree([b["g"] for b in allb])
+    for i, b in enumerate(allb):
+        b["nb"] = [allb[j]["g"] for j in tr.query(b["g"].buffer(6)) if j != i]
     with Pool(workers()) as P:
-        B = P.map(process, known + extra, chunksize=32)
+        B = P.map(process, allb, chunksize=32)
     keep, gone = [], []
     for b in B:
         # A Microsoft outline (pre-2020 imagery) with nothing standing there in the 2023 lidar was removed.
@@ -422,7 +553,7 @@ def main():
     rep = dict(total=len(B), by_source=dict(Counter(b["src"] for b in B)), tag=dict(Counter(b["tag"] for b in B)),
                height_source=dict(Counter(b["hs"] for b in B)), main_roof=dict(T), no_parts=sum(1 for b in B if not b.get("parts")),
                removed_since_imagery=[b["id"] for b in gone],
-               shifted=sum(1 for b in B if b.get("shift")), use=dict(Counter(b["use"] for b in B)),
+               shifted=sum(1 for b in B if b.get("shift")), retraced=sum(1 for b in B if b.get("outline")), use=dict(Counter(b["use"] for b in B)),
                median_roof_fit_error=float(np.median([b["err"] for b in B if "err" in b])))
     print({k: v if not isinstance(v, list) else len(v) for k, v in rep.items()})
     dump_json(WORK / "buildings.json", B)
