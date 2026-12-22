@@ -154,7 +154,7 @@ function treeMaterial(tex: THREE.Texture, conif: boolean): THREE.MeshLambertMate
           ${conif ? `g = mix(leaf, vec3(0.78, 0.81, 0.86), uSnow * smoothstep(0.45, 0.75, texture2D(uNoise, vW.xz * 0.3 + vW.y * 0.21).g + vK.z * 0.12) * 0.8);` : `g = mix(leaf, vec3(0.13, 0.108, 0.09), uSnow);`}
         }
         diffuseColor.rgb = g;
-        lit = g * (1.0 - wood) * (1.0 - uNight);`)
+        lit = g * (1.0 - wood) * (1.0 - uNight)${conif ? '' : ' * (1.0 - uSnow)'};`)
       // Sunlight scattered through leaves, so shaded sides stay green instead of black.
       .replace('void main() {', 'vec3 lit;\nvoid main() {')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lit * vec3(0.62, 0.66, 0.42);')

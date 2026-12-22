@@ -130,7 +130,7 @@ export class Ui {
     this.card.hidden = !b;
     if (!b) return;
     const height = b.hs === 'lidar' ? 'lidar 2023' : b.hs === 'osm' ? 'OpenStreetMap' : 'default, not measured';
-    const rows: [string, Kid][] = [['ID', b.id], ['Source', b.src + (b.outline ? `, ${b.outline}` : '')], ['Height', `${b.h.toFixed(1)} m (${height})`], ['Tag', h('span', { class: 'tag' }, b.tag)]];
+    const rows: [string, Kid][] = [['ID', b.id], ['Source', b.src + (b.outline ? `, ${b.outline}` : '')], ['Height', `${b.h.toFixed(1)} m (${height})`], ...(b.note ? [["Note", b.note] as [string, Kid]] : []), ['Tag', h('span', { class: 'tag' }, b.tag)]];
     this.card.replaceChildren(
       h('div', { class: 'row' }, h('h2', {}, b.name ?? { house: 'House', garage: 'Garage or outbuilding', shed: 'Shed', large: 'Large building' }[b.use]), h('button', { type: 'button', 'aria-label': 'Close building details', onclick: () => this.hooks.closeCard() }, 'Close')),
       h('dl', {}, ...rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));

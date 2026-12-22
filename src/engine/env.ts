@@ -29,9 +29,9 @@ export function sunAt(hour: number, season: Season): { az: number; el: number } 
 const C = (h: string) => new THREE.Color(h);
 /** Sky keys by sun elevation in degrees. */
 const KEYS: { el: number; sky: THREE.Color; hor: THREE.Color; sun: THREE.Color; si: number; hi: number; gnd: THREE.Color }[] = [
-  { el: -14, sky: C('#0b1020'), hor: C('#1a2233'), sun: C('#8fa4d0'), si: 0.28, hi: 0.5, gnd: C('#1c1f26') },
-  { el: -5, sky: C('#26365c'), hor: C('#8a6a70'), sun: C('#b7a3b8'), si: 0.35, hi: 0.85, gnd: C('#3a3636') },
-  { el: 1, sky: C('#4a6a9c'), hor: C('#e2a47c'), sun: C('#ff9a5c'), si: 1.2, hi: 1.25, gnd: C('#5c5048') },
+  { el: -14, sky: C('#0b1020'), hor: C('#1a2233'), sun: C('#8fa4d0'), si: 0.4, hi: 0.8, gnd: C('#1c1f26') },
+  { el: -5, sky: C('#26365c'), hor: C('#8a6a70'), sun: C('#b7a3b8'), si: 0.5, hi: 1.5, gnd: C('#3a3636') },
+  { el: 1, sky: C('#4a6a9c'), hor: C('#e2a47c'), sun: C('#ff9a5c'), si: 1.2, hi: 1.5, gnd: C('#5c5048') },
   { el: 10, sky: C('#5583bd'), hor: C('#dcd0ba'), sun: C('#ffd2a0'), si: 2.7, hi: 1.55, gnd: C('#6e665a') },
   { el: 30, sky: C('#4a86cc'), hor: C('#c3d6e6'), sun: C('#fff0dc'), si: 3.5, hi: 1.75, gnd: C('#7a7466') },
   { el: 70, sky: C('#3f7cc8'), hor: C('#bfd5e8'), sun: C('#fff8ee'), si: 3.8, hi: 1.85, gnd: C('#7d7768') },

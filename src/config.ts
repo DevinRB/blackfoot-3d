@@ -23,8 +23,8 @@ export interface TierSpec {
 }
 export const TIERS: Record<Tier, TierSpec> = {
   low: { pixelRatio: 1, nearRadius: 260, treeFull: 28, treeMid: 170, maxFull: 24, maxMid: 700, shadow: 0, shadowRange: 0, anisotropy: 1, farTreeShare: 0.6, signRange: 120, farSheds: 0 },
-  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 55, treeMid: 260, maxFull: 70, maxMid: 1400, shadow: 1024, shadowRange: 70, anisotropy: 4, farTreeShare: 1, signRange: 200, farSheds: 500 },
-  high: { pixelRatio: 2, nearRadius: 520, treeFull: 90, treeMid: 360, maxFull: 150, maxMid: 2600, shadow: 2048, shadowRange: 110, anisotropy: 8, farTreeShare: 1, signRange: 300, farSheds: 900 },
+  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 55, treeMid: 260, maxFull: 70, maxMid: 1300, shadow: 1024, shadowRange: 70, anisotropy: 4, farTreeShare: 1, signRange: 200, farSheds: 500 },
+  high: { pixelRatio: 2, nearRadius: 520, treeFull: 90, treeMid: 360, maxFull: 130, maxMid: 1700, shadow: 2048, shadowRange: 110, anisotropy: 8, farTreeShare: 1, signRange: 300, farSheds: 500 },
 };
 
 export const BUDGET = { drawCalls: 150, triangles: 500_000, gpuMB: 250, initialMB: 8 };

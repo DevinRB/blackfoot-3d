@@ -346,6 +346,7 @@ def _init(roads):
 def split_items(items):
     """class -> tile -> [(piece, rgb)], by clipping large unions with a coarse-to-fine split."""
     out = defaultdict(lambda: defaultdict(list))
+    world = box(X0, Z0, X1, Z1)
 
     def rec(g, rgb, cls, x0, z0, nx, nz):
         if g.is_empty:
@@ -364,7 +365,7 @@ def split_items(items):
 
     for cls, its in items.items():
         for g, rgb in its:
-            for p in parts(g):
+            for p in parts(g.intersection(world) if not world.contains(g) else g):
                 b = p.bounds
                 i0, j0 = max(TX0, math.floor(b[0] / TILE)), max(TZ0, math.floor(b[1] / TILE))
                 i1, j1 = min(TX1, math.floor(b[2] / TILE)), min(TZ1, math.floor(b[3] / TILE))
@@ -420,6 +421,23 @@ def make_signs(F, ov):
         out.append(dict(p=[round(float(q[0]), 2), round(float(q[1]), 2)],
                         n=[[sign_text(A[0], ov), round(float(math.atan2(A[1][1], A[1][0])), 3)],
                            [sign_text(Bq[0], ov), round(float(math.atan2(Bq[1][1], Bq[1][0])), 3)]]))
+    return out
+
+
+def plausible_fences(fences, F, B):
+    """Drop lidar runs that are more likely parked vehicles: on parking or roadway, or short and touching nothing."""
+    pave = STRtree([Polygon(a["rings"][0]).buffer(0) for a in F["areas"] if a["kind"] == "parking"]
+                   + [LineString(r["line"]).buffer(r["width"] / 2 - 0.5) for r in F["roads"] if not r["tunnel"]])
+    L = [LineString([f["a"], f["b"]]) for f in fences]
+    T, H = STRtree(L), STRtree([Polygon(b["ring"]) for b in B])
+    out = []
+    for f, l in zip(fences, L):
+        m = l.interpolate(0.5, normalized=True)
+        if len(pave.query(m, "intersects")):
+            continue
+        if l.length < 9 and len(T.query(l, "dwithin", 2.5)) < 2 and not len(H.query(l, "dwithin", 2.5)):
+            continue
+        out.append(f)
     return out
 
 
@@ -498,6 +516,9 @@ def main():
     D = {d["house"]: d for d in json.loads((WORK / "driveways.json").read_text())}
     trees = json.loads((WORK / "trees.json").read_text())
     fences = json.loads((WORK / "fences.json").read_text())
+    n0 = len(fences)
+    fences = plausible_fences(fences, F, B)
+    print(f"fences: dropped {n0 - len(fences)} of {n0} lidar runs on pavement or standing alone")
     fences += [dict(a=p, b=q, h=1.5, kind="chain") for f in F["fences"] for p, q in zip(f["line"][:-1], f["line"][1:])]
     signs = make_signs(F, ov["streets"])
     tk = lambda x, z: (math.floor(x / TILE), math.floor(z / TILE))

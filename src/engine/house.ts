@@ -43,7 +43,7 @@ const inside = (p: Part, x: number, z: number, m: number) => {
 };
 
 export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base: number) {
-  const r = rng(hash(b.id));
+  const r = rng(hash(b.id)), lamp = rng(hash(b.id + ' lamp'));
   const Y = b.y - base;
   const bottom = b.ymin - base - 0.4;
   const big = b.use === 'large';
@@ -162,6 +162,8 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
   const quad = (w: (typeof walls)[0], a: number, wd: number, y0: number, h: number, off: number, c: RGB, layer: number) => {
     const at = (t: number) => [w.x0 + ((w.x1 - w.x0) * t) / w.L + w.nx * off, w.z0 + ((w.z1 - w.z0) * t) / w.L + w.nz * off];
     const [ax, az] = at(a), [bx, bz] = at(a + wd);
+    // The lowest bit of blue marks a window that is lit after dark.
+    if (layer === S.window || layer === S.picture || layer === S.door || layer === S.shop) c = [c[0], c[1], (c[2] & 254) | (lamp() < 0.55 ? 1 : 0)];
     m.poly([[ax, Y + y0, az, 0, 0], [bx, Y + y0, bz, 1, 0], [bx, Y + y0 + h, bz, 1, 1], [ax, Y + y0 + h, az, 0, 1]], c, layer);
   };
   /** Stretches of a wall not covered by another part of the building. */

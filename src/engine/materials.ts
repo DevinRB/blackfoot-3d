@@ -110,14 +110,14 @@ export function buildingMaterial(alphaTest = 0): THREE.MeshLambertMaterial {
   const m = lambert(alphaTest ? 'fence' : 'bld', { color: 0xffffff, side: alphaTest ? THREE.DoubleSide : THREE.FrontSide }, (s) => {
     V(s, '#include <common>', WORLD_V + `
       attribute vec4 aCol; attribute vec2 aUv; attribute float aB; uniform float uPick;
-      varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vB; varying float vNy; flat varying float vSel;
+      varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vLit; varying float vNy; flat varying float vSel;
       const float REP[16] = float[16](${REPEAT.map((r) => (r ? (1 / r).toFixed(5) : '1.0')).join(',')});`);
     V(s, '#include <begin_vertex>', WORLD_P + `
-      vCol = pow(aCol.rgb, vec3(2.2)); vL = int(aCol.a * 255.0 + 0.5); vT = aUv / ${UV_SCALE}.0 * REP[vL]; vB = aB; vNy = normal.y;
+      vCol = pow(aCol.rgb, vec3(2.2)); vL = int(aCol.a * 255.0 + 0.5); vT = aUv / ${UV_SCALE}.0 * REP[vL]; vLit = mod(floor(aCol.b * 255.0 + 0.5), 2.0); vNy = normal.y;
       vSel = uPick >= 0.0 && abs(aB - uPick) < 0.5 ? 1.0 : 0.0;`);
     Fr(s, '#include <common>', `#include <common>
       precision highp sampler2DArray; uniform sampler2DArray uArray;
-      varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vB; varying float vNy; flat varying float vSel;` + NOISE);
+      varying vec3 vCol; varying vec2 vT; flat varying int vL; flat varying float vLit; varying float vNy; flat varying float vSel;` + NOISE);
     Fr(s, '#include <map_fragment>', `
       vec4 t = texture(uArray, vec3(vT, float(vL)));
       ${alphaTest ? `if (vL == 15 && t.a < 0.35) discard; if (vL == 15) t.rgb /= max(t.a, 0.3);` : ''}
@@ -139,9 +139,7 @@ export function buildingMaterial(alphaTest = 0): THREE.MeshLambertMaterial {
       diffuseColor.rgb = mix(g, vec3(0.20, 0.054, 0.069), vSel * 0.55);`);
     Fr(s, '#include <emissivemap_fragment>', `
       if (glassK > 0.0 && uNight > 0.02) {
-        vec2 cell = floor(vW.xz * 0.31) + floor(vW.y * 0.4) * 7.0 + vB;
-        float on = step(0.52, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
-        totalEmissiveRadiance += vec3(1.0, 0.68, 0.34) * on * glassK * uNight * 0.85;
+        totalEmissiveRadiance += vec3(1.0, 0.68, 0.34) * vLit * glassK * uNight * 0.85;
       }`);
   });
   return m;

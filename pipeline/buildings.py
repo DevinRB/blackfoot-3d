@@ -361,6 +361,17 @@ def roof_color(g, sun=None):
     return [int(k) for k in c[:3]], nd
 
 
+def tidy(b):
+    """A single plane steeper than 29 degrees is a tree or a wall seen by the lidar, not a lean-to. Then set h to the top."""
+    for q in b.get("parts") or []:
+        run, lo = 2 * (q[3] if q[4] == 4 else q[2]), min(q[5], q[6])
+        if q[4] in (4, 5) and abs(q[6] - q[5]) > 0.55 * run:
+            q[4], q[5], q[6] = 0, *[round(min((q[5] + q[6]) / 2, lo + 1.2), 2)] * 2
+    if b.get("parts"):
+        b["h"] = max(max(q[5], q[6]) for q in b["parts"])
+    return b
+
+
 def process(b):
     g = b.pop("g")
     area = g.area
@@ -390,12 +401,21 @@ def process(b):
         b["use"] = "large"
     ang = dominant_angle(g)
     H = None
-    if up > 0.3:
+    seen = up > 0.3
+    if seen:
         r, c = np.nonzero(m)
         X, Z = x0 + c / 2, z0 + r / 2
         G = ground_at(X, Z)
         h = a[r, c] + G - y
         ok = (a[r, c] > 1.2)
+        # Returns above any plausible small roof are tree crowns over it. With too little roof visible, do not fit.
+        lim = 99 if big or b.get("levels") else 10.5 if area > 62 else 4.5 if area < 20 else 6.8
+        clear = ok & (h < lim)
+        if clear.sum() < 0.35 * ok.sum():
+            seen = False
+            b["note"] = "roof hidden by trees in the lidar"
+        ok = clear
+    if seen:
         X, Z, h = X[ok], Z[ok], h[ok]
         ca, sa = np.cos(-ang), np.sin(-ang)
         u, v = X * ca - Z * sa, X * sa + Z * ca
@@ -447,7 +467,7 @@ def process(b):
             b["parts"] = parts
     b["ang"] = round(ang, 4)
     b["ring"] = [[round(float(s), 2), round(float(t), 2)] for s, t in g.simplify(0.15).exterior.coords[:-1]]
-    return b
+    return tidy(b)
 
 
 def blob_tile(t):
