@@ -31,7 +31,7 @@ Done: data pipeline, whole city, zones A and B, orbit/walk/drive, places menu, t
 | Buildings | 10,025 | 1,343 OSM, 4,567 Microsoft, 4,115 traced from lidar (tagged inferred, mostly sheds and garages) |
 | Heights | 9,887 lidar | 138 use a default because trees hide the roof |
 | Trees | 59,519 found, 121 dropped as poles | position, height and crown width from lidar |
-| Fences | 24,323 runs | from lidar; material inferred; 1,967 doubtful runs dropped |
+| Fences | about 24,300 runs | from lidar; material inferred; 1,991 doubtful runs dropped |
 | Driveways | 3,089 of 5,659 houses | found in the aerial photo |
 | Street signs | 534 | names from OSM, exact corner inferred, 1.5 times real size |
 
@@ -61,7 +61,8 @@ No phone has been measured. Frame rates in the cloud mean nothing for a phone.
 ### Known errors
 
 - Wall colour, windows, doors, trim and porch steps are guesses outside downtown. No street photos exist for either zone.
-- Parked cars from the photo are painted flat on some lots.
+- Parked cars from the photo are painted flat on some lots, and a few left pink or purple smears on downtown sidewalks.
+- A few fences stand too close to the kerb, for example a dark one near the north end of Harmony Drive.
 - Some short fence runs downtown and at the fairgrounds may be vehicles or railings.
 - Mono-pitch and flat roofs are over-used on complex houses; dormers are missing.
 - The fairgrounds, Historical Museum and courthouse are data-only models until M4.
