@@ -122,7 +122,15 @@ export class Facade {
   constructor(f: Frame) { this.f = f; }
   static on(m: Mesher, b: Building, dir: [number, number], ox: number, oz: number, base: number): Facade | null {
     const f = Frame.wall(m, b, dir, ox, oz, base);
-    return f && new Facade(f);
+    if (!f) return null;
+    // Fitted roof parts can stand a little proud of the outline. Move the front out so that it covers them.
+    let push = 0;
+    const L = Math.max(...edges(b).filter((q) => q.n[0] * f.n[0] + q.n[1] * f.n[1] > 0.999).map((q) => q.L)), c = Math.cos(b.ang), s = Math.sin(b.ang);
+    for (const [cx, cz, hu, hv] of b.parts ?? []) for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x = cx + i * hu * c - j * hv * s - ox - f.o[0], z = cz + i * hu * s + j * hv * c - oz - f.o[2], d = x * f.n[0] + z * f.n[1], t = x * f.e[0] + z * f.e[1];
+      if (d > push && d < 2.2 && t > -1 && t < L + 1) push = d;
+    }
+    return new Facade(push > 0.05 ? new Frame(m, [f.o[0] + f.n[0] * push, f.o[1], f.o[2] + f.n[1] * push], f.e, f.n) : f);
   }
   private lit() { this.lamp = (this.lamp * 73 + 41) % 101; return this.lamp < 52; }
   /** One shopfront's wall, standing 12 cm proud with a parapet to height h. */

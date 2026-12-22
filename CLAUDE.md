@@ -9,7 +9,7 @@ The owner works from an Android phone: no terminal, no localhost. Commit and pus
 | --- | --- |
 | `npm ci` | install |
 | `npm run check` | types, tests, build, budgets, touch smoke test. Must pass before a PR. About 2 minutes |
-| `npm run shots` | 14 views at 3 sizes into `shots/latest`. `--only b-street --size phone --season winter --tier high` narrow it; `--baseline` writes `shots/baseline` |
+| `npm run shots` | 16 views at 3 sizes into `shots/latest`. `--only b-street --size phone --season winter --tier high` narrow it; `--baseline` writes `shots/baseline` |
 | `npm run webkit` | draws the build in WebKitGTK (`apt-get install webkit2gtk-driver xvfb`) |
 | `npm run data:fetch` | download raw data to `data/raw` (gitignored, several GB) |
 | `npm run data:build` | rebuild `public/tiles`. `bash pipeline/run.sh build tiles audit` runs single steps |
@@ -18,11 +18,11 @@ A full `shots` run takes minutes in the cloud: use `--only` while working. Look 
 
 ## Layout
 
-- `pipeline/` Python. fetch, lidar grids, imagery, features (OSM), buildings, objects (trees, fences, driveways), tiles, audit, textures.
+- `pipeline/` Python. fetch, lidar grids, imagery, features (OSM), buildings, street (facade colours from Mapillary, needs a token), objects (trees, fences, driveways), tiles, audit, textures.
 - `public/tiles/` committed output. `t/` near tiles (250 m), `g/` their ground textures, `c/` far chunks (2 km), `apron` horizon.
 - `src/config.ts` every tunable number: tiers, budgets, distances, colours.
 - `src/layers/` one module per layer, all with `load(unit) / unload(unit) / update(frame) / dispose()`.
-- `src/engine/` streaming, materials, house builder, controls, places, sky. `src/ui/` DOM interface. `src/landmarks/` handmade models by building id.
+- `src/engine/` streaming, materials, house builder, controls, places, sky. `src/ui/` DOM interface. `src/landmarks/` handmade models by building id: `kit.ts` (frames, facades), `downtown.ts`, `depot.ts`, `park.ts`. Fronts are measured in metres from the left end of the wall.
 - `data/overrides.json` hand corrections, applied by the pipeline and never overwritten.
 
 ## Conventions

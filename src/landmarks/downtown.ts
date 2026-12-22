@@ -151,7 +151,7 @@ export const DOWNTOWN: Record<string, Front> = {
   }]] },
   'osm-w1408881493': { note: 'Bank with a red scalloped roof edge', base: { wall: stucco, colour: '#d3cfc4' }, fronts: [
     [BRIDGE, (f) => {
-      f.seg(0, 9.9, 4.4, stucco, '#d6d2c7', '#a63e31'); f.panel(1.2, 9.8, 0.6, 3.6, '#e6e3da', plain, 0.03); f.shop(1.5, 9.5, 0.9, 3.4, '#d8d5cc');
+      f.seg(0, 9.9, 4.4, stucco, '#d6d2c7', '#a63e31'); f.panel(1.2, 9.8, 0.6, 3.6, '#e6e3da', plain, 0.01); f.shop(1.5, 9.5, 0.9, 3.4, '#d8d5cc');
       f.seg(9.9, 34, 5.7, stucco, '#d3cfc4'); for (const x of [10.7, 11.35, 13.8, 14.5, 17.8, 18.8, 21.7, 22.5, 25.7, 26.6, 29.3, 30.4, 33.1]) f.slit(x, x + 0.4, 0.8, 5);
       for (let i = 0; i < 6; i++) { const a = 9.9 + i * 4.02, w = 4.02; f.f.slab([[a, 5.45], [a + w, 5.45], [a + w, 5.75], [a + w * 0.8, 6.3], [a + w * 0.5, 6.55], [a + w * 0.2, 6.3], [a, 5.75]], -2, 0.95, '#a63e31'); }
     }],

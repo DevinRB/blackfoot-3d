@@ -473,6 +473,13 @@ def plausible_fences(fences, F, B):
             continue
         if l.length < 9 and len(T.query(l, "dwithin", 2.5)) < 2 and not len(H.query(l, "dwithin", 2.5)):
             continue
+        # Cut off ends that reach over a roadway
+        i = pave.query(l, "intersects")
+        if len(i):
+            k = max(getattr(q := l.difference(unary_union(pave.geometries[i])), "geoms", [q]), key=lambda g: g.length)
+            if k.length < 2.5:
+                continue
+            f = dict(f, a=[round(v, 2) for v in k.coords[0]], b=[round(v, 2) for v in k.coords[-1]])
         out.append(f)
     return out
 
@@ -576,11 +583,17 @@ def main():
             if "door" in d:
                 o["door"] = d["door"]
         per[tk(*b["c"])]["b"].append(o)
+    shops, poles = STRtree([Polygon(b["ring"]) for b in B if b["use"] == "large" and b["area"] > 120]), 0
     clear = np.array(ov.get("clear", [])).reshape(-1, 3)
     for t in trees:
         if len(clear) and (np.hypot(clear[:, 0] - t[0], clear[:, 1] - t[1]) < clear[:, 2]).any():
             continue
+        # Thin and tall beside a shop: a pole or a sign pylon, not a tree
+        if t[3] < 1.9 and t[2] > max(5, 5.5 * t[3]) and len(shops.query(Point(t[0], t[1]), "dwithin", 8)):
+            poles += 1
+            continue
         per[tk(t[0], t[1])]["t"].append(t)
+    print("dropped", poles, "poles or signs that looked like trees")
     for f in fences:
         per[tk((f["a"][0] + f["b"][0]) / 2, (f["a"][1] + f["b"][1]) / 2)]["f"].append(f)
     for s in signs:

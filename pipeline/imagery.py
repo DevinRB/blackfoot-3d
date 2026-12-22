@@ -136,7 +136,11 @@ def _albedo(a):
     # Predicted shadow, unless plainly sunlit; and dark patches beside tall things that the prediction missed
     near = ndimage.binary_dilation(tall, iterations=10)
     dark = ndimage.binary_opening((lum < ref * 0.66) & near)
-    bad = tall | (sh & (lum < ref * 0.88)) | ndimage.binary_dilation(dark, iterations=1) | (lum == 0)
+    # Coloured cars, tarps and pools are not ground
+    R, Gn, Bl = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    odd = ((R - Gn > 34) & (Bl > Gn - 12)) | ((Bl - R > 16) & (Bl > Gn + 6))
+    odd = ndimage.binary_dilation(ndimage.binary_opening(odd), iterations=3)
+    bad = odd | tall | (sh & (lum < ref * 0.88)) | ndimage.binary_dilation(dark, iterations=1) | (lum == 0)
     # Hidden ground (under trees and roofs) is far more often lawn or soil than pavement, so pavement only
     # counts where there is nothing else around. Pixels touching the mask are mixed, so they do not count.
     clean = ~ndimage.binary_dilation(bad, iterations=1)
