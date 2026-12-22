@@ -3,6 +3,7 @@
  * Roof, outline and heights: lidar. Doors, windows, entrance and potato: 2024 street photos. Potato position: lidar.
  * Not seen in any photo: the track side and most of the south end; those walls are left plain.
  */
+// PHOTO: 130 NW Main, track side and south end: doors, windows, platform canopy. Plain walls until then
 import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
 import { buildHouse } from '../engine/house';

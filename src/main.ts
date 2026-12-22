@@ -258,7 +258,7 @@ async function start() {
   // Hooks for scripts/shots.mjs and scripts/budgets.mjs.
   (window as any).__app = {
     get settled() { return idle > 4; }, get stats() { return { calls, tris, mem, tier: perf.tier, fps: perf.fps, tiles: streamer.slots.size, peakCalls, peakTris }; },
-    errors: () => [...errors, ...streamer.errors], report, speedTest, go: (id: string) => { idle = 0; go(PLACES.find((p) => p.id === id)!); }, places: PLACES, controls, world, setTime, select, renderer, camera, region: REGION, scene, THREE,
+    errors: () => [...errors, ...streamer.errors], report, speedTest, go: (id: string) => { idle = 0; go(PLACES.find((p) => p.id === id)!); }, places: PLACES, controls, world, setTime, select, renderer, camera, region: REGION, scene, THREE, layers,
     resetPeak() { peakCalls = peakTris = 0; },
     /** Software rendering gives a few frames a second, so scripts lift the per-frame build limit. */
     fast() { STREAM.buildMsPerFrame = 400; STREAM.concurrency = 12; },

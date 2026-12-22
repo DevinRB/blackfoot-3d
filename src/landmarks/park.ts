@@ -3,6 +3,11 @@
  * Inferred: post positions and thickness, tables, hoop positions, slide and roof colours beyond what the aerial shows.
  * Skate park bowls and the splash pad are flat here: the aerial photo colours the ground, nothing measures their depth.
  */
+// PHOTO: pavilion from the front and one side: truss shape, piers, back wall
+// PHOTO: one shelter and the picnic hall: posts, tables, railings
+// PHOTO: both playgrounds: colours and shape of towers and slides
+// PHOTO: skate park: bowls and ramps, with a person or board for scale. Flat until then
+// PHOTO: splash pad, dock, boat ramp and beach: where they are and what they look like. Missing until then
 import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
 import { S } from '../engine/surfaces';

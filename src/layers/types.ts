@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type { Mode, Season, Tier, TierSpec } from '../config';
+import type { Detail } from '../photos';
 
 /** One building as written by pipeline/tiles.py. Coordinates are local metres; heights are above y. */
 export interface Building {
@@ -9,6 +10,8 @@ export interface Building {
   /** [cx, cz, halfU, halfV, type, eave, ridge] */
   parts?: number[][]; name?: string; outline?: string; hn?: string; wall?: string; /** Where a known wall colour came from. */ ws?: string; note?: string;
   front?: [number, number]; door?: [number, number, number];
+  /** Set at load time from data/photo-details.json. */
+  detail?: Detail;
 }
 export interface TileJson {
   base: number; b: Building[]; f: [number, number, number, number, number, 'w' | 'v' | 'c'][];

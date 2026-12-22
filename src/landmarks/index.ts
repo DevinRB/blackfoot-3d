@@ -4,6 +4,9 @@ import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
+// PHOTO: 190 N Shilling, Historical Museum: all four sides. No model yet
+// PHOTO: 501 N Maple, Courthouse: front and both sides. No model yet
+// PHOTO: 97 Park St, fairgrounds: main gate, grandstand, largest barns. No model yet
 /**
  * Handmade buildings, keyed by the building ID they replace. Add one file per landmark in this folder and
  * register it here. The builder receives the data record, so position, footprint and measured heights stay real.

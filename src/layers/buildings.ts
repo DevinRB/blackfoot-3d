@@ -6,6 +6,7 @@ import { buildingMaterial, farBuildingMaterial, tileOfChunk } from '../engine/ma
 import { Mesher } from '../engine/mesher';
 import { hash } from '../engine/rng';
 import { HANDMADE } from '../landmarks';
+import { applyDetail } from '../photos';
 import type { Building, Frame, Layer, Unit } from './types';
 
 /** Detailed buildings near the camera, one merged mesh per tile. */
@@ -33,8 +34,9 @@ export class BuildingLayer implements Layer {
     const k = new Mesher();
     for (let i = 0; i < list.length; i++) {
       k.bid = u8(list[i].id);
+      applyDetail(list[i]);
       const raw = list[i], own = this.mine[raw.id], b: Building = own ? { ...raw, wall: own } : raw, custom = HANDMADE[b.id];
-      if (custom) { raw.tag = 'handmade'; raw.note = custom.note; }
+      if (custom) { raw.tag = 'handmade'; raw.note ??= custom.note; }
       if (custom) custom.build(k, b, u.ox, u.oz, u.js.base); else buildHouse(k, b, u.ox, u.oz, u.js.base);
       if (i % 6 === 5) yield;
     }
