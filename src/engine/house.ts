@@ -84,8 +84,15 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
   const stone = hex(WALLS.brick[(r() * 5) | 0]);
 
   if (!b.parts?.length) { extrude(m, b, ox, oz, Y, bottom, wall, wc, handmade); return []; }
-  const over = opt.overhang ?? (b.use === 'house' ? 0.55 : b.use === 'garage' ? 0.30 : big ? 0.05 : 0.14);
-  const P = b.parts.map((p) => toPart(p, b.ang, p[4] === 0 && big ? 0 : over));
+  const over = opt.overhang ?? (b.use === 'house' ? 0.55 : b.use === 'garage' ? 0.30 : b.use === 'shed' ? 0.28 : big ? 0.05 : 0.14);
+  const P = b.parts.map((p) => {
+    const pt = toPart(p, b.ang, p[4] === 0 && big ? 0 : over);
+    if (b.use === 'shed' && b.area < 65 && pt.t === 0 && pt.hu > 0.9 && pt.hv > 0.9) {
+      pt.t = 1;
+      pt.ridge = pt.eave + Math.min(0.85, Math.min(pt.hu, pt.hv) * 0.38);
+    }
+    return pt;
+  });
   const flatBig = big && P.every((p) => p.t === 0);
   const roofLayer = P[0].t === 0 && big ? S.membrane : roofLum > 172 || metalShed ? S.ribbed : S.shingle;
   const rc = b.rgb.map((v) => Math.min(238, v * (roofLayer === S.shingle ? 1.10 : 1.02) + 6)) as RGB;
@@ -139,6 +146,12 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
           const a = s ? L - 0.12 : 0, cb = a + 0.12, w = (t: number) => [X(u0, v0) + ((X(u1, v1) - X(u0, v0)) * t) / L + nx * 0.02, Z(u0, v0) + ((Z(u1, v1) - Z(u0, v0)) * t) / L + nz * 0.02];
           const [ax, az] = w(a), [bx, bz] = w(cb), hh = Y + (s ? h1 : h0);
           m.poly([[ax, Y + 0.34, az], [bx, Y + 0.34, bz], [bx, hh, bz], [ax, hh, az]], trim, S.plain);
+        }
+      } else if (b.use === 'shed' && wall !== S.brick && wall !== S.stucco && wall !== S.ribbed) {
+        for (const s of [0, 1]) {
+          const a = s ? L - 0.10 : 0, cb = a + 0.10, w = (t: number) => [X(u0, v0) + ((X(u1, v1) - X(u0, v0)) * t) / L + nx * 0.02, Z(u0, v0) + ((Z(u1, v1) - Z(u0, v0)) * t) / L + nz * 0.02];
+          const [ax, az] = w(a), [bx, bz] = w(cb), hh = Y + (s ? h1 : h0);
+          m.poly([[ax, bottom + 0.35, az], [bx, bottom + 0.35, bz], [bx, hh, bz], [ax, hh, az]], trim, S.plain);
         }
       }
       walls.push({ p, x0: X(u0, v0), z0: Z(u0, v0), x1: X(u1, v1), z1: Z(u1, v1), nx, nz, L, top: Math.min(h0, h1), gable: slant,

@@ -160,7 +160,7 @@ export class StreetscapeLayer implements Layer {
       poolIdx.push(s, s + 2, s + 1, s, s + 3, s + 2);
     };
 
-    const poles: [number, number, number][] = [];
+    const poles: [number, number, number, number, number][] = [];
 
     // 1. Street lights & utility poles at intersections (from OSM intersection sign positions)
     for (const s of u.js.s) {
@@ -270,26 +270,63 @@ export class StreetscapeLayer implements Layer {
           if (!nearOsm && !poles.some(([ox2, , oz2]) => Math.hypot(ox2 - lx, oz2 - lz) < 34)) {
             const py = this.world.ground(px, pz) - base;
             addUtilityPole(k, lx, py, lz, fx, fz, r() < 0.28);
-            poles.push([lx, py, lz]);
+            poles.push([lx, py, lz, fx, fz]);
           }
         }
       }
     }
 
-    // 3. Connect nearby utility poles along residential blocks with subtle sagging wires
+    // 3. Chain utility poles continuously along residential corridors (up to 2 opposing neighbors + tile-edge continuity)
+    const connected = new Set<string>();
+    const deg = new Int32Array(poles.length);
+    const span3 = (ax: number, ay: number, az: number, bx: number, by: number, bz: number) => {
+      const dL = Math.hypot(bx - ax, bz - az) || 1;
+      const pnx = -(bz - az) / dL, pnz = (bx - ax) / dL;
+      addWire(k, ax + pnx * 0.9, ay + 8.9, az + pnz * 0.9, bx + pnx * 0.9, by + 8.9, bz + pnz * 0.9);
+      addWire(k, ax - pnx * 0.9, ay + 8.9, az - pnz * 0.9, bx - pnx * 0.9, by + 8.9, bz - pnz * 0.9);
+      addWire(k, ax, ay + 8.1, az, bx, by + 8.1, bz);
+    };
     for (let i = 0; i < poles.length; i++) {
-      let best = -1, bd = 62;
-      for (let j = i + 1; j < poles.length; j++) {
-        const d = Math.hypot(poles[i][0] - poles[j][0], poles[i][2] - poles[j][2]);
-        if (d > 20 && d < bd) { bd = d; best = j; }
+      const [ax, ay, az, afx, afz] = poles[i];
+      const tx = -afz, tz = afx; // street tangent direction
+      let bestPos = -1, bdPos = 68, bestNeg = -1, bdNeg = 68;
+      for (let j = 0; j < poles.length; j++) {
+        if (i === j) continue;
+        const dx2 = poles[j][0] - ax, dz2 = poles[j][2] - az;
+        const d = Math.hypot(dx2, dz2);
+        if (d <= 20 || d >= 68) continue;
+        const proj = (dx2 * tx + dz2 * tz) / d;
+        if (proj >= 0.45 && d < bdPos) { bdPos = d; bestPos = j; }
+        else if (proj <= -0.45 && d < bdNeg) { bdNeg = d; bestNeg = j; }
       }
-      if (best >= 0) {
-        const [ax, ay, az] = poles[i], [bx, by, bz] = poles[best];
-        const dL = Math.hypot(bx - ax, bz - az) || 1;
-        const pnx = -(bz - az) / dL, pnz = (bx - ax) / dL;
-        addWire(k, ax + pnx * 0.9, ay + 8.9, az + pnz * 0.9, bx + pnx * 0.9, by + 8.9, bz + pnz * 0.9);
-        addWire(k, ax - pnx * 0.9, ay + 8.9, az - pnz * 0.9, bx - pnx * 0.9, by + 8.9, bz - pnz * 0.9);
-        addWire(k, ax, ay + 8.1, az, bx, by + 8.1, bz);
+      for (const j of [bestPos, bestNeg]) {
+        if (j < 0) continue;
+        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+        if (connected.has(key)) continue;
+        connected.add(key);
+        deg[i]++; deg[j]++;
+        span3(ax, ay, az, poles[j][0], poles[j][1], poles[j][2]);
+      }
+    }
+    // Project tile-edge corridor spans for boundary poles so lines continue cleanly across tile seams
+    for (let i = 0; i < poles.length; i++) {
+      if (deg[i] !== 1) continue;
+      const [ax, ay, az, afx, afz] = poles[i];
+      if (ax > 36 && ax < 214 && az > 36 && az < 214) continue;
+      const tx = -afz, tz = afx;
+      for (const dir of [1, -1]) {
+        const vx = tx * dir, vz = tz * dir;
+        let tEdge = 1e9;
+        if (vx < -0.2) tEdge = Math.min(tEdge, ax / -vx);
+        if (vx > 0.2) tEdge = Math.min(tEdge, (250 - ax) / vx);
+        if (vz < -0.2) tEdge = Math.min(tEdge, az / -vz);
+        if (vz > 0.2) tEdge = Math.min(tEdge, (250 - az) / vz);
+        if (tEdge > 6 && tEdge <= 38) {
+          const ex = ax + vx * tEdge, ez = az + vz * tEdge;
+          const ey = this.world.ground(u.ox + ex, u.oz + ez) - base;
+          span3(ax, ay, az, ex, ey, ez);
+          break;
+        }
       }
     }
 

@@ -774,6 +774,114 @@
       "date": "2026-12",
       "note": "exterior finish from public listing",
       "finish": "stucco"
+    },
+    "osm-w1459606001": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#cfc9bc",
+      "finish": "siding",
+      "trim": "#f3f1eb",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459605949": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#dcd2c0",
+      "finish": "stucco",
+      "trim": "#f2f0ea",
+      "roof": "#888e94",
+      "note": "exterior finish and metal roof from public listing"
+    },
+    "osm-w1459606048": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#d2ccbe",
+      "finish": "siding",
+      "trim": "#f4f2ec",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459605911": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#9e6854",
+      "finish": "brick",
+      "trim": "#f0eee8",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459606053": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#a87862",
+      "finish": "brick",
+      "trim": "#f0eee8",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459598133": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#9b6550",
+      "finish": "brick",
+      "trim": "#f0eee8",
+      "roof": "#8a8f94",
+      "note": "exterior finish and metal roof from public listing"
+    },
+    "osm-w1459598174": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#d4cec0",
+      "finish": "siding",
+      "trim": "#f4f2ec",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459598114": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#ddd3c2",
+      "finish": "stucco",
+      "trim": "#f3f1eb",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459598169": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#cbc5b8",
+      "finish": "siding",
+      "trim": "#f4f2ec",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459598113": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#dfd5c4",
+      "finish": "stucco",
+      "trim": "#f4f2ec",
+      "note": "exterior finish from public listing"
+    },
+    "osm-w1459598118": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#dad0be",
+      "finish": "stucco",
+      "trim": "#f2f0ea",
+      "roof": "#888e94",
+      "note": "exterior finish and metal roof from public listing"
+    },
+    "ms-a427f22c-b441": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#9c6753",
+      "finish": "brick",
+      "trim": "#f0eee8",
+      "roof": "#8a8f94",
+      "note": "exterior finish and metal roof from public listing"
+    },
+    "osm-w1459598093": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#dcd2c1",
+      "finish": "stucco",
+      "trim": "#f4f2ec",
+      "note": "exterior finish from public listing"
     }
   },
   "clearTrees": []
