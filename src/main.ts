@@ -1,3 +1,4 @@
+import { HorizonRing } from './engine/horizon';
 import * as THREE from 'three';
 import './ui/style.css';
 import { BUDGET, REGION, START, STREAM, TIERS, type Mode, type Season, type Tier } from './config';
@@ -53,6 +54,7 @@ async function start() {
   if (want && TIERS[want]) perf.set(want, guess);
 
   const env = new Environment(scene);
+  const horizon = new HorizonRing(scene);
   const aniso = Math.min(TIERS[perf.tier].anisotropy, renderer.capabilities.getMaxAnisotropy());
   const noise = makeNoise(aniso), surfaces = makeSurfaces(aniso);
   U.uNoise.value = noise; U.uArray.value = surfaces;
@@ -209,6 +211,7 @@ async function start() {
     controls.update(dt);
     const g = world.ground(camera.position.x, camera.position.z);
     frame.dt = dt; frame.time = time; frame.tier = perf.tier; frame.spec = TIERS[perf.tier]; frame.mode = controls.mode; frame.season = season; frame.tris = tris;
+    horizon.update(camera);
     streamer.update(frame, g);
     for (const l of layers) l.update(frame);
     trees.setLight(env.sun, env.hemi, env.fog, renderer.domElement.height, camera.fov);

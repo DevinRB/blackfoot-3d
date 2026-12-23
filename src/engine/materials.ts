@@ -231,7 +231,7 @@ export function waterMaterial(): THREE.MeshLambertMaterial {
       vec3 n = normalize(vec3((a.x + b.x - 1.0) * 0.5 * k, 1.0, (a.y + b.y - 1.0) * 0.5 * k));
       vec3 vd = normalize(vW - cameraPosition), r = reflect(vd, n);
       float fr = 0.05 + 0.95 * pow(1.0 - max(dot(-vd, n), 0.0), 5.0);
-      vec3 deep = vec3(0.032, 0.070, 0.072) * (0.8 + 0.5 * a.x);
+      vec3 deep = vec3(0.042, 0.112, 0.122) * (0.84 + 0.42 * a.x);
       vec3 sky = mix(uHorizon, uSky, clamp(pow(max(r.y, 0.0), 0.5), 0.0, 1.0)) * 0.88;
       vec3 c = mix(deep, sky, clamp(fr + 0.06, 0.0, 1.0));
       c += (1.0 - uNight) * vec3(1.0, 0.9, 0.7) * pow(max(dot(r, uSun), 0.0), 240.0) * 1.6;
@@ -253,8 +253,18 @@ export function apronMaterial(map: THREE.Texture): THREE.MeshLambertMaterial {
     Fr(s, '#include <common>', `#include <common>\nuniform sampler2D uG;` + NOISE + LAWN);
     Fr(s, '#include <map_fragment>', `
       if (vW.x > ${X0 + 5}.0 && vW.x < ${X1 - 5}.0 && vW.z > ${Z0 + 5}.0 && vW.z < ${Z1 - 5}.0) discard;
-      vec3 g = lawn(texture2D(uG, (vW.xz + ${r}.0) / ${2 * r}.0).rgb, 0.0);
-      diffuseColor.rgb = mix(g, vec3(0.80, 0.83, 0.88), uSnow * 0.8);`);
+      vec3 raw = texture2D(uG, (vW.xz + ${r}.0) / ${2 * r}.0).rgb;
+      vec3 g = lawn(raw, 0.0);
+      // Stylize Southeast Idaho outer farmland, irrigated crops, golden stubble & sagebrush plain
+      float veg = raw.g - max(raw.r, raw.b);
+      float lum = dot(raw, vec3(0.299, 0.587, 0.114));
+      float fieldN = nz(vW.xz * 0.0018).r;
+      vec3 crop = mix(vec3(0.16, 0.27, 0.09), vec3(0.24, 0.34, 0.11), fieldN);
+      vec3 wheat = mix(vec3(0.46, 0.38, 0.21), vec3(0.36, 0.31, 0.19), fieldN);
+      vec3 sage = mix(vec3(0.23, 0.26, 0.17), vec3(0.29, 0.29, 0.20), nz(vW.xz * 0.0045).g);
+      vec3 rural = mix(mix(sage, wheat, smoothstep(0.34, 0.56, lum)), crop, smoothstep(0.01, 0.07, veg));
+      g = mix(g, rural, 0.58);
+      diffuseColor.rgb = mix(g, vec3(0.80, 0.83, 0.88), uSnow * 0.82);`);
   });
 }
 

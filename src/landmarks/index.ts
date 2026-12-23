@@ -1,12 +1,12 @@
 import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
+import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
+import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
+import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
-// PHOTO: 190 N Shilling, Historical Museum: all four sides. No model yet
-// PHOTO: 501 N Maple, Courthouse: front and both sides. No model yet
-// PHOTO: 97 Park St, fairgrounds: main gate, grandstand, largest barns. No model yet
 /**
  * Handmade buildings, keyed by the building ID they replace. Add one file per landmark in this folder and
  * register it here. The builder receives the data record, so position, footprint and measured heights stay real.
@@ -16,6 +16,12 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w369590781': { note: 'Idaho Potato Museum in the 1913 depot. Track side not seen in any photo', build: buildDepot },
   'osm-w1528360193': { note: 'Jensen Grove pavilion. Roof measured; trusses and piers after a brochure photo', build: buildPavilion },
   'osm-w1487067903': { note: 'Jensen Grove picnic hall. Roof measured; posts and tables inferred', build: buildHall },
+  'osm-w1287391972': { note: 'Bingham County Courthouse (501 N Maple). Cast-stone walls, ribbon windows, entry canopy & flagpole from exterior photos', build: buildCourthouse },
+  'osm-w369717709': { note: 'Bingham County Historical Museum (190 N Shilling). Basalt lower story, shingled upper story, 4-column porch & balustrade from photos', build: buildHistoricalMuseum },
+  'osm-w369580077': { note: 'Eastern Idaho State Fairgrounds main entrance & Fine Arts hall. Cream stucco, twin terracotta entry towers & marquee arch from photos', build: buildFairEntrance },
+  'osm-w369580082': { note: 'Eastern Idaho State Fairgrounds Grandstand. Covered bleachers, press box & arena floodlights from photos', build: buildGrandstand },
+  'osm-w369580089': { note: 'Eastern Idaho State Fairgrounds Livestock Pavillion. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w369580090': { note: 'Eastern Idaho State Fairgrounds Harvest Place. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };
