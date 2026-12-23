@@ -5,6 +5,7 @@ import { Mesher } from '../engine/mesher';
 import { hash, rng } from '../engine/rng';
 import { S } from '../engine/surfaces';
 import type { World } from '../engine/world';
+import { HANDMADE } from '../landmarks';
 import type { Building, Frame, Layer, Unit } from './types';
 
 type RGB = [number, number, number];
@@ -180,10 +181,21 @@ export class StreetscapeLayer implements Layer {
       // streetlight stays separate from 9.4m timber utility poles
     }
 
-    // 2. Per-house streetscape + sparse commercial parking-lot light poles
+    // 2. Per-house streetscape + sparse commercial parking-lot light poles (clear of handmade landmark fronts)
+    const landmarkZones: [number, number, number][] = [];
+    for (const b of u.js.b as Building[]) {
+      if (!HANDMADE[b.id] || !b.ring.length) continue;
+      let cx = 0, cz = 0;
+      for (const [px, pz] of b.ring) { cx += px; cz += pz; }
+      cx /= b.ring.length; cz /= b.ring.length;
+      let maxR = 0;
+      for (const [px, pz] of b.ring) maxR = Math.max(maxR, Math.hypot(px - cx, pz - cz));
+      landmarkZones.push([cx, cz, maxR + 18]);
+    }
     const lotPoles: [number, number][] = [];
     for (const b of u.js.b as Building[]) {
       if (b.use === 'large' && b.area > 600 && b.front) {
+        if (HANDMADE[b.id]) continue;
         const [fx, fz] = b.front;
         const rx = -fz, rz = fx;
         let maxDot = -Infinity, cx = 0, cz = 0;
@@ -198,6 +210,7 @@ export class StreetscapeLayer implements Layer {
           const lat = count === 1 ? 0 : (i === 0 ? -9 : 9);
           const wx = cx + fx * (maxDot + 11.5) + rx * lat;
           const wz = cz + fz * (maxDot + 11.5) + rz * lat;
+          if (landmarkZones.some(([lx2, lz2, lr]) => Math.hypot(lx2 - wx, lz2 - wz) < lr)) continue;
           if (lotPoles.some(([ox2, oz2]) => Math.hypot(ox2 - wx, oz2 - wz) < 24)) continue;
           const wy = this.world.ground(wx, wz);
           addLotLight(k, wx - u.ox, wy - base, wz - u.oz, fx, fz);

@@ -915,6 +915,57 @@
       "finish": "siding",
       "trim": "#f4f2ec",
       "note": "exterior finish from public listing"
+    },
+    "ms-5d10be30-0599": {
+      "source": "street photo",
+      "wall": "#9c5d4c",
+      "finish": "brick",
+      "roof": "#7c848c",
+      "note": "brick exterior, metal roof"
+    },
+    "ms-03881f90-7181": {
+      "source": "street photo",
+      "wall": "#d2cec4",
+      "finish": "siding",
+      "note": "vinyl siding"
+    },
+    "ms-6e8b09b3-264e": {
+      "source": "street photo",
+      "wall": "#b8bcc0",
+      "finish": "metal",
+      "roof": "#828a92",
+      "note": "metal siding, metal roof"
+    },
+    "ms-187f9787-6b6d": {
+      "source": "street photo",
+      "wall": "#9e614e",
+      "finish": "brick",
+      "note": "brick exterior, architectural shingle roof"
+    },
+    "ms-c176fbf9-3a5e": {
+      "source": "street photo",
+      "wall": "#965a48",
+      "finish": "brick",
+      "note": "brick exterior"
+    },
+    "ms-e9fa9aad-12e0": {
+      "source": "street photo",
+      "wall": "#985c4a",
+      "finish": "brick",
+      "roof": "#7c848c",
+      "note": "brick siding, metal roof"
+    },
+    "ms-5bc78e9a-3099": {
+      "source": "street photo",
+      "wall": "#9a5d4b",
+      "finish": "brick",
+      "note": "brick exterior, architectural shingle roof"
+    },
+    "ms-f89a2cbc-315e": {
+      "source": "street photo",
+      "wall": "#d4cfc3",
+      "finish": "siding",
+      "note": "vinyl siding and stone, shingle roof"
     }
   },
   "clearTrees": []
