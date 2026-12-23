@@ -70,29 +70,36 @@ export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: n
       float isDry = (1.0 - isLawn) * smoothstep(0.008, 0.045, raw.r - raw.b) * smoothstep(0.06, 0.22, lum);
       float isConcrete = (1.0 - isLawn) * (1.0 - isDry) * smoothstep(0.24, 0.42, lum);
 
+      float sat = max(raw.r, max(raw.g, raw.b)) - min(raw.r, min(raw.g, raw.b));
+      float isPavedLot = (1.0 - isLawn) * (1.0 - isDry) * (1.0 - smoothstep(0.02, 0.06, sat)) * smoothstep(0.08, 0.24, lum) * (1.0 - smoothstep(0.26, 0.40, lum));
+      float isSand = (1.0 - isLawn) * smoothstep(0.34, 0.52, lum) * smoothstep(0.005, 0.04, raw.r - raw.b);
+
       vec4 n1 = nz(vW.xz * 0.95), n2 = nz(vW.xz * 0.19), n3 = nz(vW.xz * 0.045);
-      float nearStyl = 1.0 - smoothstep(42.0, 115.0, dist);
-      float microK = 1.0 - smoothstep(10.0, 58.0, dist);
+      // Extend clean stylized ground out to 95-225 m so Courthouse lots, Fairgrounds infield & yards stay crisp in orbit too.
+      float nearStyl = 1.0 - smoothstep(95.0, 225.0, dist);
+      float microK = 1.0 - smoothstep(14.0, 78.0, dist);
 
       // Clean stylized palette (linear RGB matching docs/STYLE.md).
       vec3 cLawn = mix(vec3(0.115, 0.215, 0.042), vec3(0.175, 0.290, 0.062), n2.g * 0.65 + n3.r * 0.35);
-      // Subtle lawn mow bands & clover warmth
       float mow = 0.95 + 0.08 * sin(vW.x * 1.15 + n3.r * 2.0);
-      cLawn *= mow * mix(1.0, 0.72 + 0.58 * n1.a, microK);
+      cLawn *= mow * mix(1.0, 0.74 + 0.54 * n1.a, microK);
 
-      vec3 cDry = mix(vec3(0.34, 0.28, 0.145), vec3(0.45, 0.37, 0.195), n2.r) * mix(1.0, 0.78 + 0.45 * n1.a, microK);
-      vec3 cGravel = mix(vec3(0.27, 0.24, 0.195), vec3(0.36, 0.32, 0.26), n2.g) * mix(1.0, 0.80 + 0.42 * n1.b, microK);
-      vec3 cConc = vec3(0.52, 0.50, 0.46) * mix(1.0, 0.90 + 0.20 * n1.b, microK);
+      vec3 cDry = mix(vec3(0.33, 0.275, 0.155), vec3(0.43, 0.355, 0.205), n2.r) * mix(1.0, 0.80 + 0.40 * n1.a, microK);
+      vec3 cGravel = mix(vec3(0.29, 0.26, 0.215), vec3(0.37, 0.335, 0.275), n2.g) * mix(1.0, 0.82 + 0.36 * n1.b, microK);
+      vec3 cLot = mix(vec3(0.21, 0.215, 0.225), vec3(0.26, 0.265, 0.275), n2.g) * mix(1.0, 0.88 + 0.24 * n1.b, microK);
+      vec3 cConc = vec3(0.50, 0.48, 0.44) * mix(1.0, 0.91 + 0.18 * n1.b, microK);
+      vec3 cSand = mix(vec3(0.54, 0.49, 0.40), vec3(0.60, 0.55, 0.46), n2.r) * mix(1.0, 0.86 + 0.28 * n1.b, microK);
 
       vec3 styl = cGravel;
+      styl = mix(styl, cLot, isPavedLot);
       styl = mix(styl, cDry, isDry);
       styl = mix(styl, cConc, isConcrete);
+      styl = mix(styl, cSand, isSand);
       styl = mix(styl, cLawn, isLawn);
-      // Keep gentle macro lightness cues from the real lot while stripping smears/purple tint.
-      float macroLight = clamp(0.84 + 0.32 * smoothstep(0.05, 0.38, lum), 0.84, 1.14);
+      float macroLight = clamp(0.86 + 0.26 * smoothstep(0.06, 0.40, lum), 0.86, 1.12);
       styl *= macroLight;
 
-      g = mix(aerial, styl, nearStyl * 0.92);`}
+      g = mix(aerial, styl, nearStyl * 0.94);`}
       float sn = snowAt(vW.xz, 1.0);
       g = mix(g, g * vec3(1.04, 0.92, 0.74) * 0.92, uSnow * 0.55);
       g = mix(g, vec3(0.82, 0.85, 0.90) * (0.94 + 0.08 * nz(vW.xz * 0.31).g), sn);
