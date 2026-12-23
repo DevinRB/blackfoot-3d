@@ -1,0 +1,302 @@
+/**
+ * East-of-the-tracks Blackfoot landmarks grounded in public exterior photos:
+ * - Blackfoot High School (870 S Fisher St, osm-w120480131)
+ * - Blackfoot Heritage Sixth Grade Center (50 S Shilling Ave, osm-w444659722)
+ * - Hawker Funeral Home (132 S Shilling Ave, osm-w591894507)
+ * - Rupe's Burgers (osm-w444659984)
+ * - White Eagle Drive-Thru (70 SE Main St, osm-w444659720)
+ * Footprints and measured heights come from OSM/lidar; no corporate logos are copied.
+ */
+import type { Building } from '../layers/types';
+import type { Mesher } from '../engine/mesher';
+import { buildHouse } from '../engine/house';
+import { S } from '../engine/surfaces';
+import { edges, Facade, Frame, rgb } from './kit';
+
+function winRow(fac: Facade, x0: number, x1: number, y0: number, y1: number, n: number, gap: number, frame: string, lintel?: string) {
+  const total = x1 - x0;
+  if (total < 1.2 || n < 1) return;
+  const w = (total - gap * (n - 1)) / n;
+  if (w < 0.45) return;
+  const spans: [number, number][] = [];
+  for (let i = 0; i < n; i++) spans.push([x0 + i * (w + gap), x0 + i * (w + gap) + w]);
+  fac.win(spans, y0, y1, frame, lintel);
+}
+
+function dressEdges(
+  m: Mesher,
+  b: Building,
+  ox: number,
+  oz: number,
+  base: number,
+  dir: [number, number],
+  maxRank: number,
+  minLen: number,
+  fn: (f: Frame, fac: Facade, L: number, rank: number) => void,
+) {
+  const es = edges(b)
+    .filter((q) => q.n[0] * dir[0] + q.n[1] * dir[1] > 0.9)
+    .sort((p, q) => q.L - p.L);
+  for (let rank = 0; rank < Math.min(maxRank, es.length); rank++) {
+    const edge = es[rank];
+    if (!edge || edge.L < minLen) continue;
+    const f = Frame.wall(m, b, dir, ox, oz, base, 0, rank);
+    if (!f) continue;
+    fn(f, new Facade(f), edge.L, rank);
+  }
+}
+
+/** Blackfoot High School (870 S Fisher St): warm tan brick campus, Bronco-green steel Student Center portal & courtyard monument. */
+export function buildHighSchool(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const TAN_BRICK = '#b89168';
+  const BRONCO = '#1d5e3a';
+  const STEEL = '#8a96a0';
+  const COPING = '#4e545a';
+  const PLINTH = '#c9c1b2';
+  const BRONZE = '#3d342c';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: TAN_BRICK, overhang: 0 });
+  const h = Math.max(7.4, b.h - 0.1);
+  const dirs: [number, number][] = [[-0.77, -0.64], [0.77, 0.64], [-0.63, 0.77], [0.63, -0.77]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 3, 14, (f, fac, L, rank) => {
+      f.box(-0.05, L + 0.05, h - 0.25, h + 0.2, -0.25, 0.22, COPING, S.plain, true, true);
+      f.box(0, L, -0.35, 0.55, 0.04, 0.16, PLINTH, S.stucco);
+
+      if (dIdx === 0 && rank === 0 && L > 28) {
+        // Student Center grand entrance facing S Fisher St: cantilevered corrugated steel canopy + Bronco-green angled portal
+        const c0 = L * 0.28, c1 = Math.min(L - 3.0, c0 + 18.0);
+        const mid = (c0 + c1) * 0.5;
+        // Cantilevered corrugated silver-blue steel fascia & soffit
+        f.box(c0 - 1.2, c1 + 1.2, h - 1.45, h + 0.35, 0.1, 3.6, STEEL, S.ribbed, true, true);
+        f.box(c0 - 1.2, c1 + 1.2, h - 1.55, h - 1.42, 0.1, 3.62, '#3a4248', S.plain, true);
+        // Upper clerestory curtain wall band
+        fac.slit(c0 + 0.4, mid - 2.6, 3.4, h - 1.65);
+        for (let mx = c0 + 2.2; mx < mid - 3.0; mx += 1.8) {
+          f.box(mx - 0.06, mx + 0.06, 3.4, h - 1.65, 0.12, 0.22, STEEL, S.plain);
+        }
+        // Bronco-green steel entry portal piers & recessed glass vestibule
+        f.box(mid - 2.4, mid - 1.55, 0, h - 1.45, 0.12, 1.35, BRONCO, S.ribbed);
+        f.box(mid + 1.55, mid + 2.4, 0, h - 1.45, 0.12, 1.35, BRONCO, S.ribbed);
+        f.box(mid - 2.4, mid + 2.4, 3.5, 4.35, 0.12, 1.4, BRONCO, S.ribbed, true);
+        fac.shop(mid - 1.5, mid + 1.5, 0.05, 3.5, BRONZE);
+        // Concrete entry plaza + Bronco monument plinth & granite tablets
+        f.box(c0 - 2.5, c1 + 2.5, -0.3, 0.12, 0.1, 5.6, '#d0cbc0', S.stucco);
+        f.box(c1 - 3.8, c1 - 1.6, 0.12, 0.65, 3.2, 4.6, '#9c968a', S.stucco, false, true);
+        f.box(c1 - 3.1, c1 - 2.3, 0.65, 2.35, 3.6, 4.2, BRONZE, S.plain); // stylized bronze monument
+        for (const tx of [c1 - 5.2, c1 - 4.4, c1 - 1.0, c1 - 0.2]) {
+          f.box(tx - 0.3, tx + 0.3, 0.12, 1.45, 3.6, 3.9, '#c7bfb0', S.stucco);
+        }
+        // Classroom windows on flanking brick wings
+        if (c0 > 5.5) fac.slit(2.0, c0 - 2.0, 1.4, 3.0);
+        if (L - c1 > 5.5) fac.slit(c1 + 2.0, L - 2.0, 1.4, 3.0);
+      } else {
+        // Rhythmic classroom ribbon windows & subtle brick pilasters on campus wings
+        const span = L - 4.0;
+        const bays = Math.max(2, Math.round(span / 8.5));
+        const step = span / bays;
+        for (let i = 0; i < bays; i++) {
+          const x0 = 2.0 + i * step + 0.7;
+          const x1 = 2.0 + (i + 1) * step - 0.7;
+          if (x1 - x0 < 2.2) continue;
+          fac.slit(x0, x1, 1.5, 3.1);
+          if (h > 6.8) fac.slit(x0, x1, 4.6, 6.2);
+          f.box(x0 - 0.6, x0 - 0.15, 0.55, h - 0.25, 0.04, 0.22, '#a7815b', S.brick);
+        }
+      }
+    });
+  });
+}
+
+/** Blackfoot Heritage Sixth Grade Center (50 S Shilling Ave): historic 2-story red-tan brick schoolhouse with stone base & pilasters. */
+export function buildSixthGradeCenter(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BRICK = '#9f6d58';
+  const PILASTER = '#92614d';
+  const STONE = '#c6bfb0';
+  const TRIM = '#eeeae0';
+  const DOOR = '#4a201b';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BRICK, overhang: 0 });
+  const h = Math.max(9.2, b.h - 0.1);
+  const dirs: [number, number][] = [[-0.63, 0.78], [0.63, -0.78], [0.78, 0.63], [-0.78, -0.63]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 14, (f, fac, L, rank) => {
+      // Raised pale stone basement plinth & continuous stone parapet coping
+      f.box(0, L, -0.35, 1.25, 0.04, 0.22, STONE, S.stucco);
+      f.box(-0.05, L + 0.05, h - 0.3, h + 0.2, -0.2, 0.28, STONE, S.plain, true, true);
+      f.box(0, L, h - 1.05, h - 0.85, 0.04, 0.2, STONE, S.plain);
+
+      if (dIdx === 0 && rank === 0 && L > 30) {
+        // Projecting central historic entrance bay facing S Shilling Ave
+        const mid = L * 0.5;
+        f.box(mid - 3.4, mid + 3.4, -0.35, h + 0.55, 0.05, 0.85, PILASTER, S.brick, false, true);
+        f.box(mid - 3.55, mid + 3.55, h + 0.35, h + 0.65, 0, 0.95, STONE, S.plain, true, true);
+        // Stone steps & recessed maroon double entry doors + limestone transom plaque
+        f.box(mid - 2.3, mid + 2.3, -0.3, 0.55, 0.85, 2.4, STONE, S.stucco);
+        f.box(mid - 1.5, mid + 1.5, 0.55, 3.25, 0.72, 0.88, DOOR, S.plain);
+        f.quad(mid - 1.35, mid + 1.35, 3.4, 4.3, 0.9, rgb(STONE), S.plain);
+        f.quad(mid - 1.15, mid + 1.15, 3.65, 4.05, 0.92, rgb('#3c3934'), S.plain);
+        // Upper 3-gang window over entry
+        winRow(fac, mid - 1.8, mid + 1.8, 5.2, 7.6, 3, 0.16, TRIM, STONE);
+        // Flanking symmetrical 2-story classroom wings with vertical brick pilasters
+        for (const [w0, w1] of [[2.2, mid - 4.4], [mid + 4.4, L - 2.2]]) {
+          const bays = Math.max(2, Math.round((w1 - w0) / 5.4));
+          const step = (w1 - w0) / bays;
+          for (let i = 0; i < bays; i++) {
+            const bx0 = w0 + i * step + 0.55;
+            const bx1 = w0 + (i + 1) * step - 0.55;
+            if (bx1 - bx0 < 2.2) continue;
+            winRow(fac, bx0, bx1, 1.8, 4.2, 3, 0.15, TRIM, STONE);
+            winRow(fac, bx0, bx1, 5.2, 7.6, 3, 0.15, TRIM, STONE);
+            f.box(bx0 - 0.55, bx0 - 0.1, 1.25, h - 0.85, 0.05, 0.28, PILASTER, S.brick);
+          }
+          f.box(w1 - 0.45, w1, 1.25, h - 0.85, 0.05, 0.28, PILASTER, S.brick);
+        }
+      } else {
+        // Side & rear 2-story brick classroom bays
+        const bays = Math.max(2, Math.round((L - 4) / 6.2));
+        const step = (L - 4) / bays;
+        for (let i = 0; i < bays; i++) {
+          const bx0 = 2.0 + i * step + 0.6;
+          const bx1 = 2.0 + (i + 1) * step - 0.6;
+          if (bx1 - bx0 < 2.2) continue;
+          winRow(fac, bx0, bx1, 1.8, 4.1, 2, 0.2, TRIM, STONE);
+          winRow(fac, bx0, bx1, 5.2, 7.5, 2, 0.2, TRIM, STONE);
+        }
+      }
+    });
+  });
+}
+
+/** Hawker Funeral Home (132 S Shilling Ave): iconic deep red-brown brick rotunda with crisp white entrance pediment & cornice. */
+export function buildHawkerFuneralHome(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const RED_BRICK = '#985444';
+  const WHITE = '#f2f0ea';
+  const DARK = '#35383c';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: RED_BRICK, overhang: 0 });
+  const h = 6.8; // sits cleanly on the measured 7.2 m eave line (pitched upper roof rises above)
+  const dirs: [number, number][] = [[-0.64, 0.77], [-0.77, -0.64], [0.77, 0.64], [0.64, -0.77]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 7, (f, fac, L, rank) => {
+      // Crisp white stone base & continuous classical white roofline cornice
+      f.box(0, L, -0.35, 0.75, 0.04, 0.2, WHITE, S.plain);
+      f.box(-0.08, L + 0.08, h - 0.35, h + 0.22, -0.2, 0.32, WHITE, S.plain, true, true);
+
+      if (dIdx === 0 && rank === 0 && L > 16) {
+        // Projecting central brick entry bay with white classical surround & arched pediment
+        const mid = L * 0.5;
+        f.box(mid - 3.6, mid + 3.6, -0.35, h - 0.1, 0.05, 0.95, RED_BRICK, S.brick, false, true);
+        f.box(mid - 3.7, mid + 3.7, h - 0.35, h + 0.15, 0.05, 1.05, WHITE, S.plain, true, true);
+        // White paneled door surround + glass double doors + arched pediment crown
+        f.box(mid - 2.6, mid + 2.6, 0.0, 3.6, 0.88, 1.08, WHITE, S.plain);
+        fac.shop(mid - 1.9, mid + 1.9, 0.15, 3.2, WHITE);
+        f.box(mid - 1.4, mid + 1.4, 3.6, 4.55, 0.9, 1.12, WHITE, S.plain);
+        f.quad(mid - 0.65, mid + 0.65, 3.8, 4.35, 1.14, rgb(DARK), S.plain); // oval medallion accent
+        // White-trimmed chapel windows flanking entry
+        for (const [w0, w1] of [[1.6, mid - 4.3], [mid + 4.3, L - 1.6]]) {
+          if (w1 - w0 < 2.2) continue;
+          const n = Math.max(1, Math.round((w1 - w0) / 2.2));
+          winRow(fac, w0, w1, 1.2, 3.1, n, 0.22, WHITE);
+          winRow(fac, w0, w1, 3.8, 5.5, n, 0.22, WHITE, WHITE);
+        }
+      } else if (L > 8) {
+        const n = Math.max(2, Math.round((L - 3) / 3.4));
+        winRow(fac, 1.5, L - 1.5, 1.3, 3.1, n, 0.25, WHITE);
+        winRow(fac, 1.5, L - 1.5, 3.8, 5.5, n, 0.25, WHITE, WHITE);
+      }
+    });
+  });
+}
+
+/** Rupe's Burgers (osm-w444659984): iconic retro Blackfoot drive-in with wrap-around turquoise blue canopy & white steel posts. */
+export function buildRupesBurgers(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BRICK = '#bfa284';
+  const BLUE = '#2f92c8';
+  const BLUE_DARK = '#2174a4';
+  const WHITE = '#f4f3ee';
+  const SIGN_TRIM = '#8c6e58';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BRICK, overhang: 0.2 });
+  const dirs: [number, number][] = [[-0.64, 0.77], [0.61, -0.79], [-0.8, -0.6], [0.79, 0.61]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 10, (f, fac, L) => {
+      // Iconic wrap-around turquoise-blue drive-in canopy (deeper over front & main side car stalls)
+      const reach = dIdx < 2 ? 3.8 : 2.6;
+      f.box(-0.6, L + 0.6, 2.75, 3.55, 0.05, reach, BLUE, S.ribbed, true, true);
+      f.box(-0.6, L + 0.6, 2.66, 2.76, 0.05, reach + 0.04, WHITE, S.plain, true);
+      f.box(-0.6, L + 0.6, 3.52, 3.62, 0.05, reach + 0.04, BLUE_DARK, S.plain, true);
+      // Slim white steel canopy support posts along the outer drip line
+      const posts = Math.max(2, Math.round(L / 5.5));
+      for (let i = 0; i <= posts; i++) {
+        const px = (i * L) / posts;
+        f.post(px, reach - 0.25, 0, 2.75, 0.075, 0.075, WHITE, S.plain, 6);
+      }
+      // Walk-up order windows & retro glass front
+      if (dIdx === 0) {
+        fac.shop(2.2, L - 2.2, 0.9, 2.45, WHITE);
+        // Retro pole-mounted white marquee sign rising above the turquoise canopy (original blank/striped face)
+        const sx = L * 0.42;
+        f.post(sx, reach - 0.15, 0, 4.1, 0.11, 0.11, '#3c4044', S.plain, 6);
+        f.box(sx - 2.1, sx + 2.1, 3.7, 5.7, reach - 0.35, reach + 0.15, SIGN_TRIM, S.plain, false, true);
+        f.quad(sx - 1.9, sx + 1.9, 3.88, 5.52, reach + 0.18, rgb(WHITE), S.plain);
+        f.quad(sx - 1.4, sx + 1.4, 4.82, 5.12, reach + 0.2, rgb(BLUE_DARK), S.plain);
+        f.quad(sx - 1.2, sx + 1.2, 4.3, 4.58, reach + 0.2, rgb(BLUE), S.plain);
+      } else if (L > 12) {
+        fac.slit(2.5, L - 2.5, 1.15, 2.4);
+      }
+    });
+  });
+}
+
+/** White Eagle Drive-Thru (70 SE Main St): red/white/charcoal fuel canopy with bright soffit, fuel islands & drive-thru store. */
+export function buildWhiteEagle(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const CREAM = '#dad4c8';
+  const RED = '#b82222';
+  const CHARCOAL = '#283038';
+  const WHITE = '#f5f4f0';
+  const SILVER = '#b8bec4';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: CREAM, overhang: 0 });
+  const h = Math.max(4.4, b.h - 0.1);
+  const dirs: [number, number][] = [[-0.78, -0.63], [0.63, -0.78], [-0.63, 0.78], [0.78, 0.63]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 14, (f, fac, L) => {
+      // Crisp crimson-red convenience store roof fascia
+      f.box(-0.08, L + 0.08, h - 0.95, h + 0.15, -0.2, 0.3, RED, S.ribbed, true, true);
+      f.box(-0.08, L + 0.08, h - 1.05, h - 0.93, 0.05, 0.34, WHITE, S.plain, true);
+
+      if (dIdx === 0) {
+        // Main SE Main St frontage: bright storefront glass + projecting red/white/charcoal fuel canopy & 2 pump islands
+        fac.shop(3.0, L - 5.5, 0.15, 2.85, CHARCOAL);
+        const c0 = 4.0, c1 = Math.min(L - 2.5, 22.0);
+        // Projecting fuel canopy (red top stripe, white trim, charcoal ribbed fascia, bright white soffit)
+        f.box(c0, c1, 4.15, 4.95, 1.8, 10.6, CHARCOAL, S.ribbed, true, true);
+        f.box(c0 - 0.05, c1 + 0.05, 4.95, 5.22, 1.75, 10.65, RED, S.plain, true, true);
+        f.box(c0 - 0.05, c1 + 0.05, 4.86, 4.96, 1.75, 10.66, WHITE, S.plain, true);
+        // Glowing canopy soffit underside (odd blue bit = 251 triggers warm dusk glow!)
+        f.box(c0 + 0.2, c1 - 0.2, 4.08, 4.16, 2.0, 10.4, '#f6f8fb', S.plain, true);
+        // 4 silver steel canopy columns & 2 fuel pump islands with red bollards
+        for (const px of [c0 + 3.2, c1 - 3.2]) {
+          f.post(px, 3.6, 0, 4.15, 0.16, 0.16, SILVER, S.plain, 6);
+          f.post(px, 8.8, 0, 4.15, 0.16, 0.16, SILVER, S.plain, 6);
+          // Concrete island curb + fuel dispenser + red safety bollards
+          f.box(px - 1.4, px + 1.4, 0, 0.18, 5.2, 7.2, '#c8c4bc', S.stucco);
+          f.box(px - 0.55, px + 0.55, 0.18, 2.05, 5.8, 6.6, '#d8dde2', S.plain);
+          f.box(px - 0.6, px + 0.6, 2.05, 2.28, 5.75, 6.65, RED, S.plain);
+          f.post(px - 1.15, 6.2, 0.18, 1.15, 0.08, 0.08, RED, S.plain, 6);
+          f.post(px + 1.15, 6.2, 0.18, 1.15, 0.08, 0.08, RED, S.plain, 6);
+        }
+      } else if (dIdx === 1) {
+        // Drive-thru service side facing E Bridge St
+        fac.slit(3.0, L - 3.0, 1.1, 2.65);
+        f.box(L * 0.35, L * 0.65, 2.85, 3.15, 0.1, 1.8, RED, S.plain, true);
+      }
+    });
+  });
+}

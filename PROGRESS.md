@@ -1,5 +1,16 @@
 # Progress
 
+## 23 December 2026: East-of-tracks landmarks (High School, 6th Grade Center, Hawker, White Eagle, Rupe's) & Rich Ln / Main St house matches
+
+- **5 handmade east-of-tracks landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added grounded exterior landmark builds (bringing the city to **43 handmade landmarks** total):
+  - **Blackfoot High School** (`osm-w120480131`): warm tan brick, limestone plinth, rhythmic 2-story classroom ribbon windows, cantilevered silver-blue corrugated steel Student Center canopy, Bronco-green entry portal & curtain wall, and bronze Bronco monument with granite donor tablets.
+  - **Blackfoot Heritage 6th Grade Center** (`osm-w444659722`): historic 2-story red-tan brick, raised stone basement plinth and parapet coping, projecting central entry pavilion with maroon double doors & transom plaque, brick pilasters, and 3-gang white-framed classroom windows with stone lintels.
+  - **Hawker Funeral Home** (`osm-w591894507`): heritage red-brown brick, white stone base, flush classical white eave cornice, projecting central entry bay with white surround and arched pediment medallion, and white-trimmed chapel windows.
+  - **Rupe's Burgers** (`osm-w444659984`): warm tan brick core, wrap-around bright turquoise-blue drive-in canopy with white soffit & slim white steel posts, walk-up glass front, and retro pole-mounted white/blue striped marquee sign (original art, no copied logos).
+  - **White Eagle Drive-Thru** (`osm-w444659720`): cream stucco store with crimson-red roof fascia, drive-thru side awning, and projecting SE Main St red/white/charcoal fuel canopy with glowing soffit, 4 silver columns, and 2 fuel pump islands with red bollards (no corporate logos).
+- **Rich Ln & S Shilling Ave house matching (`data/photo-details.json`)**: Added 4 verified exterior finish & roof records (`osm-w1459598274`, `ms-2e00cbf4-bb51`, `ms-897efd59-85b8`, `ms-32aab3e5-0f39`), bringing `data/photo-details.json` to **37 verified buildings** (6 full street-photo facades + 31 verified finish/roof records).
+- **Budgets (`npm run check` 100% pass)**: `low` 77 draws / 315.8k tris / 82 MB; `medium` 112 draws / 482.4k tris / 97 MB; `high` 114 draws / 482.3k tris / 122 MB (~17.7k headroom below 500k); `4.82 MB` first download; `1.05 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 23 December 2026: 13 more Zone A/B house matches (33 total), front-yard fence trim, pitched sheds & continuous pole corridors
 
 - **Batch Zone A & Zone B house matching (`data/photo-details.json`)**: Added 13 more verified exterior finish & metal-roof records across Harmony Dr, Danielle Way, Country Ave, Fullmer Ln, Rich Ln, Packer Dr, Berrett Dr, and York Dr (`osm-w1459606001`, `osm-w1459605949`, `osm-w1459606048`, `osm-w1459605911`, `osm-w1459606053`, `osm-w1459598133`, `osm-w1459598174`, `osm-w1459598114`, `osm-w1459598169`, `osm-w1459598113`, `osm-w1459598118`, `ms-a427f22c-b441`, `osm-w1459598093`), bringing `data/photo-details.json` to **33 verified Zone A/B buildings** (6 full street-photo facades + 27 verified finish/roof records).
