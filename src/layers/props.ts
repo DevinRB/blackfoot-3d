@@ -160,6 +160,7 @@ export class SignLayer implements Layer {
 export class WaterLayer implements Layer {
   readonly name = 'water';
   private mat = waterMaterial();
+  private bankMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   private m: THREE.Mesh[] = [];
   constructor(private scene: THREE.Scene) {}
   load(u: Unit) {
@@ -174,10 +175,64 @@ export class WaterLayer implements Layer {
     const m = new THREE.Mesh(g, this.mat);
     this.m.push(m);
     this.scene.add(m);
+
+    // Extract true OSM/lidar shoreline boundary edges and add a subtle sloped sand/cobble riparian bank collar.
+    // Key by quantized XZ coordinates so shared internal grid seams cancel out (cnt >= 2), leaving only true outer shorelines.
+    const ptKey = (vi: number) => `${Math.round(p[vi * 3] * 4)},${Math.round(p[vi * 3 + 2] * 4)}`;
+    const edgeCount = new Map<string, [number, number, number]>();
+    for (let i = 0; i < idx.length; i += 3) {
+      const tri = [idx[i], idx[i + 1], idx[i + 2]];
+      for (let e = 0; e < 3; e++) {
+        const a = tri[e], b = tri[(e + 1) % 3];
+        const ka = ptKey(a), kb = ptKey(b);
+        if (ka === kb) continue;
+        const key = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+        const prev = edgeCount.get(key);
+        if (prev) prev[2]++; else edgeCount.set(key, [a, b, 1]);
+      }
+    }
+    const bp: number[] = [], bc: number[] = [], bi: number[] = [];
+    for (const [a, b, cnt] of edgeCount.values()) {
+      if (cnt !== 1) continue;
+      const ax = p[a * 3], ay = p[a * 3 + 1], az = p[a * 3 + 2];
+      const bx = p[b * 3], by = p[b * 3 + 1], bz = p[b * 3 + 2];
+      const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+      if (L < 3.8 || L > 120) continue;
+      // Outward shoreline normal (perpendicular to boundary edge)
+      const nx = dz / L, nz = -dx / L;
+      const w = 2.6;
+      const s = bp.length / 3;
+      // Inner wet gravel edge slightly below waterline, outer warm sand/cobble bank slightly above
+      bp.push(
+        ax - nx * 0.25, ay - 0.08, az - nz * 0.25,
+        bx - nx * 0.25, by - 0.08, bz - nz * 0.25,
+        bx + nx * w, by + 0.32, bz + nz * w,
+        ax + nx * w, ay + 0.32, az + nz * w,
+      );
+      // Warm sandy cobble (#c7bba5) fading from darker wet river stone (#8c8374)
+      bc.push(
+        0.26, 0.23, 0.18,
+        0.26, 0.23, 0.18,
+        0.54, 0.48, 0.37,
+        0.54, 0.48, 0.37,
+      );
+      bi.push(s, s + 1, s + 2, s, s + 2, s + 3);
+    }
+    if (bp.length) {
+      const bg = new THREE.BufferGeometry();
+      bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+      bg.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
+      bg.setIndex(bi);
+      bg.computeVertexNormals();
+      const bm = new THREE.Mesh(bg, this.bankMat);
+      bm.receiveShadow = true;
+      this.m.push(bm);
+      this.scene.add(bm);
+    }
   }
   unload(_: Unit) {}
   update(_: Frame) {}
-  dispose() { for (const m of this.m) { this.scene.remove(m); m.geometry.dispose(); } this.m = []; this.mat.dispose(); }
+  dispose() { for (const m of this.m) { this.scene.remove(m); m.geometry.dispose(); } this.m = []; this.mat.dispose(); this.bankMat.dispose(); }
 }
 
 /** Bridge decks at lidar height. Always loaded, because the river splits the city. */

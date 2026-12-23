@@ -4,385 +4,385 @@
   {
    "view": "01-zoneA-overhead",
    "size": "desk",
-   "calls": 60,
-   "tris": 302015,
-   "gpuMB": 122,
-   "tiles": 12
-  },
-  {
-   "view": "01-zoneA-overhead",
-   "size": "land",
-   "calls": 63,
-   "tris": 315193,
-   "gpuMB": 85,
-   "tiles": 12
-  },
-  {
-   "view": "01-zoneA-overhead",
-   "size": "phone",
-   "calls": 44,
-   "tris": 197102,
-   "gpuMB": 85,
-   "tiles": 12
-  },
-  {
-   "view": "02-zoneA-street",
-   "size": "desk",
-   "calls": 77,
-   "tris": 286993,
-   "gpuMB": 127,
-   "tiles": 16
-  },
-  {
-   "view": "02-zoneA-street",
-   "size": "land",
-   "calls": 84,
-   "tris": 312118,
-   "gpuMB": 90,
-   "tiles": 16
-  },
-  {
-   "view": "02-zoneA-street",
-   "size": "phone",
-   "calls": 57,
-   "tris": 179806,
-   "gpuMB": 90,
-   "tiles": 16
-  },
-  {
-   "view": "03-zoneB-overhead",
-   "size": "desk",
-   "calls": 83,
-   "tris": 454737,
+   "calls": 72,
+   "tris": 266641,
    "gpuMB": 124,
    "tiles": 12
   },
   {
-   "view": "03-zoneB-overhead",
+   "view": "01-zoneA-overhead",
    "size": "land",
-   "calls": 90,
-   "tris": 479953,
-   "gpuMB": 87,
-   "tiles": 12
-  },
-  {
-   "view": "03-zoneB-overhead",
-   "size": "phone",
-   "calls": 60,
-   "tris": 342116,
-   "gpuMB": 87,
-   "tiles": 12
-  },
-  {
-   "view": "04-zoneB-street",
-   "size": "desk",
-   "calls": 67,
-   "tris": 304505,
-   "gpuMB": 126,
-   "tiles": 14
-  },
-  {
-   "view": "04-zoneB-street",
-   "size": "land",
-   "calls": 70,
-   "tris": 316040,
-   "gpuMB": 90,
-   "tiles": 14
-  },
-  {
-   "view": "04-zoneB-street",
-   "size": "phone",
-   "calls": 54,
-   "tris": 245681,
-   "gpuMB": 90,
-   "tiles": 14
-  },
-  {
-   "view": "05-city-overhead",
-   "size": "desk",
-   "calls": 65,
-   "tris": 184870,
-   "gpuMB": 104,
-   "tiles": 0
-  },
-  {
-   "view": "05-city-overhead",
-   "size": "land",
-   "calls": 65,
-   "tris": 184870,
-   "gpuMB": 67,
-   "tiles": 0
-  },
-  {
-   "view": "05-city-overhead",
-   "size": "phone",
-   "calls": 43,
-   "tris": 175606,
-   "gpuMB": 67,
-   "tiles": 0
-  },
-  {
-   "view": "06-downtown-overhead",
-   "size": "desk",
-   "calls": 68,
-   "tris": 385008,
-   "gpuMB": 123,
-   "tiles": 9
-  },
-  {
-   "view": "06-downtown-overhead",
-   "size": "land",
-   "calls": 74,
-   "tris": 407311,
-   "gpuMB": 86,
-   "tiles": 9
-  },
-  {
-   "view": "06-downtown-overhead",
-   "size": "phone",
-   "calls": 53,
-   "tris": 310628,
-   "gpuMB": 86,
-   "tiles": 9
-  },
-  {
-   "view": "07-potato-museum",
-   "size": "desk",
    "calls": 77,
-   "tris": 382765,
-   "gpuMB": 129,
-   "tiles": 16
+   "tris": 273863,
+   "gpuMB": 87,
+   "tiles": 12
   },
   {
-   "view": "07-potato-museum",
-   "size": "land",
-   "calls": 79,
-   "tris": 405743,
-   "gpuMB": 93,
-   "tiles": 16
-  },
-  {
-   "view": "07-potato-museum",
+   "view": "01-zoneA-overhead",
    "size": "phone",
    "calls": 55,
-   "tris": 293498,
+   "tris": 195032,
+   "gpuMB": 87,
+   "tiles": 12
+  },
+  {
+   "view": "02-zoneA-street",
+   "size": "desk",
+   "calls": 92,
+   "tris": 267375,
+   "gpuMB": 130,
+   "tiles": 16
+  },
+  {
+   "view": "02-zoneA-street",
+   "size": "land",
+   "calls": 99,
+   "tris": 282978,
    "gpuMB": 93,
+   "tiles": 16
+  },
+  {
+   "view": "02-zoneA-street",
+   "size": "phone",
+   "calls": 65,
+   "tris": 173830,
+   "gpuMB": 93,
+   "tiles": 16
+  },
+  {
+   "view": "03-zoneB-overhead",
+   "size": "desk",
+   "calls": 104,
+   "tris": 437680,
+   "gpuMB": 126,
+   "tiles": 12
+  },
+  {
+   "view": "03-zoneB-overhead",
+   "size": "land",
+   "calls": 111,
+   "tris": 439768,
+   "gpuMB": 89,
+   "tiles": 12
+  },
+  {
+   "view": "03-zoneB-overhead",
+   "size": "phone",
+   "calls": 77,
+   "tris": 360738,
+   "gpuMB": 89,
+   "tiles": 12
+  },
+  {
+   "view": "04-zoneB-street",
+   "size": "desk",
+   "calls": 84,
+   "tris": 309245,
+   "gpuMB": 130,
+   "tiles": 14
+  },
+  {
+   "view": "04-zoneB-street",
+   "size": "land",
+   "calls": 87,
+   "tris": 313732,
+   "gpuMB": 93,
+   "tiles": 14
+  },
+  {
+   "view": "04-zoneB-street",
+   "size": "phone",
+   "calls": 66,
+   "tris": 265896,
+   "gpuMB": 93,
+   "tiles": 14
+  },
+  {
+   "view": "05-city-overhead",
+   "size": "desk",
+   "calls": 71,
+   "tris": 195134,
+   "gpuMB": 105,
+   "tiles": 0
+  },
+  {
+   "view": "05-city-overhead",
+   "size": "land",
+   "calls": 71,
+   "tris": 195134,
+   "gpuMB": 68,
+   "tiles": 0
+  },
+  {
+   "view": "05-city-overhead",
+   "size": "phone",
+   "calls": 48,
+   "tris": 185026,
+   "gpuMB": 68,
+   "tiles": 0
+  },
+  {
+   "view": "06-downtown-overhead",
+   "size": "desk",
+   "calls": 86,
+   "tris": 403914,
+   "gpuMB": 126,
+   "tiles": 9
+  },
+  {
+   "view": "06-downtown-overhead",
+   "size": "land",
+   "calls": 93,
+   "tris": 429895,
+   "gpuMB": 89,
+   "tiles": 9
+  },
+  {
+   "view": "06-downtown-overhead",
+   "size": "phone",
+   "calls": 68,
+   "tris": 335778,
+   "gpuMB": 89,
+   "tiles": 9
+  },
+  {
+   "view": "07-potato-museum",
+   "size": "desk",
+   "calls": 89,
+   "tris": 405815,
+   "gpuMB": 134,
+   "tiles": 16
+  },
+  {
+   "view": "07-potato-museum",
+   "size": "land",
+   "calls": 92,
+   "tris": 422649,
+   "gpuMB": 97,
+   "tiles": 16
+  },
+  {
+   "view": "07-potato-museum",
+   "size": "phone",
+   "calls": 65,
+   "tris": 314888,
+   "gpuMB": 97,
    "tiles": 16
   },
   {
    "view": "08-historic-downtown",
    "size": "desk",
-   "calls": 84,
-   "tris": 429306,
-   "gpuMB": 130,
+   "calls": 103,
+   "tris": 439974,
+   "gpuMB": 135,
    "tiles": 17
   },
   {
    "view": "08-historic-downtown",
    "size": "land",
-   "calls": 92,
-   "tris": 479935,
-   "gpuMB": 94,
+   "calls": 98,
+   "tris": 472529,
+   "gpuMB": 98,
    "tiles": 17
   },
   {
    "view": "08-historic-downtown",
    "size": "phone",
-   "calls": 69,
-   "tris": 337688,
-   "gpuMB": 94,
-   "tiles": 17
-  },
-  {
-   "view": "09-jensen-grove",
-   "size": "desk",
-   "calls": 60,
-   "tris": 214996,
-   "gpuMB": 121,
-   "tiles": 10
-  },
-  {
-   "view": "09-jensen-grove",
-   "size": "land",
-   "calls": 62,
-   "tris": 223084,
-   "gpuMB": 85,
-   "tiles": 10
-  },
-  {
-   "view": "09-jensen-grove",
-   "size": "phone",
-   "calls": 43,
-   "tris": 149860,
-   "gpuMB": 85,
-   "tiles": 10
-  },
-  {
-   "view": "10-fairgrounds",
-   "size": "desk",
-   "calls": 63,
-   "tris": 306409,
-   "gpuMB": 125,
-   "tiles": 12
-  },
-  {
-   "view": "10-fairgrounds",
-   "size": "land",
-   "calls": 71,
-   "tris": 332446,
-   "gpuMB": 88,
-   "tiles": 12
-  },
-  {
-   "view": "10-fairgrounds",
-   "size": "phone",
-   "calls": 51,
-   "tris": 268269,
-   "gpuMB": 88,
-   "tiles": 12
-  },
-  {
-   "view": "11-historical-museum",
-   "size": "desk",
-   "calls": 81,
-   "tris": 433077,
-   "gpuMB": 130,
-   "tiles": 15
-  },
-  {
-   "view": "11-historical-museum",
-   "size": "land",
    "calls": 85,
-   "tris": 447595,
-   "gpuMB": 93,
-   "tiles": 15
-  },
-  {
-   "view": "11-historical-museum",
-   "size": "phone",
-   "calls": 59,
-   "tris": 339676,
-   "gpuMB": 93,
-   "tiles": 15
-  },
-  {
-   "view": "12-courthouse",
-   "size": "desk",
-   "calls": 77,
-   "tris": 316002,
-   "gpuMB": 130,
+   "tris": 367127,
+   "gpuMB": 98,
    "tiles": 17
   },
   {
-   "view": "12-courthouse",
-   "size": "land",
-   "calls": 79,
-   "tris": 333815,
-   "gpuMB": 93,
-   "tiles": 17
-  },
-  {
-   "view": "12-courthouse",
-   "size": "phone",
-   "calls": 62,
-   "tris": 252484,
-   "gpuMB": 93,
-   "tiles": 17
-  },
-  {
-   "view": "13-snake-river",
+   "view": "09-jensen-grove",
    "size": "desk",
-   "calls": 65,
-   "tris": 236073,
-   "gpuMB": 121,
-   "tiles": 9
+   "calls": 71,
+   "tris": 206662,
+   "gpuMB": 122,
+   "tiles": 10
   },
   {
-   "view": "13-snake-river",
-   "size": "land",
-   "calls": 72,
-   "tris": 249982,
-   "gpuMB": 84,
-   "tiles": 9
-  },
-  {
-   "view": "13-snake-river",
-   "size": "phone",
-   "calls": 45,
-   "tris": 143733,
-   "gpuMB": 84,
-   "tiles": 9
-  },
-  {
-   "view": "14-dusk-zoneB",
-   "size": "desk",
-   "calls": 70,
-   "tris": 306764,
-   "gpuMB": 126,
-   "tiles": 14
-  },
-  {
-   "view": "14-dusk-zoneB",
+   "view": "09-jensen-grove",
    "size": "land",
    "calls": 73,
-   "tris": 318299,
-   "gpuMB": 90,
+   "tris": 210266,
+   "gpuMB": 85,
+   "tiles": 10
+  },
+  {
+   "view": "09-jensen-grove",
+   "size": "phone",
+   "calls": 52,
+   "tris": 152116,
+   "gpuMB": 85,
+   "tiles": 10
+  },
+  {
+   "view": "10-fairgrounds",
+   "size": "desk",
+   "calls": 82,
+   "tris": 325532,
+   "gpuMB": 127,
+   "tiles": 12
+  },
+  {
+   "view": "10-fairgrounds",
+   "size": "land",
+   "calls": 92,
+   "tris": 352639,
+   "gpuMB": 91,
+   "tiles": 12
+  },
+  {
+   "view": "10-fairgrounds",
+   "size": "phone",
+   "calls": 67,
+   "tris": 284416,
+   "gpuMB": 91,
+   "tiles": 12
+  },
+  {
+   "view": "11-historical-museum",
+   "size": "desk",
+   "calls": 97,
+   "tris": 439929,
+   "gpuMB": 135,
+   "tiles": 15
+  },
+  {
+   "view": "11-historical-museum",
+   "size": "land",
+   "calls": 88,
+   "tris": 440331,
+   "gpuMB": 98,
+   "tiles": 15
+  },
+  {
+   "view": "11-historical-museum",
+   "size": "phone",
+   "calls": 72,
+   "tris": 377268,
+   "gpuMB": 98,
+   "tiles": 15
+  },
+  {
+   "view": "12-courthouse",
+   "size": "desk",
+   "calls": 99,
+   "tris": 347596,
+   "gpuMB": 134,
+   "tiles": 17
+  },
+  {
+   "view": "12-courthouse",
+   "size": "land",
+   "calls": 102,
+   "tris": 358223,
+   "gpuMB": 97,
+   "tiles": 17
+  },
+  {
+   "view": "12-courthouse",
+   "size": "phone",
+   "calls": 79,
+   "tris": 287572,
+   "gpuMB": 97,
+   "tiles": 17
+  },
+  {
+   "view": "13-snake-river",
+   "size": "desk",
+   "calls": 76,
+   "tris": 239381,
+   "gpuMB": 122,
+   "tiles": 9
+  },
+  {
+   "view": "13-snake-river",
+   "size": "land",
+   "calls": 83,
+   "tris": 251830,
+   "gpuMB": 85,
+   "tiles": 9
+  },
+  {
+   "view": "13-snake-river",
+   "size": "phone",
+   "calls": 55,
+   "tris": 146949,
+   "gpuMB": 85,
+   "tiles": 9
+  },
+  {
+   "view": "14-dusk-zoneB",
+   "size": "desk",
+   "calls": 95,
+   "tris": 312606,
+   "gpuMB": 130,
+   "tiles": 14
+  },
+  {
+   "view": "14-dusk-zoneB",
+   "size": "land",
+   "calls": 98,
+   "tris": 317093,
+   "gpuMB": 93,
    "tiles": 14
   },
   {
    "view": "14-dusk-zoneB",
    "size": "phone",
-   "calls": 57,
-   "tris": 247940,
-   "gpuMB": 90,
+   "calls": 75,
+   "tris": 269251,
+   "gpuMB": 93,
    "tiles": 14
   },
   {
    "view": "15-pavilion",
    "size": "desk",
-   "calls": 52,
-   "tris": 169121,
-   "gpuMB": 126,
+   "calls": 62,
+   "tris": 170425,
+   "gpuMB": 129,
    "tiles": 15
   },
   {
    "view": "15-pavilion",
    "size": "land",
-   "calls": 54,
-   "tris": 175287,
-   "gpuMB": 90,
+   "calls": 64,
+   "tris": 175267,
+   "gpuMB": 92,
    "tiles": 15
   },
   {
    "view": "15-pavilion",
    "size": "phone",
-   "calls": 42,
-   "tris": 140935,
-   "gpuMB": 90,
+   "calls": 52,
+   "tris": 146681,
+   "gpuMB": 92,
    "tiles": 15
   },
   {
    "view": "16-main-street",
    "size": "desk",
-   "calls": 79,
-   "tris": 385712,
-   "gpuMB": 128,
+   "calls": 98,
+   "tris": 405582,
+   "gpuMB": 132,
    "tiles": 15
   },
   {
    "view": "16-main-street",
    "size": "land",
-   "calls": 89,
-   "tris": 459095,
-   "gpuMB": 91,
+   "calls": 98,
+   "tris": 446441,
+   "gpuMB": 95,
    "tiles": 15
   },
   {
    "view": "16-main-street",
    "size": "phone",
-   "calls": 62,
-   "tris": 315179,
-   "gpuMB": 91,
+   "calls": 77,
+   "tris": 336016,
+   "gpuMB": 95,
    "tiles": 15
   }
  ],

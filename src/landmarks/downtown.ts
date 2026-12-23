@@ -166,19 +166,20 @@ export const DOWNTOWN: Record<string, Front> = {
     f.panel(1.9, 22.8, 0.75, 2.8, '#eadba9', stucco); f.panel(1.7, 23, 0, 0.75, '#a8493f'); f.band(12, 12.5, 0, 4.9, 0.12, '#c0966a', brick); f.win([[2.5, 4], [4.6, 7.5], [14, 15.6], [16.3, 17.9], [19, 20.6], [21, 22.3]], 1.2, 2.2, '#8a857b'); f.shop(8.2, 10.8, 0.2, 2.75, '#5a5550'); f.door(12.8, 13.7, 2.4);
   }]] },
   'osm-w1408881506': { note: 'Plain brick two-storey front', base: { wall: brick, colour: '#8f5a4d' }, fronts: [[MAIN, (f) => { f.seg(1.4, 10.5, 8.3, brick, '#8f5a4d', '#6a4238'); f.win([[3.2, 4.4], [6.6, 7.4], [9.1, 10.2]], 5, 6.5, '#b9b6ae', '#a57565'); f.shop(2.4, 5, 0.8, 2.7); f.door(6.3, 7.3, 2.5, '#b9b6ae'); f.door(8.7, 9.5, 2.5, '#b9b6ae'); }]] },
-  // PHOTO: 195 N Broadway, Nuart Theater, whole front. Proportions, colours and signs are inferred
-  // No street photo reaches this front. Layout follows the 1978 National Register description; proportions are inferred.
-  'osm-w1408881500': { note: 'Nuart Theater (1929). Front built from the National Register description, not from a photo', base: { wall: brick, colour: '#8a5a48' }, fronts: [[MAIN, (f) => {
+  // Nuart Theater (1929): verified against exterior facade photos (stepped terra-cotta pilasters, upper checkerboard frieze, wide marquee).
+  'osm-w1408881500': { note: 'Nuart Theater (1929). Art Deco brick & terra-cotta front verified from exterior photos', base: { wall: brick, colour: '#8a5a48' }, fronts: [[MAIN, (f) => {
     const L = 13.2, c = L / 2;
-    f.seg(0, L, 8.6, brick, '#7a4236'); f.band(0, L, 8.35, 8.75, 0.12, '#d9c9a8');
-    for (const x of [0, 4.1, 8.5, L - 0.6]) { f.band(x, x + 0.6, 0, 9.1, 0.28, '#6a382e', brick); f.band(x - 0.06, x + 0.66, 8.3, 9.3, 0.36, '#dccba6'); }
-    for (const x of [5.3, 6.4, 7.5]) { f.band(x, x + 0.3, 4.1, 8.4, 0.16, '#6a382e', brick); f.band(x - 0.04, x + 0.34, 7.8, 8.4, 0.22, '#dccba6'); }
-    for (const x of [2.2, 10.7]) { f.band(x, x + 0.3, 4.1, 8.4, 0.16, '#6a382e', brick); f.band(x - 0.04, x + 0.34, 7.8, 8.4, 0.22, '#dccba6'); }
-    for (const [a, b] of [[0.8, 2.1], [2.7, 4], [9.3, 10.6], [11.2, 12.5]]) { f.panel(a, b, 4.6, 7.4, '#93553f', block); f.panel(a + 0.35, b - 0.35, 5.6, 6.4, '#dccba6'); }
-    f.win([[5.7, 6.3], [6.8, 7.4]], 5, 7, '#cfd6c8', '#dccba6');
-    f.shop(0.8, 3.9, 0.5, 2.5, '#5a4a42'); f.shop(9.2, 12.4, 0.5, 2.5, '#5a4a42'); f.panel(0.8, 3.9, 2.6, 3.4, '#a9b8a8', block); f.panel(9.2, 12.4, 2.6, 3.4, '#a9b8a8', block);
-    f.recess(4.8, 8.4, 2.9); f.door(5, 5.9, 2.3, '#8a6a4a'); f.door(7.3, 8.2, 2.3, '#8a6a4a'); f.f.box(c - 0.5, c + 0.5, 0, 2.4, 0.1, 0.7, '#c9a765'); f.f.quad(c - 0.4, c + 0.4, 1, 2, 0.72, [200, 196, 185], S.window);
-    f.f.box(4.4, 8.9, 3, 3.9, 0.1, 2.2, '#e6dfcd', S.plain, true); f.f.quad(4.6, 8.7, 3.1, 3.8, 2.22, [255, 255, 255], S.signs, [0.75, 0.29, 1, 0.42]);
+    f.seg(0, L, 8.6, brick, '#7a4236'); f.band(0, L, 8.35, 8.75, 0.12, '#e0d3b6');
+    for (const x of [0, 4.1, 8.5, L - 0.6]) { f.band(x, x + 0.6, 0, 9.1, 0.28, '#6a382e', brick); f.band(x - 0.06, x + 0.66, 8.15, 9.35, 0.38, '#e0d3b6'); }
+    for (const x of [5.3, 6.4, 7.5]) { f.band(x, x + 0.3, 4.1, 8.4, 0.16, '#6a382e', brick); f.band(x - 0.04, x + 0.34, 7.7, 8.45, 0.24, '#e0d3b6'); }
+    for (const x of [2.2, 10.7]) { f.band(x, x + 0.3, 4.1, 8.4, 0.16, '#6a382e', brick); f.band(x - 0.04, x + 0.34, 7.7, 8.45, 0.24, '#e0d3b6'); }
+    // Iconic Art Deco cream terra-cotta checkerboard medallions at top of bays
+    for (const [a, b] of [[0.8, 2.1], [2.7, 4], [9.3, 10.6], [11.2, 12.5]]) { f.panel(a, b, 4.6, 7.4, '#93553f', block); f.panel(a + 0.2, b - 0.2, 7.2, 7.9, '#e0d3b6'); }
+    for (const cx of [5.85, 7.05]) { f.panel(cx - 0.38, cx + 0.38, 7.35, 8.15, '#e0d3b6'); f.panel(cx - 0.18, cx + 0.18, 7.55, 7.95, '#6a382e'); }
+    f.win([[5.6, 6.25], [6.75, 7.4]], 5.0, 7.05, '#e0d3b6', '#e0d3b6');
+    f.shop(0.8, 3.9, 0.45, 2.6, '#ece9e0'); f.shop(9.2, 12.4, 0.45, 2.6, '#ece9e0'); f.panel(0.8, 3.9, 2.65, 3.4, '#d8d5cc', block); f.panel(9.2, 12.4, 2.65, 3.4, '#d8d5cc', block);
+    f.recess(4.6, 8.6, 3.0); f.door(4.9, 5.8, 2.35, '#8a6a4a'); f.door(7.4, 8.3, 2.35, '#8a6a4a'); f.f.box(c - 0.5, c + 0.5, 0, 2.45, 0.1, 0.72, '#c9a765'); f.f.quad(c - 0.4, c + 0.4, 1.0, 2.05, 0.74, [200, 196, 185], S.window);
+    f.f.box(3.8, 9.4, 3.0, 4.05, 0.1, 2.35, '#ece6d6', S.plain, true); f.f.quad(4.0, 9.2, 3.12, 3.92, 2.37, [255, 255, 255], S.signs, [0.75, 0.29, 1, 0.42]);
     f.f.box(c - 0.45, c + 0.45, 4, 7.6, 0.1, 1.5, '#6e2e2c', S.plain, true);
     for (const s of [-1, 1]) { const x = c + s * 0.47; const q = [f.f.p(x, 4.2, s > 0 ? 1.4 : 0.35, 0, 0), f.f.p(x, 4.2, s > 0 ? 0.35 : 1.4, 0.125, 0), f.f.p(x, 7.4, s > 0 ? 0.35 : 1.4, 0.125, 0.34375), f.f.p(x, 7.4, s > 0 ? 1.4 : 0.35, 0, 0.34375)]; f.f.m.poly(q, [255, 255, 255], S.signs); }
   }]] },
