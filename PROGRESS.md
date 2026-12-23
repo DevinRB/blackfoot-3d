@@ -98,3 +98,11 @@ No phone has been measured. Frame rates in the cloud mean nothing for a phone.
 - Zoomed out, the change from detailed to simple tiles is visible, most on the low tier.
 - Anything built after the 2023 lidar is missing.
 - OSM and the Census both spell it "Lynn Drive"; the brief says "Lyn". Signs say LYNN DR.
+
+### Phase 2 & Phase 3: Landmarks, Real Horizon & Southeast Idaho Landscape (`feat/phase2-landmarks`)
+- **Landmarks (`src/landmarks/courthouse.ts`, `museum.ts`, `fairgrounds.ts`)**: Built handmade models grounded in public exterior photos while keeping measured lidar footprints and heights:
+  - **Bingham County Courthouse (`osm-w1287391972`)**: Warm cast-stone walls, precast concrete ribbon-window bands, recessed glass lobby, sloped ribbed cream entry awning, 2nd-story curtain wall, monumental stone entrance pier, and front flagpole.
+  - **Bingham County Historical Museum (`osm-w369717709`)**: Dark basalt/lava-rock lower story, gray-blue shingled upper story, 4 white Tuscan porch columns, white rooftop porch balustrade with finials, centered concrete steps, paired roof dormers, and stone chimney.
+  - **Eastern Idaho State Fairgrounds (`osm-w369580077`, `osm-w369580082`, `osm-w369580089`, `osm-w369580090`)**: Cream stucco Park St main entrance with twin terracotta-trimmed towers and arched steel marquee truss (original non-logo art), covered Grandstand with stepped bleachers, press box and arena floodlights, plus cream/barn-red Livestock Pavillion and Harvest Place exhibit halls.
+- **Real 360° Horizon (`src/data/horizonProfile.ts`, `src/engine/horizon.ts`)**: Built-time elevation profile from open Copernicus DEM / USGS 3DEP data (180 azimuths plus exact summits of Big Southern Butte, Middle Butte, East Butte, Cedar Butte, Mount Putnam, Taylor Mountain, and Scout Mountain), rendered in 1 draw call (~720 triangles) with atmospheric perspective, ridge shading, winter snow caps, and dusk silhouette.
+- **Southeast Idaho Landscape & Intersections (`src/engine/materials.ts`, `src/layers/streetscape.ts`)**: Stylized outer apron farmland (irrigated crop greens, golden wheat/stubble, sagebrush plain), richer glacial-teal Snake River/canal water reflections, and pale concrete ADA corner ramp pads with ochre tactile strips at mapped intersections.

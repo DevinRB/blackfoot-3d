@@ -161,6 +161,11 @@ export class StreetscapeLayer implements Layer {
       const lx = sx - uz * 1.8, lz = sz + ux * 1.8;
       const ly = this.world.ground(lx, lz);
       addStreetLight(k, lx - u.ox, ly - base, lz - u.oz, uz, -ux);
+      // Pale concrete ADA corner ramp pad & subtle ochre tactile strip at intersection corners
+      const rx = lx - u.ox + uz * 0.55, rz = lz - u.oz - ux * 0.55;
+      const ry = this.world.ground(u.ox + rx, u.oz + rz) - base;
+      obox(k, rx, ry + 0.01, rz, ux, uz, 0.7, 0.045, 0.7, [212, 207, 196], S.stucco);
+      obox(k, rx, ry + 0.055, rz, ux, uz, 0.44, 0.014, 0.18, [208, 174, 72], S.plain);
       addPool(lx + uz * 1.8, lz - ux * 1.8, 8.5);
       // streetlight stays separate from 9.4m timber utility poles
     }
