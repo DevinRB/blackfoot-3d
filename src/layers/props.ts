@@ -19,26 +19,60 @@ export class FenceLayer implements Layer {
     if (u.kind !== 'tile') return;
     const k = new Mesher(), base = u.js.base;
     k.bid = 65535;
+    // Collect measured driveway apron points to filter out false lidar fence runs crossing driveways
+    const aprons: [number, number][] = [];
+    for (const b of u.js.b) {
+      if (b.door && b.front) {
+        aprons.push([b.door[0] + b.front[0] * 2.4, b.door[1] + b.front[1] * 2.4]);
+      }
+    }
     for (const [ax, az, bx, bz, h, kind] of u.js.f) {
-      const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 2.4)), r = rng(hash(`${ax},${az}`));
-      const wood = r(), c: RGB = kind === 'v' ? [240, 239, 234] : kind === 'c' ? [200, 203, 205] : wood < 0.5 ? [150, 124, 96] : wood < 0.8 ? [138, 130, 120] : [120, 84, 60];
+      const L = Math.hypot(bx - ax, bz - az);
+      if (L < 3.4) continue; // drop short isolated lidar noise fragments
+      const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+      if (aprons.some(([dx2, dz2]) => Math.hypot(mx - dx2, mz - dz2) < 3.0)) continue;
+      const n = Math.max(1, Math.round(L / 2.6)), r = rng(hash(`${ax},${az}`));
+      const wood = r(), c: RGB = kind === 'v' ? [242, 241, 236] : kind === 'c' ? [196, 200, 204] : wood < 0.5 ? [154, 126, 96] : wood < 0.8 ? [136, 128, 118] : [124, 88, 62];
       const layer = kind === 'c' ? S.chain : S.boards, dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
       const P = (t: number) => { const x = ax + dx * t, z = az + dz * t; return [x - u.ox, this.world.ground(x, z) - base, z - u.oz]; };
       for (let i = 0; i <= n; i++) {
-        const t0 = (i * L) / n, [x, y, z] = P(t0), w = kind === 'c' ? 0.03 : 0.055, ph = h + (kind === 'c' ? 0.05 : 0.08);
-        const pc: RGB = kind === 'c' ? [160, 164, 166] : [c[0] * 0.92, c[1] * 0.92, c[2] * 0.92];
-        // Square post as two pairs of faces (the material is two-sided).
-        for (const [ex, ez, ox2, oz2] of [[dx, dz, nx, nz], [dx, dz, -nx, -nz], [nx, nz, dx, dz], [nx, nz, -dx, -dz]]) {
-          const px = x + ox2 * w, pz = z + oz2 * w;
-          k.poly([[px - ex * w, y - 0.1, pz - ez * w], [px + ex * w, y - 0.1, pz + ez * w], [px + ex * w, y + ph, pz + ez * w], [px - ex * w, y + ph, pz - ez * w]], pc, S.plain);
-        }
+        const t0 = (i * L) / n, [x, y, z] = P(t0), w = kind === 'c' ? 0.032 : 0.052, ph = h + (kind === 'c' ? 0.05 : 0.09);
+        const pc: RGB = kind === 'c' ? [156, 160, 164] : [c[0] * 0.90, c[1] * 0.90, c[2] * 0.90];
+        // Crisp two-crossed-quad fence post (half the triangles of a 4-face box, clean from every angle on DoubleSide material)
+        k.poly([[x - dx * w, y - 0.1, z - dz * w], [x + dx * w, y - 0.1, z + dz * w], [x + dx * w, y + ph, z + dz * w], [x - dx * w, y + ph, z - dz * w]], pc, S.plain);
+        k.poly([[x - nx * w, y - 0.1, z - nz * w], [x + nx * w, y - 0.1, z + nz * w], [x + nx * w, y + ph, z + nz * w], [x - nx * w, y + ph, z - nz * w]], pc, S.plain);
         if (i === n) break;
         const t1 = ((i + 1) * L) / n, [x1, y1, z1] = P(t1);
         k.poly([[x, y - 0.05, z, t0, 0], [x1, y1 - 0.05, z1, t1, 0], [x1, y1 + h, z1, t1, h], [x, y + h, z, t0, h]], c, layer);
-        if (kind === 'c') k.poly([[x, y + h - 0.02, z], [x1, y1 + h - 0.02, z1], [x1, y1 + h + 0.03, z1], [x, y + h + 0.03, z]], [165, 168, 170], S.plain);
+        // Top rail cap for vinyl, wood, and chain-link fences
+        const rc: RGB = kind === 'c' ? [164, 168, 172] : kind === 'v' ? [246, 245, 240] : [c[0] * 0.86, c[1] * 0.86, c[2] * 0.86];
+        k.poly([[x, y + h - 0.03, z], [x1, y1 + h - 0.03, z1], [x1, y1 + h + 0.04, z1], [x, y + h + 0.04, z]], rc, S.plain);
       }
     }
-    for (const [x, z, kind] of u.js.p) pole(k, x - u.ox, this.world.ground(x, z) - base, z - u.oz, kind);
+    const osmPoles: [number, number, number, string][] = [];
+    for (const [x, z, kind] of u.js.p) {
+      const lx = x - u.ox, ly = this.world.ground(x, z) - base, lz = z - u.oz;
+      pole(k, lx, ly, lz, kind);
+      osmPoles.push([lx, ly, lz, kind]);
+    }
+    // Connect sequential OSM power poles/towers in the tile with sagging overhead conductors
+    for (let i = 0; i < osmPoles.length; i++) {
+      const [ax, ay, az, ak] = osmPoles[i];
+      let best = -1, bd = ak === 'tower' ? 180 : 95;
+      for (let j = i + 1; j < osmPoles.length; j++) {
+        if (osmPoles[j][3] !== ak) continue;
+        const d = Math.hypot(ax - osmPoles[j][0], az - osmPoles[j][2]);
+        if (d > 14 && d < bd) { bd = d; best = j; }
+      }
+      if (best >= 0) {
+        const [bx, by, bz] = osmPoles[best];
+        const hWire = ak === 'tower' ? 14.8 : 9.25;
+        const offsets = ak === 'tower' ? [-3.2, 0, 3.2] : [-1.0, 0, 1.0];
+        for (const off of offsets) {
+          wireSag(k, ax + off, ay + hWire, az, bx + off, by + hWire, bz, ak === 'tower' ? 1.8 : 0.85);
+        }
+      }
+    }
     if (!k.n) return;
     const m = k.mesh(this.mat, u.ox, base, u.oz);
     m.receiveShadow = true;
@@ -57,9 +91,27 @@ function pole(k: Mesher, x: number, y: number, z: number, kind: string) {
     k.poly([[a, y0, e], [b, y0, e], [b, t, e], [a, t, e]], c, S.plain); k.poly([[b, y0, d], [a, y0, d], [a, t, d], [b, t, d]], c, S.plain);
     k.poly([[b, y0, e], [b, y0, d], [b, t, d], [b, t, e]], c, S.plain); k.poly([[a, y0, d], [a, y0, e], [a, t, e], [a, t, d]], c, S.plain);
   };
-  const w: RGB = [112, 92, 74];
-  if (kind === 'tower') { box(x - 1.6, y, z, 0.18, 17, 0.18, w); box(x + 1.6, y, z, 0.18, 17, 0.18, w); box(x, y + 14.5, z, 4, 0.3, 0.15, w); }
-  else { box(x, y, z, 0.14, 10, 0.14, w); box(x, y + 9, z, 1.2, 0.16, 0.08, w); }
+  const w: RGB = [112, 92, 74], ins: RGB = [214, 220, 224], xfm: RGB = [138, 144, 150];
+  if (kind === 'tower') {
+    box(x - 1.6, y, z, 0.18, 17, 0.18, w); box(x + 1.6, y, z, 0.18, 17, 0.18, w); box(x, y + 14.5, z, 4, 0.3, 0.15, w);
+    for (const ox of [-3.2, 0, 3.2]) box(x + ox, y + 14.8, z, 0.09, 0.28, 0.09, ins);
+  } else {
+    box(x, y, z, 0.14, 10, 0.14, w); box(x, y + 9, z, 1.2, 0.16, 0.08, w);
+    for (const ox of [-1.0, 0, 1.0]) box(x + ox, y + 9.16, z, 0.06, 0.18, 0.06, ins);
+    if ((Math.abs(Math.round(x * 7 + z * 13)) % 4) === 0) box(x + 0.34, y + 7.4, z, 0.22, 0.85, 0.22, xfm);
+  }
+}
+
+/** Sagging overhead power line between two poles/towers. */
+function wireSag(k: Mesher, ax: number, ay: number, az: number, bx: number, by: number, bz: number, sag: number) {
+  const c: RGB = [48, 50, 54], segs = 4, w = 0.03;
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    const s0 = -sag * 4 * t0 * (1 - t0), s1 = -sag * 4 * t1 * (1 - t1);
+    const x0 = ax + (bx - ax) * t0, y0 = ay + (by - ay) * t0 + s0, z0 = az + (bz - az) * t0;
+    const x1 = ax + (bx - ax) * t1, y1 = ay + (by - ay) * t1 + s1, z1 = az + (bz - az) * t1;
+    k.poly([[x0, y0 - w, z0], [x1, y1 - w, z1], [x1, y1 + w, z1], [x0, y0 + w, z0]], c, S.plain);
+  }
 }
 
 const ATLAS = { w: 2048, h: 1024, cw: 512, ch: 64 };
