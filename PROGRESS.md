@@ -1,5 +1,12 @@
 # Progress
 
+## 23 December 2026: 6 more Zone A/B house matches, fence cleanup & 3-wire power poles
+
+- **Zone A & Zone B house matching (`data/photo-details.json`)**: Added 2 full street-photo facades — `osm-w1459598092` (Zone A cool slate-blue/gray ranch with crisp white trim, black shutters, covered front porch, dark door, and white right garage door) and `osm-w1459606080` (Zone B 2-story pale beige stucco & tan brick home with central covered portico, wood front door, and symmetrical upper/lower windows) — plus 4 verified exterior finish/roof records (`osm-w1459598131`, `osm-w1459605969`, `osm-w1459605915`, `osm-w1459605944`), bringing `data/photo-details.json` to **20 verified Zone A/B buildings** (6 full street-photo facades + 14 verified finish/roof records).
+- **Lidar fence cleanup & visual upgrade (Backlog #9, `src/layers/props.ts`)**: Filtered short isolated lidar fence noise (`< 3.4 m`) and false runs intruding across measured driveway aprons (`< 3.0 m`), replaced bulky 4-face posts with crisp 2-crossed-quad posts (50% fewer post triangles city-wide), and added top cap rails to vinyl, wood, and chain-link fences.
+- **Power poles, insulators, transformers & 3-wire lines (Backlog #10, `src/layers/props.ts`, `src/layers/streetscape.ts`)**: Upgraded mapped OSM power poles and transmission towers with porcelain insulators, pole-mounted distribution transformers, and sagging 3-wire overhead conductors; upgraded residential wooden utility poles (`streetscape.ts`, seeded decoration along blocks where OSM has no pole within 18 m) with 3 pin insulators, ~28% distribution transformers, and sagging 3-wire block spans.
+- **Budgets (`npm run check` 100% pass)**: `low` 77 draws / 314.5k tris / 82 MB; `medium` 112 draws / 481.1k tris / 97 MB; `high` 114 draws / 481.0k tris / 122 MB (~19k triangle headroom below 500k); `4.82 MB` first download; `0` console errors; `0` reference photos in `dist/`.
+
 ## 22 December 2026: organic ground blending, triangle headroom & 6 more Zone A/B house matches
 
 - **Organic lawn/soil ground transitions (`src/engine/materials.ts`)**: Added 2-tap world-space domain-warped NAIP sampling and noise-dithered surface-class transitions in `groundMaterial` so rectangular 4×4 aerial texture blocks disappear on close-up residential lawns while concrete driveways remain razor-sharp (0 extra draw calls).

@@ -507,6 +507,273 @@
       "date": "2026-12",
       "note": "exterior finish from public listing",
       "finish": "siding"
+    },
+    "osm-w1459598092": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#76868c",
+      "finish": "siding",
+      "trim": "#f2f1ec",
+      "door": "#2d3034",
+      "roof": "#66686c",
+      "fronts": [
+        {
+          "facing": 269,
+          "items": [
+            {
+              "k": "window",
+              "x": [
+                1.0,
+                3.0
+              ],
+              "y": [
+                1.1,
+                2.3
+              ],
+              "shutters": "#2b2d30"
+            },
+            {
+              "k": "porch",
+              "x": [
+                4.2,
+                15.6
+              ],
+              "y": [
+                0.0,
+                2.75
+              ],
+              "out": 1.6,
+              "c": "#76868c"
+            },
+            {
+              "k": "window",
+              "x": [
+                5.8,
+                7.5
+              ],
+              "y": [
+                1.15,
+                2.25
+              ],
+              "shutters": "#2b2d30"
+            },
+            {
+              "k": "window",
+              "x": [
+                9.4,
+                11.0
+              ],
+              "y": [
+                1.15,
+                2.25
+              ],
+              "shutters": "#2b2d30"
+            },
+            {
+              "k": "door",
+              "x": [
+                11.6,
+                12.6
+              ],
+              "y": [
+                0.15,
+                2.3
+              ]
+            },
+            {
+              "k": "window",
+              "x": [
+                13.2,
+                14.6
+              ],
+              "y": [
+                1.15,
+                2.25
+              ],
+              "shutters": "#2b2d30"
+            },
+            {
+              "k": "garage",
+              "x": [
+                17.4,
+                21.6
+              ],
+              "y": [
+                0,
+                2.2
+              ],
+              "c": "#f0efe9"
+            }
+          ]
+        }
+      ]
+    },
+    "osm-w1459606080": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#dfd4c2",
+      "finish": "stucco",
+      "trim": "#f4f2ec",
+      "door": "#6c3f28",
+      "roof": "#6b5a4e",
+      "fronts": [
+        {
+          "facing": 359,
+          "items": [
+            {
+              "k": "panel",
+              "x": [
+                1.2,
+                23.7
+              ],
+              "y": [
+                0,
+                3.4
+              ],
+              "c": "#b89c86",
+              "finish": "brick"
+            },
+            {
+              "k": "window",
+              "x": [
+                2.0,
+                3.8
+              ],
+              "y": [
+                1.0,
+                2.5
+              ]
+            },
+            {
+              "k": "picture",
+              "x": [
+                5.4,
+                8.2
+              ],
+              "y": [
+                1.0,
+                2.7
+              ]
+            },
+            {
+              "k": "window",
+              "x": [
+                5.4,
+                8.2
+              ],
+              "y": [
+                4.2,
+                5.7
+              ]
+            },
+            {
+              "k": "porch",
+              "x": [
+                9.4,
+                15.5
+              ],
+              "y": [
+                0.0,
+                3.4
+              ],
+              "out": 2.1,
+              "c": "#dfd4c2"
+            },
+            {
+              "k": "step",
+              "x": [
+                10.4,
+                14.5
+              ],
+              "y": [
+                0,
+                0.35
+              ],
+              "out": 1.6
+            },
+            {
+              "k": "door",
+              "x": [
+                11.3,
+                13.6
+              ],
+              "y": [
+                0.35,
+                2.75
+              ]
+            },
+            {
+              "k": "window",
+              "x": [
+                11.3,
+                13.6
+              ],
+              "y": [
+                4.4,
+                5.5
+              ]
+            },
+            {
+              "k": "picture",
+              "x": [
+                16.7,
+                19.5
+              ],
+              "y": [
+                1.0,
+                2.7
+              ]
+            },
+            {
+              "k": "window",
+              "x": [
+                16.7,
+                19.5
+              ],
+              "y": [
+                4.2,
+                5.7
+              ]
+            },
+            {
+              "k": "window",
+              "x": [
+                21.0,
+                22.8
+              ],
+              "y": [
+                1.0,
+                2.5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "osm-w1459598131": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish and metal roof from public listing",
+      "finish": "brick",
+      "roof": "#8a8f94"
+    },
+    "osm-w1459605969": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "osm-w1459605915": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "osm-w1459605944": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "stucco"
     }
   },
   "clearTrees": []

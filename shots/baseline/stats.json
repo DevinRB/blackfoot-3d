@@ -29,15 +29,15 @@
    "view": "02-zoneA-street",
    "size": "desk",
    "calls": 85,
-   "tris": 247535,
-   "gpuMB": 128,
+   "tris": 242803,
+   "gpuMB": 127,
    "tiles": 14
   },
   {
    "view": "02-zoneA-street",
    "size": "land",
    "calls": 91,
-   "tris": 261182,
+   "tris": 256450,
    "gpuMB": 91,
    "tiles": 14
   },
@@ -45,7 +45,7 @@
    "view": "02-zoneA-street",
    "size": "phone",
    "calls": 62,
-   "tris": 167780,
+   "tris": 163998,
    "gpuMB": 91,
    "tiles": 14
   },
@@ -77,15 +77,15 @@
    "view": "04-zoneB-street",
    "size": "desk",
    "calls": 84,
-   "tris": 297567,
-   "gpuMB": 129,
+   "tris": 290657,
+   "gpuMB": 128,
    "tiles": 14
   },
   {
    "view": "04-zoneB-street",
    "size": "land",
    "calls": 87,
-   "tris": 302044,
+   "tris": 295134,
    "gpuMB": 92,
    "tiles": 14
   },
@@ -93,7 +93,7 @@
    "view": "04-zoneB-street",
    "size": "phone",
    "calls": 66,
-   "tris": 259970,
+   "tris": 256368,
    "gpuMB": 92,
    "tiles": 14
   },
@@ -125,7 +125,7 @@
    "view": "06-downtown-overhead",
    "size": "desk",
    "calls": 86,
-   "tris": 404708,
+   "tris": 382952,
    "gpuMB": 125,
    "tiles": 9
   },
@@ -133,16 +133,16 @@
    "view": "06-downtown-overhead",
    "size": "land",
    "calls": 93,
-   "tris": 430719,
-   "gpuMB": 89,
+   "tris": 406937,
+   "gpuMB": 88,
    "tiles": 9
   },
   {
    "view": "06-downtown-overhead",
    "size": "phone",
    "calls": 68,
-   "tris": 338426,
-   "gpuMB": 89,
+   "tris": 318262,
+   "gpuMB": 88,
    "tiles": 9
   },
   {

@@ -87,11 +87,17 @@ function addLotLight(m: Mesher, x: number, y: number, z: number, ux: number, uz:
   obox(m, x, y + 8.94, z, ux, uz, 0.16, 0.07, 0.92, LAMP_WARM, S.plain);
 }
 
-/** Wooden utility pole with crossarm. */
-function addUtilityPole(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
-  const wood: RGB = [122, 102, 84];
+/** Wooden utility pole with crossarm, porcelain insulators, and optional distribution transformer. */
+function addUtilityPole(m: Mesher, x: number, y: number, z: number, ux: number, uz: number, hasTransformer: boolean) {
+  const wood: RGB = [122, 102, 84], ins: RGB = [214, 220, 224], xfm: RGB = [138, 144, 150];
   obox(m, x, y, z, ux, uz, 0.12, 9.4, 0.12, wood, S.plain);
   obox(m, x, y + 8.65, z, ux, uz, 0.08, 0.14, 1.15, wood, S.plain);
+  for (const s of [-0.95, 0, 0.95]) {
+    obox(m, x - uz * s, y + 8.79, z + ux * s, ux, uz, 0.05, 0.15, 0.05, ins, S.plain);
+  }
+  if (hasTransformer) {
+    obox(m, x + ux * 0.34, y + 7.25, z + uz * 0.34, ux, uz, 0.22, 0.82, 0.22, xfm, S.plain);
+  }
 }
 
 /** Thin sagging wire ribbon between two pole-top endpoints. */
@@ -256,13 +262,14 @@ export class StreetscapeLayer implements Layer {
           const vy = this.world.ground(vx, vz);
           addVehicle(k, vx - u.ox, vy - base, vz - u.oz, fx, fz, r);
         }
-        // Occasional mid-block wooden utility pole behind curb (~16% of houses)
-        if (r() < 0.16) {
+        // Systematic residential wooden utility poles behind curb (~30% of houses, 34m spacing, avoiding OSM poles)
+        if (r() < 0.30) {
           const px = dx + fx * 7.0 + rx * 4.2, pz = dz + fz * 7.0 + rz * 4.2;
           const lx = px - u.ox, lz = pz - u.oz;
-          if (!poles.some(([ox2, , oz2]) => Math.hypot(ox2 - lx, oz2 - lz) < 28)) {
+          const nearOsm = (u.js.p as [number, number, string][]).some(([oxp, ozp]) => Math.hypot(oxp - px, ozp - pz) < 18);
+          if (!nearOsm && !poles.some(([ox2, , oz2]) => Math.hypot(ox2 - lx, oz2 - lz) < 34)) {
             const py = this.world.ground(px, pz) - base;
-            addUtilityPole(k, lx, py, lz, fx, fz);
+            addUtilityPole(k, lx, py, lz, fx, fz, r() < 0.28);
             poles.push([lx, py, lz]);
           }
         }
@@ -278,8 +285,11 @@ export class StreetscapeLayer implements Layer {
       }
       if (best >= 0) {
         const [ax, ay, az] = poles[i], [bx, by, bz] = poles[best];
-        addWire(k, ax, ay + 8.6, az, bx, by + 8.6, bz);
-        addWire(k, ax, ay + 7.9, az, bx, by + 7.9, bz);
+        const dL = Math.hypot(bx - ax, bz - az) || 1;
+        const pnx = -(bz - az) / dL, pnz = (bx - ax) / dL;
+        addWire(k, ax + pnx * 0.9, ay + 8.9, az + pnz * 0.9, bx + pnx * 0.9, by + 8.9, bz + pnz * 0.9);
+        addWire(k, ax - pnx * 0.9, ay + 8.9, az - pnz * 0.9, bx - pnx * 0.9, by + 8.9, bz - pnz * 0.9);
+        addWire(k, ax, ay + 8.1, az, bx, by + 8.1, bz);
       }
     }
 
