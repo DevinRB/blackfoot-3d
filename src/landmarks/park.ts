@@ -1,22 +1,22 @@
 /**
  * Jensen Grove. Positions: OpenStreetMap. Roof shapes, shelter heights, play platforms and light poles: lidar.
- * Inferred: post positions and thickness, tables, hoop positions, slide and roof colours beyond what the aerial shows.
- * Skate park bowls and the splash pad are flat here: the aerial photo colours the ground, nothing measures their depth.
+ * Skate park ramps/gap rail, sandy beach, orange swim buoys, life-jacket loaner kiosk, volleyball pit, boat ramp
+ * and floating dock grounded in exterior photos and OSM/lidar shoreline coordinates.
+ * Inferred: post positions and thickness, tables, hoop positions, ramp/dock dimensions beyond photo scale.
  */
 // PHOTO: pavilion from the front and one side: truss shape, piers, back wall
 // PHOTO: one shelter and the picnic hall: posts, tables, railings
 // PHOTO: both playgrounds: colours and shape of towers and slides
-// PHOTO: skate park: bowls and ramps, with a person or board for scale. Flat until then
-// PHOTO: splash pad, dock, boat ramp and beach: where they are and what they look like. Missing until then
 import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
 import { S } from '../engine/surfaces';
 import { Frame, rgb } from './kit';
 
 const BLUE = '#3f69a6', WOOD = '#8a6a4e', STEEL = '#8d9196', YELLOW = '#cfae56', RED = '#a94a3e';
+const CONC = '#c9c5bc', CONC_DARK = '#9fa09c', SAND = '#ddd1bc', WATER_Y = 1363.19;
 type Args = [Mesher, Building, number, number, number];
 
-/** The lakeside pavilion: a wedge-shaped steel roof, wide and high towards the amphitheatre. */
+/** The lakeside pavilion: a wedge-shaped steel roof, wide and high towards the amphitheatre, plus adjacent boat ramp & floating dock. */
 export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, base: number) {
   const f = Frame.at(m, -588.2 - ox, b.y - base, -1354 - oz, 0);
   const k = 0.89, N = -6.9, SO = 7.2; // roof ends, metres north and south of the frame
@@ -32,6 +32,40 @@ export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, ba
     // Truss: tie beam, king post and rafters under the roof
     f.box(-x, x, y - 0.3, y, o - 0.12, o + 0.12, WOOD, S.plain, true, true); f.box(-0.13, 0.13, y, r - 0.3, o - 0.1, o + 0.1, WOOD, S.plain, false, true);
     for (const s of [-1, 1]) { const q: [number, number][] = [[0, r - 0.62], [x, r - x * k - 0.62], [x, r - x * k - 0.24], [0, r - 0.24]]; f.slab(s > 0 ? q : (q.map(([a, c]) => [-a, c]) as [number, number][]).reverse(), o - 0.1, o + 0.1, WOOD, S.plain, true); }
+  }
+  boatRampAndDock(m, ox, oz, base);
+}
+
+/** Concrete boat ramp sloping into Jensen Grove Lake + floating timber/composite dock with pilings just east of the pavilion. */
+function boatRampAndDock(m: Mesher, ox: number, oz: number, base: number) {
+  const wy = WATER_Y - base;
+  const f = Frame.at(m, -574 - ox, wy, -1356 - oz, 0);
+  // Sloped concrete launch ramp descending from shore (+o = south) into the lake (-o = north)
+  const rampCol = rgb(CONC), curbCol = rgb(CONC_DARK);
+  const quad = (x0: number, x1: number, o0: number, y0: number, o1: number, y1: number, c: [number, number, number], layer: number) =>
+    f.m.poly([f.p(x0, y0, o0), f.p(x1, y0, o0), f.p(x1, y1, o1), f.p(x0, y1, o1)], c, layer);
+  quad(-2.8, 2.8, 8.5, 2.15, -6.5, -0.35, rampCol, S.stucco);
+  // Side curbs flanking the ramp
+  for (const s of [-1, 1]) {
+    const cx0 = s < 0 ? -3.1 : 2.8, cx1 = s < 0 ? -2.8 : 3.1;
+    quad(cx0, cx1, 8.5, 2.32, -5.5, -0.1, curbCol, S.plain);
+  }
+  // Floating dock just west of the boat ramp extending north into Jensen Grove Lake
+  const dx0 = -5.6, dx1 = -3.3;
+  // Aluminum gangway connecting shore abutment to floating deck
+  quad(dx0 + 0.2, dx1 - 0.2, 5.5, 1.85, 0.2, 0.34, rgb('#aeb4ba'), S.ribbed);
+  for (const sx of [dx0 + 0.22, dx1 - 0.22]) {
+    f.box(sx - 0.04, sx + 0.04, 1.85, 2.8, 5.1, 5.5, STEEL, S.plain, true, true);
+    f.box(sx - 0.04, sx + 0.04, 0.34, 1.28, 0.1, 0.4, STEEL, S.plain, true, true);
+    quad(sx - 0.03, sx + 0.03, 5.3, 2.75, 0.2, 1.25, rgb(STEEL), S.plain);
+  }
+  // Main floating timber/composite dock deck & black float pontoons
+  f.box(dx0, dx1, -0.05, 0.22, -16.5, 0.5, '#3b3e42', S.plain, false, true);
+  f.box(dx0 - 0.06, dx1 + 0.06, 0.22, 0.34, -16.6, 0.6, '#b49470', S.batten, true, true);
+  // Galvanized steel guide pilings & dark bumper cleats along the dock
+  for (const po of [-15.8, -10.5, -5.2, -0.2]) {
+    f.post(dx0 - 0.14, po, -0.8, 1.45, 0.09, 0.09, STEEL, S.plain, 6);
+    f.box(dx1 - 0.08, dx1 + 0.14, 0.26, 0.38, po - 0.22, po + 0.22, '#2d3034', S.plain, true, true);
   }
 }
 
@@ -60,7 +94,84 @@ export function buildShelter(...[m, b, ox, oz, base]: Args) {
   const f = Frame.at(m, cx, y + 0.05, cz, b.ang);
   if (s.tables) for (const [x, o] of [[-2, -1.7], [2, -1.7], [-2, 1.7], [2, 1.7]]) f.table(x, o); else f.table(0, 0);
   if (b.id === 'osm-w1528360199') playEast(m, ox, oz, base);
-  if (b.id === 'osm-w1532174168') court(m, ox, oz, base);
+  if (b.id === 'osm-w1532174168') { court(m, ox, oz, base); skatePark(m, ox, oz, base); }
+  if (b.id === 'osm-w1528360195') beachAndKiosk(m, ox, oz, base);
+  if (b.id === 'osm-w1528360194') volleyballPit(m, ox, oz, base);
+}
+
+/** Sandy swimming beach along the southwest lakefront, floating orange swim buoys, and green-roofed life-jacket loaner kiosk. */
+function beachAndKiosk(m: Mesher, ox: number, oz: number, base: number) {
+  const wy = WATER_Y - base;
+  const f = Frame.at(m, -821.5 - ox, wy, -1377 - oz, -0.34);
+  // Sloped sandy beach strip from the grass bank down to the shallow shoreline
+  const sc = rgb(SAND);
+  f.m.poly([f.p(-16, 1.85, 5.5), f.p(16, 1.85, 5.5), f.p(17, -0.1, -4.8), f.p(-17, -0.1, -4.8)], sc, S.stucco);
+  // Floating orange swim-area buoys along the beach curve
+  for (const bx of [-11, -3.5, 4, 11.5]) {
+    f.box(bx - 0.22, bx + 0.22, -0.04, 0.24, -9.2, -8.76, '#e26234', S.plain, true, true);
+  }
+  // Green-roofed life-jacket loaner station on the grass edge overlooking the beach
+  const k = Frame.at(m, -813.8 - ox, 1366.2 - base, -1370.5 - oz, -0.34);
+  for (const px of [-0.9, 0.9]) k.post(px, 0, -0.3, 2.25, 0.07, 0.07, WOOD, S.plain, 4);
+  k.box(-0.92, 0.92, 0.85, 2.05, -0.06, 0.06, '#f0eee8', S.plain, true, true);
+  k.box(-0.82, 0.82, 1.72, 1.98, -0.07, 0.07, BLUE, S.plain, true, true);
+  // Small colorful hanging life-vest blocks on the loaner board
+  const vests = [RED, YELLOW, BLUE, '#d97236', RED];
+  vests.forEach((vc, i) => k.box(-0.68 + i * 0.31, -0.44 + i * 0.31, 0.95, 1.38, -0.14, 0.14, vc, S.plain, true, true));
+  k.gable(-0.52, 0.52, 1.25, 1.25, 2.58, 2.58, 0.32, '#2e5438', S.ribbed, WOOD);
+}
+
+/** Sand beach volleyball pit near the south lakeside shelter. */
+function volleyballPit(m: Mesher, ox: number, oz: number, base: number) {
+  const f = Frame.at(m, -764 - ox, 1366.55 - base, -1355 - oz, -0.18);
+  // Sand bed & timber curb border
+  f.box(-7.2, 7.2, -0.2, 0.08, -3.7, 3.7, WOOD, S.plain, false, true);
+  f.box(-6.9, 6.9, 0.02, 0.10, -3.4, 3.4, SAND, S.stucco, false, true);
+  // Two steel net posts + white-taped volleyball net
+  for (const ozp of [-3.55, 3.55]) f.post(0, ozp, -0.2, 2.45, 0.05, 0.05, STEEL, S.plain, 6);
+  f.box(-0.02, 0.02, 1.55, 2.38, -3.45, 3.45, '#54585c', S.plain, true, true);
+  f.box(-0.03, 0.03, 2.36, 2.44, -3.48, 3.48, '#f4f2ec', S.plain, true, true);
+}
+
+/** Blackfoot Skatepark: concrete pad, opposing quarter pipes, gap rail, central funbox with grind rail, and sloped bank. */
+function skatePark(m: Mesher, ox: number, oz: number, base: number) {
+  const f = Frame.at(m, -780 - ox, 1366.5 - base, -1278 - oz, -0.42);
+  const cMain = rgb(CONC), cShade = rgb(CONC_DARK), cSteel = rgb(STEEL);
+  // Concrete skatepark slab
+  f.box(-12.5, 12.5, -0.35, 0.08, -7.2, 7.2, CONC, S.stucco, false, true);
+  // Helper for a sloped concrete wedge/quarter-pipe ramp aligned along X
+  const ramp = (x0: number, x1: number, o0: number, o1: number, h0: number, h1: number) => {
+    // Top sloped face
+    f.m.poly([f.p(x0, h0, o0), f.p(x1, h1, o0), f.p(x1, h1, o1), f.p(x0, h0, o1)], cMain, S.stucco);
+    // Side walls
+    f.m.poly([f.p(x0, 0.08, o0), f.p(x1, 0.08, o0), f.p(x1, h1, o0), f.p(x0, h0, o0)], cShade, S.stucco);
+    f.m.poly([f.p(x1, 0.08, o1), f.p(x0, 0.08, o1), f.p(x0, h0, o1), f.p(x1, h1, o1)], cShade, S.stucco);
+    // High-end back wall
+    if (h1 > h0) f.m.poly([f.p(x1, 0.08, o0), f.p(x1, 0.08, o1), f.p(x1, h1, o1), f.p(x1, h1, o0)], cShade, S.stucco);
+    else f.m.poly([f.p(x0, 0.08, o1), f.p(x0, 0.08, o0), f.p(x0, h0, o0), f.p(x0, h0, o1)], cShade, S.stucco);
+  };
+  // West end: split quarter pipe with central gap & steel coping rail (as in real skatepark photo)
+  f.box(-12.4, -10.8, 0.08, 1.55, -6.8, -1.2, CONC_DARK, S.stucco, false, true);
+  ramp(-10.8, -8.8, -6.8, -1.2, 1.55, 0.08);
+  f.box(-12.4, -10.8, 0.08, 1.55, 1.2, 6.8, CONC_DARK, S.stucco, false, true);
+  ramp(-10.8, -8.8, 1.2, 6.8, 1.55, 0.08);
+  // Steel gap rail bridging the two quarter-pipe decks + coping lips
+  f.box(-10.86, -10.74, 1.53, 1.62, -6.8, 6.8, STEEL, S.plain, true, true);
+  // East end: wide banked quarter pipe + deck
+  f.box(10.6, 12.4, 0.08, 1.65, -6.8, 6.8, CONC_DARK, S.stucco, false, true);
+  ramp(8.5, 10.6, -6.8, 6.8, 0.08, 1.65);
+  f.box(10.54, 10.66, 1.63, 1.72, -6.8, 6.8, STEEL, S.plain, true, true);
+  // Central funbox: flat deck, twin opposing roll-in banks, hubba ledge, and steel grind rail
+  f.box(-1.6, 1.6, 0.08, 0.92, -2.2, 2.2, CONC, S.stucco, false, true);
+  ramp(-3.8, -1.6, -2.2, 2.2, 0.08, 0.92);
+  ramp(1.6, 3.8, -2.2, 2.2, 0.92, 0.08);
+  // Angled steel flat-bar grind rail alongside the funbox
+  f.post(-4.5, -4.4, 0.08, 0.56, 0.035, 0.035, STEEL, S.plain, 4);
+  f.post(1.5, -4.4, 0.08, 0.56, 0.035, 0.035, STEEL, S.plain, 4);
+  f.box(-4.6, 1.6, 0.52, 0.58, -4.44, -4.36, STEEL, S.plain, true, true);
+  // Low concrete manual pad / grind box on the south lane
+  f.box(-2.8, 2.6, 0.08, 0.48, 4.1, 5.4, CONC_DARK, S.stucco, false, true);
+  f.m.poly([f.p(-2.8, 0.49, 4.1), f.p(2.6, 0.49, 4.1), f.p(2.6, 0.49, 4.18), f.p(-2.8, 0.49, 4.18)], cSteel, S.plain);
 }
 
 /** The big picnic hall in the middle of the park. */

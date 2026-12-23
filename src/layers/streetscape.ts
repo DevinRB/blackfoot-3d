@@ -83,6 +83,14 @@ function addStreetLight(m: Mesher, x: number, y: number, z: number, ux: number, 
   obox(m, x + ux * armL, y + 6.90, z + uz * armL, ux, uz, 0.18, 0.07, 0.11, LAMP_WARM, S.plain);
 }
 
+/** Tall dual-head commercial parking-lot light pole with warm dusk LED lenses. */
+function addLotLight(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
+  const pole: RGB = [76, 80, 86];
+  obox(m, x, y, z, ux, uz, 0.11, 9.2, 0.11, pole, S.plain);
+  obox(m, x, y + 9.02, z, ux, uz, 0.20, 0.14, 1.05, [96, 100, 106], S.plain);
+  obox(m, x, y + 8.94, z, ux, uz, 0.16, 0.07, 0.92, LAMP_WARM, S.plain);
+}
+
 /** Wooden utility pole with crossarm. */
 function addUtilityPole(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
   const wood: RGB = [122, 102, 84];
@@ -170,8 +178,32 @@ export class StreetscapeLayer implements Layer {
       // streetlight stays separate from 9.4m timber utility poles
     }
 
-    // 2. Per-house foundation shrubs, roadside mailboxes, sparse bins, and sparse driveway cars
+    // 2. Per-house streetscape + sparse commercial parking-lot light poles
+    const lotPoles: [number, number][] = [];
     for (const b of u.js.b as Building[]) {
+      if (b.use === 'large' && b.area > 600 && b.front) {
+        const [fx, fz] = b.front;
+        const rx = -fz, rz = fx;
+        let maxDot = -Infinity, cx = 0, cz = 0;
+        for (const [px, pz] of b.ring) { cx += px; cz += pz; }
+        cx /= b.ring.length; cz /= b.ring.length;
+        for (const [px, pz] of b.ring) {
+          const d = (px - cx) * fx + (pz - cz) * fz;
+          if (d > maxDot) maxDot = d;
+        }
+        const count = b.area > 1800 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          const lat = count === 1 ? 0 : (i === 0 ? -9 : 9);
+          const wx = cx + fx * (maxDot + 11.5) + rx * lat;
+          const wz = cz + fz * (maxDot + 11.5) + rz * lat;
+          if (lotPoles.some(([ox2, oz2]) => Math.hypot(ox2 - wx, oz2 - wz) < 24)) continue;
+          const wy = this.world.ground(wx, wz);
+          addLotLight(k, wx - u.ox, wy - base, wz - u.oz, fx, fz);
+          addPool(wx, wz, 11.0);
+          lotPoles.push([wx, wz]);
+        }
+        continue;
+      }
       if (b.use !== 'house' || !b.front) continue;
       const r = rng(hash(b.id + ' street'));
       const [fx, fz] = b.front;
