@@ -60,24 +60,31 @@ export function groundMaterial(map: THREE.Texture, ox: number, oz: number, sx: n
       vec3 aerial = lawn(raw, ${far ? '0.0' : '0.85'});
       vec3 g = aerial;
       ${far ? '' : `
-      // Surface classification from NAIP pixel hue/luminance (linear space).
-      float lum = dot(raw, vec3(0.3, 0.6, 0.1));
-      float greenness = raw.g - max(raw.r, raw.b);
-      float isLawn = smoothstep(-0.004, 0.028, greenness);
-      // Dark teal tree-shadow stains in aerial photos should read as lawn near the camera.
-      float darkShadow = (1.0 - smoothstep(0.04, 0.11, lum)) * smoothstep(-0.015, 0.015, max(raw.g, raw.b) - raw.r);
-      isLawn = clamp(max(isLawn, darkShadow * 0.9), 0.0, 1.0);
-      float isDry = (1.0 - isLawn) * smoothstep(0.008, 0.045, raw.r - raw.b) * smoothstep(0.06, 0.22, lum);
-      float isConcrete = (1.0 - isLawn) * (1.0 - isDry) * smoothstep(0.24, 0.42, lum);
-
-      float sat = max(raw.r, max(raw.g, raw.b)) - min(raw.r, min(raw.g, raw.b));
-      float isPavedLot = (1.0 - isLawn) * (1.0 - isDry) * (1.0 - smoothstep(0.02, 0.06, sat)) * smoothstep(0.08, 0.24, lum) * (1.0 - smoothstep(0.26, 0.40, lum));
-      float isSand = (1.0 - isLawn) * smoothstep(0.34, 0.52, lum) * smoothstep(0.005, 0.04, raw.r - raw.b);
-
       vec4 n1 = nz(vW.xz * 0.95), n2 = nz(vW.xz * 0.19), n3 = nz(vW.xz * 0.045);
       // Extend clean stylized ground out to 95-225 m so Courthouse lots, Fairgrounds infield & yards stay crisp in orbit too.
       float nearStyl = 1.0 - smoothstep(95.0, 225.0, dist);
       float microK = 1.0 - smoothstep(14.0, 78.0, dist);
+
+      // Organic 2-tap domain-warped NAIP lookup breaks up rectangular 4x4 aerial texture blocks on close-up lawns.
+      vec2 warpW = ((n2.rg - 0.5) * 2.9 + (n1.ba - 0.5) * 0.95) * (0.45 + 0.55 * microK);
+      vec3 rawA = texture2D(uG, clamp(guv + warpW * uB.zw, vec2(0.002), vec2(0.998))).rgb;
+      vec3 rawB = texture2D(uG, clamp(guv - warpW * 0.68 * uB.zw, vec2(0.002), vec2(0.998))).rgb;
+      vec3 rawC = mix(raw, mix(rawA, rawB, 0.48), nearStyl * 0.92);
+
+      // Surface classification from softened NAIP hue/luminance (linear space) with organic edge feathering.
+      float lum = dot(rawC, vec3(0.3, 0.6, 0.1));
+      float dither = (n2.b - 0.5) * 0.012 + (n1.r - 0.5) * 0.006 * microK;
+      float greenness = rawC.g - max(rawC.r, rawC.b) + dither;
+      float isLawn = smoothstep(-0.008, 0.032, greenness);
+      // Dark teal tree-shadow stains in aerial photos should read as lawn near the camera.
+      float darkShadow = (1.0 - smoothstep(0.04, 0.12, lum)) * smoothstep(-0.018, 0.018, max(rawC.g, rawC.b) - rawC.r);
+      isLawn = clamp(max(isLawn, darkShadow * 0.92), 0.0, 1.0);
+      float isDry = (1.0 - isLawn) * smoothstep(0.006, 0.048, rawC.r - rawC.b + dither * 0.8) * smoothstep(0.055, 0.22, lum);
+      float isConcrete = (1.0 - isLawn) * (1.0 - isDry) * smoothstep(0.24, 0.42, lum);
+
+      float sat = max(rawC.r, max(rawC.g, rawC.b)) - min(rawC.r, min(rawC.g, rawC.b));
+      float isPavedLot = (1.0 - isLawn) * (1.0 - isDry) * (1.0 - smoothstep(0.02, 0.065, sat)) * smoothstep(0.08, 0.24, lum) * (1.0 - smoothstep(0.26, 0.40, lum));
+      float isSand = (1.0 - isLawn) * smoothstep(0.34, 0.52, lum) * smoothstep(0.005, 0.042, rawC.r - rawC.b);
 
       // Clean stylized palette (linear RGB matching docs/STYLE.md).
       vec3 cLawn = mix(vec3(0.115, 0.215, 0.042), vec3(0.175, 0.290, 0.062), n2.g * 0.65 + n3.r * 0.35);

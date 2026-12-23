@@ -1,5 +1,11 @@
 # Progress
 
+## 22 December 2026: organic ground blending, triangle headroom & 6 more Zone A/B house matches
+
+- **Organic lawn/soil ground transitions (`src/engine/materials.ts`)**: Added 2-tap world-space domain-warped NAIP sampling and noise-dithered surface-class transitions in `groundMaterial` so rectangular 4×4 aerial texture blocks disappear on close-up residential lawns while concrete driveways remain razor-sharp (0 extra draw calls).
+- **Zone A & Zone B house matching (`data/photo-details.json`)**: Added 1 full street-photo split-level facade in Zone B (`osm-w1459605902` — sage-gray siding, dark brick split-level wing, entry stoop & dark door, wide living window, red-brown brick accent bay, and right covered carport) plus 5 verified exterior finish / metal-roof records across Harmony Dr, Packer Dr, and York Dr (`osm-w1459598245`, `osm-w1459598139`, `ms-a7a6d0be-2280`, `osm-w1459605943`, `osm-w1459605979`), bringing `data/photo-details.json` to **14 verified Zone A/B buildings**.
+- **Triangle budget headroom (`src/config.ts`, `src/layers/trees.ts`, `src/layers/streetscape.ts`)**: Trimmed mid-LOD far-edge trees (`0.88` → `0.82` budget cap) and simplified low-poly foundation shrubs & driveway vehicle undercarriages, pulling peak `medium` and `high` triangles down by ~10k (`medium`: `485.7k`, `high`: `485.6k`, `low`: `319.2k` — ~14.4k headroom below 500k).
+
 ## 22 December 2026: Jensen Grove features, commercial roofs & Harmony/Lynn house matching
 
 - **Real-phone speed test verified (Backlog #1)**: Owner's Android phone (Qualcomm Adreno 750, `825×814 @2.25`, `tier: high (auto)`) measured **60 fps / 17 ms p95** across all three tiers (`low`, `medium`, `high`) and all three heavy views (`a-street`, `b-over`, `potato`), `1.3 s` first view, peak `100` draws / `423k` tris / `198 MB` GPU mem, `0` errors.

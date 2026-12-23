@@ -158,7 +158,7 @@ export class TreeLayer implements Layer {
     for (const p of this.points) p.geometry.setDrawRange(0, Math.ceil(p.userData.n * f.spec.farTreeShare));
     this.wait -= f.dt;
     this.rest = Math.max(f.tris - this.drawn, this.rest * 0.98); this.drawn = 0;
-    const allow = BUDGET.triangles * 0.88 - this.rest, over = allow < this.spent - 2000, stale = this.cut && allow > this.allow + 8000;
+    const allow = BUDGET.triangles * 0.82 - this.rest, over = allow < this.spent - 2000, stale = this.cut && allow > this.allow + 8000;
     const m = f.camera.matrixWorld;
     let d = 0;
     for (let i = 0; i < 16; i++) d = Math.max(d, Math.abs(m.elements[i] - this.last.elements[i]) * (i > 11 ? 0.12 : 1));

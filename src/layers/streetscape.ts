@@ -58,18 +58,14 @@ function addVehicle(m: Mesher, x: number, y: number, z: number, ux: number, uz: 
   obox(m, x + ux * cabOff, y + 0.82, z + uz * cabOff, ux, uz, cabL, cabH, W * 0.86, glass, S.plain);
   // Roof cap
   obox(m, x + ux * cabOff, y + 0.82 + cabH, z + uz * cabOff, ux, uz, cabL * 0.96, 0.06, W * 0.84, paint, S.plain);
-  // 4 simple wheel blocks
-  for (const sl of [-L * 0.62, L * 0.62]) for (const sw of [-W * 0.92, W * 0.92]) {
-    obox(m, x + ux * sl - uz * sw, y, z + uz * sl + ux * sw, ux, uz, 0.32, 0.44, 0.14, tire, S.plain);
-  }
+  // Single low-poly undercarriage/wheel shadow skirt
+  obox(m, x, y, z, ux, uz, L * 0.86, 0.24, W * 0.94, tire, S.plain);
 }
 
-/** Stylized low-poly foundation shrub cluster (2 overlapping faceted prisms, ~20 tris). */
+/** Stylized low-poly foundation shrub (single faceted prism, 10 tris). */
 function addShrub(m: Mesher, x: number, y: number, z: number, rad: number, h: number, c: RGB, ang: number) {
   const ux = Math.cos(ang), uz = Math.sin(ang);
-  obox(m, x, y, z, ux, uz, rad, h * 0.82, rad * 0.86, c, S.stucco);
-  const ux2 = Math.cos(ang + 0.78), uz2 = Math.sin(ang + 0.78);
-  obox(m, x + ux * rad * 0.15, y + h * 0.18, z + uz * rad * 0.15, ux2, uz2, rad * 0.78, h * 0.76, rad * 0.72, [Math.min(255, c[0] + 12), Math.min(255, c[1] + 14), Math.min(255, c[2] + 8)], S.stucco);
+  obox(m, x, y, z, ux, uz, rad, h * 0.88, rad * 0.86, c, S.stucco);
 }
 
 /** Cobra-head street light + warm dusk lamp lens. */
