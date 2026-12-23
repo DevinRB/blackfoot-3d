@@ -125,15 +125,15 @@
    "view": "06-downtown-overhead",
    "size": "desk",
    "calls": 86,
-   "tris": 382952,
+   "tris": 392946,
    "gpuMB": 125,
    "tiles": 9
   },
   {
    "view": "06-downtown-overhead",
    "size": "land",
-   "calls": 93,
-   "tris": 406937,
+   "calls": 92,
+   "tris": 409999,
    "gpuMB": 88,
    "tiles": 9
   },
@@ -141,7 +141,7 @@
    "view": "06-downtown-overhead",
    "size": "phone",
    "calls": 68,
-   "tris": 318262,
+   "tris": 328162,
    "gpuMB": 88,
    "tiles": 9
   },

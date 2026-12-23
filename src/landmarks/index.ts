@@ -4,6 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildRupesBurgers, buildWhiteEagle } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -22,6 +23,11 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w369580082': { note: 'Eastern Idaho State Fairgrounds Grandstand. Covered bleachers, press box & arena floodlights from photos', build: buildGrandstand },
   'osm-w369580089': { note: 'Eastern Idaho State Fairgrounds Livestock Pavillion. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
   'osm-w369580090': { note: 'Eastern Idaho State Fairgrounds Harvest Place. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w120480131': { note: 'Blackfoot High School (870 S Fisher). Tan brick campus, Bronco-green steel Student Center portal & courtyard monument from photos', build: buildHighSchool },
+  'osm-w444659722': { note: 'Blackfoot Heritage Sixth Grade Center (50 S Shilling). Historic 2-story red-tan brick schoolhouse, stone plinth & pilasters from photos', build: buildSixthGradeCenter },
+  'osm-w591894507': { note: 'Hawker Funeral Home (132 S Shilling). Deep red-brown brick rotunda with white classical pediment, cornice & chapel windows from photos', build: buildHawkerFuneralHome },
+  'osm-w444659984': { note: "Rupe's Burgers. Retro Blackfoot drive-in with wrap-around turquoise-blue canopy, white steel posts & pole marquee from photos", build: buildRupesBurgers },
+  'osm-w444659720': { note: 'White Eagle Drive-Thru (70 SE Main). Red/white/charcoal fuel canopy, forecourt pump islands & drive-thru store from photos', build: buildWhiteEagle },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };

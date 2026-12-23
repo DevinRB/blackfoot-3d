@@ -882,6 +882,39 @@
       "finish": "stucco",
       "trim": "#f4f2ec",
       "note": "exterior finish from public listing"
+    },
+    "osm-w1459598274": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#c4b8a6",
+      "finish": "siding",
+      "trim": "#f3f1eb",
+      "note": "exterior finish from public listing"
+    },
+    "ms-2e00cbf4-bb51": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#d6d0c4",
+      "finish": "siding",
+      "trim": "#f4f2ec",
+      "roof": "#8a8f94",
+      "note": "exterior finish and metal roof from public listing"
+    },
+    "ms-897efd59-85b8": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#9c5e4c",
+      "finish": "brick",
+      "trim": "#f0eee8",
+      "note": "exterior finish from public listing"
+    },
+    "ms-32aab3e5-0f39": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#cfc9bc",
+      "finish": "siding",
+      "trim": "#f4f2ec",
+      "note": "exterior finish from public listing"
     }
   },
   "clearTrees": []
