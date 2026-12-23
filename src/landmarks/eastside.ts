@@ -200,59 +200,69 @@ export function buildHawkerFuneralHome(m: Mesher, b: Building, ox: number, oz: n
     m.poly([[x0, domeBaseY, z0], [x1, domeBaseY, z1], [tx1, domeTopY, tz1], [tx0, domeTopY, tz0]], domeC, S.plain);
   }
 
-  const dirs: [number, number][] = [[-0.64, 0.77], [-0.77, -0.64], [0.77, 0.64], [0.64, -0.77]];
-  dirs.forEach((dir, dIdx) => {
-    dressEdges(m, flatB, ox, oz, base, dir, 8, 3.2, (f, fac, L, rank) => {
-      // Crisp white stone base & continuous classical white roofline cornice
-      f.box(0, L, -0.35, 0.78, 0.04, 0.22, WHITE, S.plain);
-      f.box(-0.08, L + 0.08, h - 0.38, h + 0.22, -0.2, 0.38, WHITE, S.plain, true, true);
+  const allE = edges(flatB);
+  const frontDir: [number, number] = [-0.64, 0.77];
+  let mainEntryIdx = -1, bestFrontL = 0;
+  allE.forEach((w, idx) => {
+    if (w.n[0] * frontDir[0] + w.n[1] * frontDir[1] > 0.9 && w.L > bestFrontL) {
+      bestFrontL = w.L;
+      mainEntryIdx = idx;
+    }
+  });
 
-      if (dIdx === 0 && rank === 0 && L > 16) {
-        // Projecting central brick entrance pavilion facing S Shilling Ave
-        const mid = L * 0.5;
-        f.box(mid - 3.9, mid + 3.9, -0.35, h - 0.55, 0.05, 1.15, RED_BRICK, S.brick, false, true);
-        f.box(mid - 4.05, mid + 4.05, h - 0.72, h - 0.32, 0.05, 1.28, WHITE, S.plain, true, true);
-        // Three small arched clerestory accents above entry cornice
-        for (const dx of [-1.7, 0, 1.7]) {
-          f.box(mid + dx - 0.42, mid + dx + 0.42, h - 0.32, h + 0.25, 0.85, 1.12, WHITE, S.plain);
-          f.quad(mid + dx - 0.26, mid + dx + 0.26, h - 0.22, h + 0.14, 1.14, rgb(DARK), S.plain);
-        }
-        // White paneled classical door surround, double glass doors & arched pediment medallion
-        f.box(mid - 2.9, mid + 2.9, 0.0, 3.65, 1.05, 1.28, WHITE, S.plain);
-        fac.shop(mid - 2.2, mid + 2.2, 0.12, 3.25, WHITE);
-        f.box(mid - 1.45, mid + 1.45, 3.65, 4.75, 1.08, 1.32, WHITE, S.plain);
-        f.quad(mid - 0.62, mid + 0.62, 3.88, 4.5, 1.34, rgb(DARK), S.plain);
-        // Flanking bays: vertical brick pilasters, 2-story white-trimmed chapel windows & upper oval frieze dormers
-        for (const [w0, w1] of [[1.2, mid - 4.4], [mid + 4.4, L - 1.2]]) {
-          if (w1 - w0 < 2.2) continue;
-          const n = Math.max(2, Math.round((w1 - w0) / 2.35));
-          const step = (w1 - w0) / n;
-          winRow(fac, w0, w1, 1.15, 2.85, n, 0.22, WHITE);
-          winRow(fac, w0, w1, 3.65, 5.25, n, 0.22, WHITE, WHITE);
-          for (let i = 0; i < n; i++) {
-            const cxBay = w0 + (i + 0.5) * step;
-            // White decorative medallion bar between lower & upper chapel windows
-            f.quad(cxBay - 0.36, cxBay + 0.36, 3.05, 3.45, 0.09, rgb(WHITE), S.plain);
-            // Signature white-trimmed oval frieze dormer along upper parapet
-            f.box(cxBay - 0.52, cxBay + 0.52, 6.05, 7.55, 0.04, 0.26, WHITE, S.plain);
-            f.quad(cxBay - 0.32, cxBay + 0.32, 6.25, 7.35, 0.28, rgb(DARK), S.plain);
-            if (i > 0) f.box(w0 + i * step - 0.16, w0 + i * step + 0.16, 0.78, h - 0.38, 0.04, 0.24, PILASTER, S.brick);
-          }
-        }
-      } else if (L >= 3.2) {
-        const n = Math.max(1, Math.round((L - 1.2) / 2.6));
-        const pad = Math.min(1.1, L * 0.16);
-        const step = (L - pad * 2) / n;
-        winRow(fac, pad, L - pad, 1.15, 2.85, n, 0.22, WHITE);
-        winRow(fac, pad, L - pad, 3.65, 5.25, n, 0.22, WHITE, WHITE);
+  allE.forEach((w, idx) => {
+    if (w.L < 1.2) return;
+    const e: [number, number] = [(w.right[0] - w.left[0]) / w.L, (w.right[1] - w.left[1]) / w.L];
+    const f = new Frame(m, [w.left[0] - ox, flatB.y - base, w.left[1] - oz], e, w.n);
+    const fac = new Facade(f);
+    const L = w.L;
+    // Continuous 360-degree crisp white stone base & classical white roofline cornice on EVERY rotunda facet
+    f.box(-0.08, L + 0.08, -0.35, 0.78, 0.04, 0.22, WHITE, S.plain);
+    f.box(-0.12, L + 0.12, h - 0.38, h + 0.22, -0.2, 0.38, WHITE, S.plain, true, true);
+    // Corner vertical brick pilaster tying facets cleanly together
+    f.box(-0.14, 0.14, 0.78, h - 0.38, 0.04, 0.24, PILASTER, S.brick);
+
+    if (idx === mainEntryIdx && L > 16) {
+      // Projecting central brick entrance pavilion facing S Shilling Ave
+      const mid = L * 0.5;
+      f.box(mid - 3.9, mid + 3.9, -0.35, h - 0.55, 0.05, 1.15, RED_BRICK, S.brick, false, true);
+      f.box(mid - 4.05, mid + 4.05, h - 0.72, h - 0.32, 0.05, 1.28, WHITE, S.plain, true, true);
+      for (const dx of [-1.7, 0, 1.7]) {
+        f.box(mid + dx - 0.42, mid + dx + 0.42, h - 0.32, h + 0.25, 0.85, 1.12, WHITE, S.plain);
+        f.quad(mid + dx - 0.26, mid + dx + 0.26, h - 0.22, h + 0.14, 1.14, rgb(DARK), S.plain);
+      }
+      f.box(mid - 2.9, mid + 2.9, 0.0, 3.65, 1.05, 1.28, WHITE, S.plain);
+      fac.shop(mid - 2.2, mid + 2.2, 0.12, 3.25, WHITE);
+      f.box(mid - 1.45, mid + 1.45, 3.65, 4.75, 1.08, 1.32, WHITE, S.plain);
+      f.quad(mid - 0.62, mid + 0.62, 3.88, 4.5, 1.34, rgb(DARK), S.plain);
+      for (const [w0, w1] of [[1.2, mid - 4.4], [mid + 4.4, L - 1.2]]) {
+        if (w1 - w0 < 2.2) continue;
+        const n = Math.max(2, Math.round((w1 - w0) / 2.35));
+        const step = (w1 - w0) / n;
+        winRow(fac, w0, w1, 1.15, 2.85, n, 0.22, WHITE);
+        winRow(fac, w0, w1, 3.65, 5.25, n, 0.22, WHITE, WHITE);
         for (let i = 0; i < n; i++) {
-          const cxBay = pad + (i + 0.5) * step;
-          f.box(cxBay - 0.48, cxBay + 0.48, 6.05, 7.45, 0.04, 0.24, WHITE, S.plain);
-          f.quad(cxBay - 0.28, cxBay + 0.28, 6.25, 7.25, 0.26, rgb(DARK), S.plain);
-          if (i > 0) f.box(pad + i * step - 0.15, pad + i * step + 0.15, 0.78, h - 0.38, 0.04, 0.22, PILASTER, S.brick);
+          const cxBay = w0 + (i + 0.5) * step;
+          f.quad(cxBay - 0.36, cxBay + 0.36, 3.05, 3.45, 0.09, rgb(WHITE), S.plain);
+          f.box(cxBay - 0.52, cxBay + 0.52, 6.05, 7.55, 0.04, 0.26, WHITE, S.plain);
+          f.quad(cxBay - 0.32, cxBay + 0.32, 6.25, 7.35, 0.28, rgb(DARK), S.plain);
+          if (i > 0) f.box(w0 + i * step - 0.16, w0 + i * step + 0.16, 0.78, h - 0.38, 0.04, 0.24, PILASTER, S.brick);
         }
       }
-    });
+    } else if (L >= 2.6) {
+      const n = Math.max(1, Math.round((L - 0.9) / 2.6));
+      const pad = Math.min(1.0, L * 0.16);
+      const step = (L - pad * 2) / n;
+      winRow(fac, pad, L - pad, 1.15, 2.85, n, 0.22, WHITE);
+      winRow(fac, pad, L - pad, 3.65, 5.25, n, 0.22, WHITE, WHITE);
+      for (let i = 0; i < n; i++) {
+        const cxBay = pad + (i + 0.5) * step;
+        f.quad(cxBay - 0.32, cxBay + 0.32, 3.05, 3.45, 0.09, rgb(WHITE), S.plain);
+        f.box(cxBay - 0.48, cxBay + 0.48, 6.05, 7.45, 0.04, 0.24, WHITE, S.plain);
+        f.quad(cxBay - 0.28, cxBay + 0.28, 6.25, 7.25, 0.26, rgb(DARK), S.plain);
+        if (i > 0) f.box(pad + i * step - 0.15, pad + i * step + 0.15, 0.78, h - 0.38, 0.04, 0.22, PILASTER, S.brick);
+      }
+    }
   });
 }
 
@@ -393,6 +403,56 @@ export function buildWhiteEagle(m: Mesher, b: Building, ox: number, oz: number, 
         // Drive-thru service side facing E Bridge St
         fac.slit(3.0, L - 3.0, 1.1, 2.65);
         f.box(L * 0.35, L * 0.65, 2.85, 3.15, 0.1, 1.8, RED, S.plain, true);
+      }
+    });
+  });
+}
+
+/** Hardware store (51 S Spruce St, osm-w1282536082): pale gray stucco, crimson-red roof fascia coping, tall pitched central gable entry tower & red/white striped awnings (no corporate logos). */
+export function buildAceHardware(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const STUCCO = '#cfd4d8';
+  const RED = '#c42828';
+  const WHITE = '#f4f3ee';
+  const MULLION = '#bcc2c6';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: STUCCO, overhang: 0 });
+  const h = Math.max(5.1, b.h - 0.1);
+  const dirs: [number, number][] = [[0.62, -0.78], [-0.62, 0.78], [0.78, 0.63], [-0.78, -0.63]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 12, (f, fac, L) => {
+      // Continuous crimson-red parapet coping band along roofline
+      f.box(-0.08, L + 0.08, h - 0.28, h + 0.14, -0.15, 0.24, RED, S.plain, true, true);
+
+      if (dIdx === 0 && L > 28) {
+        // Tall pitched central gable entrance tower rising cleanly above the storefront roofline
+        const mid = L * 0.45;
+        const tw = 11.4, x0 = mid - tw * 0.5, x1 = mid + tw * 0.5;
+        f.box(x0, x1, 3.35, h + 0.9, 0.05, 0.65, STUCCO, S.stucco, true, true);
+        f.box(x0, x0 + 0.75, 0, 3.35, 0.05, 0.65, STUCCO, S.stucco);
+        f.box(x1 - 0.75, x1, 0, 3.35, 0.05, 0.65, STUCCO, S.stucco);
+        // Pitched gable pediment triangle + crimson coping rakes
+        f.slab([[x0 - 0.15, h + 0.85], [x1 + 0.15, h + 0.85], [mid, h + 2.35]], 0.02, 0.72, STUCCO, S.stucco, true);
+        f.slab([[x0 - 0.22, h + 0.85], [mid, h + 2.48], [mid, h + 2.22], [x0 - 0.08, h + 0.65]], 0.0, 0.82, RED, S.plain, true);
+        f.slab([[x1 + 0.22, h + 0.85], [x1 + 0.08, h + 0.65], [mid, h + 2.22], [mid, h + 2.48]], 0.0, 0.82, RED, S.plain, true);
+        // Clean red architectural accent bar on tower face (original geometric motif, no corporate logo)
+        f.box(mid - 2.6, mid + 2.6, h - 0.15, h + 0.22, 0.65, 0.76, RED, S.plain);
+        // Wide silver-mullioned glazed double-door storefront entry
+        fac.shop(x0 + 0.8, x1 - 0.8, 0.12, 3.25, MULLION);
+        f.box(x0 - 0.1, x1 + 0.1, 3.25, 3.48, 0.05, 0.72, MULLION, S.plain);
+
+        // Red-and-white striped awnings over left retail/garden windows
+        const aw0 = 1.2, aw1 = x0 - 0.6;
+        if (aw1 - aw0 > 3.5) {
+          fac.shop(aw0 + 0.4, aw1 - 0.4, 0.4, 2.95, '#464a4e');
+          const stripes = Math.max(6, Math.round((aw1 - aw0) / 0.75));
+          const sw = (aw1 - aw0) / stripes;
+          for (let i = 0; i < stripes; i++) {
+            const sx0 = aw0 + i * sw, sx1 = sx0 + sw;
+            const col = i % 2 === 0 ? RED : WHITE;
+            f.box(sx0, sx1, 3.05, 3.85, 0.05, 1.35, col, S.plain, true);
+          }
+        }
       }
     });
   });

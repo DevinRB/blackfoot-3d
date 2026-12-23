@@ -1,5 +1,13 @@
 # Progress
 
+## 23 December 2026: 360° Hawker rotunda wrap, overhead arterial street signs, Ace Hardware & 6 more east-side homes (51 total)
+
+- **360° Hawker Funeral Home rotunda wrap (`src/landmarks/eastside.ts`)**: Switched from 4-cardinal edge filtering to a full 360° loop over every exterior edge of the rotunda footprint so the crisp white stone plinth, continuous classical white cornice, corner brick pilasters, 2-story chapel windows, decorative medallions, and upper oval frieze dormers wrap seamlessly across all 18 curved facets with zero bare diagonal brick gaps.
+- **Overhead arterial mast-arm street name signs (`src/layers/props.ts`)**: Added sleek galvanized overhead cantilever mast arms (`5.45 m` high, extending `3.8 m` over the street) carrying wide `2.64 m × 0.42 m` reflective highway-green street-name blades at major Blackfoot arterial crossings (Main, Bridge, Shilling, Fisher, Broadway, Judicial, Rich, Walker, Alice, Meridian, Harmony, Lynn, Spruce, University) with zero extra draw calls.
+- **Hardware store landmark (`osm-w1282536082`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added handmade storefront at 51 S Spruce St (**45 handmade landmarks** total) with pale cool-gray stucco, crimson roof fascia coping, tall pitched central gable entrance tower with recessed glazed double-door vestibule, red-and-white striped awnings, and clean geometric trim (no corporate logos).
+- **6 more verified east-side homes (`data/photo-details.json`)**: Added verified exterior finish & roof records across SE Main St (including the historic 1891 Dubois Mansion), E Judicial St, E Francis St, S University Ave, and S Spruce St (`ms-ea05a544-4759`, `ms-002720d6-8c42`, `ms-762c0d24-cd96`, `ms-73518885-7ee0`, `ms-bc52292e-1464`, `ms-82e290a3-63a1`), bringing `data/photo-details.json` to **51 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` / `smoke` 100% pass)**: `low` 77 draws / 316.0k tris / 93 MB; `medium` 112 draws / 481.5k tris / 109 MB; `high` 116 draws / 482.1k tris / 134 MB (~17.9k headroom below 500k); `4.82 MB` first download; `1.06 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 23 December 2026: Landmark pole clearance, Hawker rotunda upgrade, I.T. Stoddard Elementary, legible street name signs & 8 more east-side house matches (45 total)
 
 - **Parking-lot light pole clearance (`src/layers/streetscape.ts`)**: Added a landmark clearance buffer around all `HANDMADE` buildings so seeded dual-head commercial lot light poles no longer stand in front of landmark facades (High School, Rupe's, White Eagle, Hawker, 6th Grade Center, I.T. Stoddard, Courthouse, Fairgrounds).

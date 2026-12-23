@@ -966,6 +966,46 @@
       "wall": "#d4cfc3",
       "finish": "siding",
       "note": "vinyl siding and stone, shingle roof"
+    },
+    "ms-ea05a544-4759": {
+      "source": "street photo",
+      "wall": "#c4b69e",
+      "finish": "siding",
+      "note": "historic wood shingle siding"
+    },
+    "ms-002720d6-8c42": {
+      "source": "street photo",
+      "wall": "#c2c6ca",
+      "finish": "metal",
+      "note": "metal siding exterior"
+    },
+    "ms-762c0d24-cd96": {
+      "source": "street photo",
+      "wall": "#d0c8b8",
+      "finish": "siding",
+      "roof": "#6e6258",
+      "note": "shake/shingle roof"
+    },
+    "ms-73518885-7ee0": {
+      "source": "street photo",
+      "wall": "#cec7bc",
+      "finish": "siding",
+      "roof": "#5c5a58",
+      "note": "3-tab shingle roof"
+    },
+    "ms-bc52292e-1464": {
+      "source": "street photo",
+      "wall": "#d4cec2",
+      "finish": "siding",
+      "roof": "#5a5c5e",
+      "note": "asphalt shingle roof"
+    },
+    "ms-82e290a3-63a1": {
+      "source": "street photo",
+      "wall": "#c8c2b6",
+      "finish": "siding",
+      "roof": "#5e5c5a",
+      "note": "asphalt shingle roof"
     }
   },
   "clearTrees": []
