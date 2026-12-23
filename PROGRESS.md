@@ -1,5 +1,13 @@
 # Progress
 
+## 22 December 2026: Jensen Grove features, commercial roofs & Harmony/Lynn house matching
+
+- **Real-phone speed test verified (Backlog #1)**: Owner's Android phone (Qualcomm Adreno 750, `825×814 @2.25`, `tier: high (auto)`) measured **60 fps / 17 ms p95** across all three tiers (`low`, `medium`, `high`) and all three heavy views (`a-street`, `b-over`, `potato`), `1.3 s` first view, peak `100` draws / `423k` tris / `198 MB` GPU mem, `0` errors.
+- **Jensen Grove Park (Backlog #4, `src/landmarks/park.ts`)**: Added concrete skate park (split quarter pipe with gap rail, opposing banked quarter pipe, central funbox, steel grind rail, manual pad), sloped concrete boat ramp & floating timber/composite dock with gangway and pilings next to the lakeside pavilion, sandy swimming beach with orange swim-area marker buoys and green-roofed life-jacket loaner kiosk, and sand beach volleyball pit — anchored to OSM/lidar shoreline coordinates and exterior photos.
+- **Commercial strip roofs & parking lots (`src/engine/house.ts`, `src/layers/streetscape.ts`)**: Added dark parapet coping rims, lean galvanized rooftop HVAC units with louvered tops, and frosted skylight hatches on large flat-roof commercial buildings, plus sparse tall dual-head commercial parking-lot light poles with warm dusk ground glow pools (seeded decoration, never shown as real building data).
+- **Harmony Dr & Lynn Dr house matching (`data/photo-details.json`)**: Added 1 full street-photo facade match in Zone A (`osm-w1459598233` — red-brown brick ranch with crisp white fascia, dark front door, 3-pane picture window, white side door, and cream double garage door) plus 5 exterior finish / metal-roof records across Harmony Dr and Lynn Dr (`osm-w1459598239`, `osm-w1459598207`, `osm-w1459598173`, `osm-w1459605954`, `osm-w1459605916`), bringing `data/photo-details.json` to **8 verified Zone A/B buildings**.
+- **Budgets (`npm run check` 100% pass)**: `low` 77 draws / 323k tris / 82 MB; `medium` 112 draws / 496k tris / 98 MB; `high` 114 draws / 495k tris / 123 MB; `4.82 MB` first download; `0` console errors; `0` reference photos in `dist/`.
+
 ## 22 December 2026: style guide & Harmony Drive walking-height pass (items 1–4, 7)
 
 Created `docs/STYLE.md` grounded in public Blackfoot, Idaho reference imagery and completed the first stylized quality pass (verified on Harmony Drive walking height and dusk, awaiting owner approval before expanding to landmarks and horizon):

@@ -1,6 +1,62 @@
 {
   "comment": "What photos show, keyed by building ID. Read by the app at build time: no pipeline run needed. Format, examples and rules: docs/PHOTOS.md. Never put names, house numbers or photo files here.",
   "buildings": {
+    "osm-w1459598233": {
+      "source": "street photo",
+      "date": "2026-12",
+      "wall": "#945b44",
+      "finish": "brick",
+      "trim": "#f0eee8",
+      "door": "#4c3a32",
+      "roof": "#564e4a",
+      "fronts": [
+        {
+          "facing": 269,
+          "items": [
+            { "k": "window", "x": [1.1, 2.0], "y": [1.3, 2.0] },
+            { "k": "window", "x": [2.8, 3.6], "y": [1.3, 2.0] },
+            { "k": "step", "x": [4.2, 5.8], "y": [0, 0.3], "out": 0.9 },
+            { "k": "door", "x": [4.5, 5.4], "y": [0.3, 2.35] },
+            { "k": "picture", "x": [6.4, 9.2], "y": [1.0, 2.25] },
+            { "k": "door", "x": [10.8, 11.7], "y": [0.05, 2.15], "c": "#eceae4" },
+            { "k": "panel", "x": [12.1, 16.7], "y": [0, 2.35], "c": "#4e3e36" },
+            { "k": "garage", "x": [12.3, 16.5], "y": [0, 2.2], "c": "#d8d2c6" }
+          ]
+        }
+      ]
+    },
+    "osm-w1459598239": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish and metal roof from public listing",
+      "finish": "brick",
+      "roof": "#8a8f94"
+    },
+    "osm-w1459598207": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish and metal roof from public listing",
+      "finish": "siding",
+      "roof": "#888e92"
+    },
+    "osm-w1459598173": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "osm-w1459605954": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "osm-w1459605916": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
     "osm-w1459606072": {
       "source": "street photo",
       "date": "2026-12",

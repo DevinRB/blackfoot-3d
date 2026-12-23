@@ -174,13 +174,32 @@ export function buildHouse(m: Mesher, b: Building, ox: number, oz: number, base:
       if (!flatBig) {
         if (!big) m.poly(q.map(([u, v]) => R(u, v, -th)).reverse(), mul(trim, 0.88), S.plain);
         fascia(hu, hv, -hu, hv); fascia(-hu, -hv, hu, -hv); fascia(hu, -hv, hu, hv); fascia(-hu, hv, -hu, -hv);
-      } else for (const [u0, v0, u1, v1] of [[-iu, iv, iu, iv], [iu, -iv, -iu, -iv], [iu, iv, iu, -iv], [-iu, -iv, -iu, iv]]) {
-        const nn = Math.hypot(u1 - u0, v1 - v0), du = (-(v1 - v0) / nn) * 0.25, dv = ((u1 - u0) / nn) * 0.25, y = Y + p.eave;
-        const s = Math.sign(-du * (u0 + u1) - dv * (v0 + v1)) || 1;
-        const A = (u: number, v: number, h: number) => [X(u, v), y + h, Z(u, v)];
-        const du2 = du * s, dv2 = dv * s;
-        m.poly([A(u1 + du2, v1 + dv2, -0.05), A(u0 + du2, v0 + dv2, -0.05), A(u0 + du2, v0 + dv2, 0.65), A(u1 + du2, v1 + dv2, 0.65)], mul(wc, 0.9), S.stucco);
-        m.poly([A(u0, v0, 0.65), A(u1, v1, 0.65), A(u1 + du2, v1 + dv2, 0.65), A(u0 + du2, v0 + dv2, 0.65)], mul(wc, 1.05), S.plain);
+      } else {
+        for (const [u0, v0, u1, v1] of [[-iu, iv, iu, iv], [iu, -iv, -iu, -iv], [iu, iv, iu, -iv], [-iu, -iv, -iu, iv]]) {
+          const nn = Math.hypot(u1 - u0, v1 - v0), du = (-(v1 - v0) / nn) * 0.25, dv = ((u1 - u0) / nn) * 0.25, y = Y + p.eave;
+          const s = Math.sign(-du * (u0 + u1) - dv * (v0 + v1)) || 1;
+          const A = (u: number, v: number, h: number) => [X(u, v), y + h, Z(u, v)];
+          const du2 = du * s, dv2 = dv * s;
+          m.poly([A(u1 + du2, v1 + dv2, -0.05), A(u0 + du2, v0 + dv2, -0.05), A(u0 + du2, v0 + dv2, 0.65), A(u1 + du2, v1 + dv2, 0.65)], mul(wc, 0.88), S.stucco);
+          m.poly([A(u0, v0, 0.65), A(u1, v1, 0.65), A(u1 + du2, v1 + dv2, 0.65), A(u0 + du2, v0 + dv2, 0.65)], mul(wc, 0.72), S.plain);
+        }
+        // Lean commercial rooftop HVAC units & skylight hatches so flat strip roofs don't read as blank rectangles
+        if (!opt.bare && hu > 6.0 && hv > 4.5) {
+          const yRoof = Y + p.eave - 0.05;
+          const nHvac = hu * hv > 180 ? 2 : 1;
+          for (let hIdx = 0; hIdx < nHvac; hIdx++) {
+            const uu = (nHvac === 1 ? (r() - 0.5) * 0.35 : (hIdx === 0 ? -0.42 : 0.42)) * (hu - 2.4);
+            const vv = ((hIdx % 2 ? 0.24 : -0.24) + (r() - 0.5) * 0.16) * (hv - 2.0);
+            const hw = 0.95 + r() * 0.45, hd = 0.72 + r() * 0.35, hh = 0.85 + r() * 0.35;
+            partBox(m, X, Z, uu - hw, uu + hw, vv - hd, vv + hd, yRoof, yRoof + hh, [178, 182, 186], S.ribbed);
+            const yTop = yRoof + hh + 0.02;
+            m.poly([[X(uu - hw * 0.72, vv - hd * 0.72), yTop, Z(uu - hw * 0.72, vv - hd * 0.72)], [X(uu - hw * 0.72, vv + hd * 0.72), yTop, Z(uu - hw * 0.72, vv + hd * 0.72)], [X(uu + hw * 0.72, vv + hd * 0.72), yTop, Z(uu + hw * 0.72, vv + hd * 0.72)], [X(uu + hw * 0.72, vv - hd * 0.72), yTop, Z(uu + hw * 0.72, vv - hd * 0.72)]], [102, 108, 114], S.plain);
+          }
+          if (hu > 11.0 && hv > 7.5) {
+            const su = (r() - 0.5) * (hu - 4.5) * 0.45, sv = (r() > 0.5 ? 0.4 : -0.4) * (hv - 2.5);
+            partBox(m, X, Z, su - 1.15, su + 1.15, sv - 0.72, sv + 0.72, yRoof, yRoof + 0.26, [196, 208, 218], S.plain);
+          }
+        }
       }
     }
 
