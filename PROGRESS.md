@@ -1,5 +1,14 @@
 # Progress
 
+## 23 December 2026: Landmark pole clearance, Hawker rotunda upgrade, I.T. Stoddard Elementary, legible street name signs & 8 more east-side house matches (45 total)
+
+- **Parking-lot light pole clearance (`src/layers/streetscape.ts`)**: Added a landmark clearance buffer around all `HANDMADE` buildings so seeded dual-head commercial lot light poles no longer stand in front of landmark facades (High School, Rupe's, White Eagle, Hawker, 6th Grade Center, I.T. Stoddard, Courthouse, Fairgrounds).
+- **Hawker Funeral Home rotunda upgrade (`src/landmarks/eastside.ts`)**: Replaced the jagged gabled lidar roof with the historic flat-parapet red-brown brick rotunda drum, subtle octagonal roof dome cap behind the parapet, vertical brick pilasters, white-trimmed 2-story chapel windows, and signature upper oval frieze dormers wrapped around the curved facets.
+- **I.T. Stoddard Elementary (`osm-w120480129`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added handmade mid-century buff brick schoolhouse with taller gym wing, recessed dark teal-green glazed entry portal, curtain-wall classroom wing with teal spandrels, pale concrete plinth, and front flagpole (**44 handmade landmarks** total).
+- **Street name signs upgrade (`src/layers/props.ts`, `src/config.ts`)**: Doubled `SignLayer` canvas atlas to `2048×2048` (**127 unique street-name slots**, fixing blank grey overflow when >63 street names load in view), enlarged high-contrast highway-green blades (`2.08 m × 0.295 m` on `3.46 m` posts) with stronger dusk reflectivity, and extended `signRange` to `180 / 280 / 380 m`.
+- **8 more verified east-side houses (`data/photo-details.json`)**: Added verified exterior finish & metal/shingle roof records across S Shilling Ave, S University Ave, S Fisher St, S Stout Ave, SE Main St, and Rich Ln (`ms-5d10be30-0599`, `ms-03881f90-7181`, `ms-6e8b09b3-264e`, `ms-187f9787-6b6d`, `ms-c176fbf9-3a5e`, `ms-e9fa9aad-12e0`, `ms-5bc78e9a-3099`, `ms-f89a2cbc-315e`), bringing `data/photo-details.json` to **45 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` 100% pass)**: `low` 77 draws / 315.7k tris / 93 MB; `medium` 112 draws / 481.0k tris / 108 MB; `high` 116 draws / 481.6k tris / 134 MB (~18.4k headroom below 500k); `4.82 MB` first download; `1.05 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 23 December 2026: East-of-tracks landmarks (High School, 6th Grade Center, Hawker, White Eagle, Rupe's) & Rich Ln / Main St house matches
 
 - **5 handmade east-of-tracks landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added grounded exterior landmark builds (bringing the city to **43 handmade landmarks** total):

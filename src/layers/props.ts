@@ -137,7 +137,7 @@ function wireSag(k: Mesher, ax: number, ay: number, az: number, bx: number, by: 
   }
 }
 
-const ATLAS = { w: 2048, h: 1024, cw: 512, ch: 64 };
+const ATLAS = { w: 2048, h: 2048, cw: 512, ch: 64 }; // 127 unique street-name slots (prevents blank grey overflow)
 
 /** Street-name signs at intersections, about 1.5 times real size so they can be read on a phone. Names are from OSM; the exact corner is inferred. */
 export class SignLayer implements Layer {
@@ -156,7 +156,7 @@ export class SignLayer implements Layer {
     this.cx.fillStyle = '#8b8f92'; this.cx.fillRect(0, 0, ATLAS.w, ATLAS.h);
     this.tex = new THREE.CanvasTexture(this.cv);
     this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = Math.max(4, aniso);
-    this.mat = new THREE.MeshLambertMaterial({ map: this.tex, emissiveMap: this.tex, emissive: 0x4a4a4a });
+    this.mat = new THREE.MeshLambertMaterial({ map: this.tex, emissiveMap: this.tex, emissive: 0x626262 });
   }
 
   /** Atlas cell for a name. Cells are reference counted so a name is never overwritten while visible. */
@@ -164,7 +164,7 @@ export class SignLayer implements Layer {
     let e = this.slots.get(text);
     if (!e) {
       let s = this.slots.size + 1; // cell 0 stays grey for posts
-      if (s > 63) {
+      if (s > 127) {
         const old = [...this.slots].find(([, v]) => v.refs === 0);
         if (!old) return 0;
         this.slots.delete(old[0]);
@@ -173,10 +173,10 @@ export class SignLayer implements Layer {
       e = { s, refs: 0 };
       this.slots.set(text, e);
       const x = (s % 4) * ATLAS.cw, y = ((s / 4) | 0) * ATLAS.ch, c = this.cx;
-      c.fillStyle = '#0f5b3c'; c.fillRect(x, y, ATLAS.cw, ATLAS.ch);
-      c.strokeStyle = '#f4f4f0'; c.lineWidth = 3; c.strokeRect(x + 4, y + 4, ATLAS.cw - 8, ATLAS.ch - 8);
+      c.fillStyle = '#0c623d'; c.fillRect(x, y, ATLAS.cw, ATLAS.ch);
+      c.strokeStyle = '#f7f7f2'; c.lineWidth = 4; c.strokeRect(x + 4, y + 4, ATLAS.cw - 8, ATLAS.ch - 8);
       c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      let px = 46;
+      let px = 50;
       do { c.font = `700 ${px}px "Arial Narrow", Arial, sans-serif`; px -= 2; } while (c.measureText(text).width > ATLAS.cw - 34 && px > 18);
       c.fillText(text, x + ATLAS.cw / 2, y + ATLAS.ch / 2 + 2);
       this.tex.needsUpdate = true;
@@ -199,11 +199,11 @@ export class SignLayer implements Layer {
       const [x, z] = s.p, y = this.world.ground(x, z), w = 0.035;
       for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const tx = az, tz = -ax;
-        quad([x + (ax - tx) * w, y, z + (az - tz) * w], [x + (ax + tx) * w, y, z + (az + tz) * w], [x + (ax + tx) * w, y + 3.02, z + (az + tz) * w], [x + (ax - tx) * w, y + 3.02, z + (az - tz) * w], [ax, 0, az], grey);
+        quad([x + (ax - tx) * w, y, z + (az - tz) * w], [x + (ax + tx) * w, y, z + (az + tz) * w], [x + (ax + tx) * w, y + 3.46, z + (az + tz) * w], [x + (ax - tx) * w, y + 3.46, z + (az - tz) * w], [ax, 0, az], grey);
       }
       s.n.forEach(([text, a]: [string, number], i: number) => {
         const k = this.slot(text), u0 = ((k % 4) * ATLAS.cw + 2) / ATLAS.w, u1 = u0 + (ATLAS.cw - 4) / ATLAS.w, v1 = 1 - (((k / 4) | 0) * ATLAS.ch + 1) / ATLAS.h, v0 = v1 - (ATLAS.ch - 2) / ATLAS.h;
-        const dx = Math.cos(a), dz = Math.sin(a), L = 0.86, y0 = y + 2.5 + i * 0.25, h = 0.235;
+        const dx = Math.cos(a), dz = Math.sin(a), L = 1.04, y0 = y + 2.74 + i * 0.32, h = 0.295;
         for (const q of [1, -1]) { // both faces read left to right
           const X = dx * q, Z = dz * q, nx = -Z, nz = X, o = 0.012;
           quad([x - X * L + nx * o, y0, z - Z * L + nz * o], [x + X * L + nx * o, y0, z + Z * L + nz * o], [x + X * L + nx * o, y0 + h, z + Z * L + nz * o], [x - X * L + nx * o, y0 + h, z - Z * L + nz * o], [nx, 0, nz], [u0, v0, u1, v1]);

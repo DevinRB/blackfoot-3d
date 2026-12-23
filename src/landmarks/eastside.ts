@@ -170,43 +170,140 @@ export function buildSixthGradeCenter(m: Mesher, b: Building, ox: number, oz: nu
   });
 }
 
-/** Hawker Funeral Home (132 S Shilling Ave): iconic deep red-brown brick rotunda with crisp white entrance pediment & cornice. */
+/** Hawker Funeral Home (132 S Shilling Ave): historic curved red-brown brick rotunda (former tabernacle) with flat classical cornice, oval frieze dormers & arched white entry pediment. */
 export function buildHawkerFuneralHome(m: Mesher, b: Building, ox: number, oz: number, base: number) {
-  const RED_BRICK = '#985444';
+  const RED_BRICK = '#924e3e';
+  const PILASTER = '#834335';
   const WHITE = '#f2f0ea';
   const DARK = '#35383c';
+  const DOME = '#5a5e63';
 
-  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: RED_BRICK, overhang: 0 });
-  const h = 6.8; // sits cleanly on the measured 7.2 m eave line (pitched upper roof rises above)
+  // Suppress jagged lidar gabled parts so the historic flat-parapet rotunda roofline reads cleanly
+  const h = 8.4;
+  const flatB: Building = { ...b, parts: undefined, h };
+  buildHouse(m, flatB, ox, oz, base, { bare: true, wall: S.brick, colour: RED_BRICK, overhang: 0 });
+
+  // Subtle low octagonal dome cap centered on the roof behind the white classical parapet
+  const cx = b.ring.reduce((s, p) => s + p[0], 0) / b.ring.length - ox;
+  const cz = b.ring.reduce((s, p) => s + p[1], 0) / b.ring.length - oz;
+  const Y = b.y - base;
+  const domeR = 9.5, domeBaseY = Y + h + 0.05, domeTopY = Y + h + 1.45;
+  const domeC = rgb(DOME);
+  const segs = 12;
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2;
+    const a1 = ((i + 1) / segs) * Math.PI * 2;
+    const x0 = cx + Math.cos(a0) * domeR, z0 = cz + Math.sin(a0) * domeR;
+    const x1 = cx + Math.cos(a1) * domeR, z1 = cz + Math.sin(a1) * domeR;
+    const tx0 = cx + Math.cos(a0) * 2.8, tz0 = cz + Math.sin(a0) * 2.8;
+    const tx1 = cx + Math.cos(a1) * 2.8, tz1 = cz + Math.sin(a1) * 2.8;
+    m.poly([[x0, domeBaseY, z0], [x1, domeBaseY, z1], [tx1, domeTopY, tz1], [tx0, domeTopY, tz0]], domeC, S.plain);
+  }
+
   const dirs: [number, number][] = [[-0.64, 0.77], [-0.77, -0.64], [0.77, 0.64], [0.64, -0.77]];
-
   dirs.forEach((dir, dIdx) => {
-    dressEdges(m, b, ox, oz, base, dir, 2, 7, (f, fac, L, rank) => {
+    dressEdges(m, flatB, ox, oz, base, dir, 8, 3.2, (f, fac, L, rank) => {
       // Crisp white stone base & continuous classical white roofline cornice
-      f.box(0, L, -0.35, 0.75, 0.04, 0.2, WHITE, S.plain);
-      f.box(-0.08, L + 0.08, h - 0.35, h + 0.22, -0.2, 0.32, WHITE, S.plain, true, true);
+      f.box(0, L, -0.35, 0.78, 0.04, 0.22, WHITE, S.plain);
+      f.box(-0.08, L + 0.08, h - 0.38, h + 0.22, -0.2, 0.38, WHITE, S.plain, true, true);
 
       if (dIdx === 0 && rank === 0 && L > 16) {
-        // Projecting central brick entry bay with white classical surround & arched pediment
+        // Projecting central brick entrance pavilion facing S Shilling Ave
         const mid = L * 0.5;
-        f.box(mid - 3.6, mid + 3.6, -0.35, h - 0.1, 0.05, 0.95, RED_BRICK, S.brick, false, true);
-        f.box(mid - 3.7, mid + 3.7, h - 0.35, h + 0.15, 0.05, 1.05, WHITE, S.plain, true, true);
-        // White paneled door surround + glass double doors + arched pediment crown
-        f.box(mid - 2.6, mid + 2.6, 0.0, 3.6, 0.88, 1.08, WHITE, S.plain);
-        fac.shop(mid - 1.9, mid + 1.9, 0.15, 3.2, WHITE);
-        f.box(mid - 1.4, mid + 1.4, 3.6, 4.55, 0.9, 1.12, WHITE, S.plain);
-        f.quad(mid - 0.65, mid + 0.65, 3.8, 4.35, 1.14, rgb(DARK), S.plain); // oval medallion accent
-        // White-trimmed chapel windows flanking entry
-        for (const [w0, w1] of [[1.6, mid - 4.3], [mid + 4.3, L - 1.6]]) {
-          if (w1 - w0 < 2.2) continue;
-          const n = Math.max(1, Math.round((w1 - w0) / 2.2));
-          winRow(fac, w0, w1, 1.2, 3.1, n, 0.22, WHITE);
-          winRow(fac, w0, w1, 3.8, 5.5, n, 0.22, WHITE, WHITE);
+        f.box(mid - 3.9, mid + 3.9, -0.35, h - 0.55, 0.05, 1.15, RED_BRICK, S.brick, false, true);
+        f.box(mid - 4.05, mid + 4.05, h - 0.72, h - 0.32, 0.05, 1.28, WHITE, S.plain, true, true);
+        // Three small arched clerestory accents above entry cornice
+        for (const dx of [-1.7, 0, 1.7]) {
+          f.box(mid + dx - 0.42, mid + dx + 0.42, h - 0.32, h + 0.25, 0.85, 1.12, WHITE, S.plain);
+          f.quad(mid + dx - 0.26, mid + dx + 0.26, h - 0.22, h + 0.14, 1.14, rgb(DARK), S.plain);
         }
-      } else if (L > 8) {
-        const n = Math.max(2, Math.round((L - 3) / 3.4));
-        winRow(fac, 1.5, L - 1.5, 1.3, 3.1, n, 0.25, WHITE);
-        winRow(fac, 1.5, L - 1.5, 3.8, 5.5, n, 0.25, WHITE, WHITE);
+        // White paneled classical door surround, double glass doors & arched pediment medallion
+        f.box(mid - 2.9, mid + 2.9, 0.0, 3.65, 1.05, 1.28, WHITE, S.plain);
+        fac.shop(mid - 2.2, mid + 2.2, 0.12, 3.25, WHITE);
+        f.box(mid - 1.45, mid + 1.45, 3.65, 4.75, 1.08, 1.32, WHITE, S.plain);
+        f.quad(mid - 0.62, mid + 0.62, 3.88, 4.5, 1.34, rgb(DARK), S.plain);
+        // Flanking bays: vertical brick pilasters, 2-story white-trimmed chapel windows & upper oval frieze dormers
+        for (const [w0, w1] of [[1.2, mid - 4.4], [mid + 4.4, L - 1.2]]) {
+          if (w1 - w0 < 2.2) continue;
+          const n = Math.max(2, Math.round((w1 - w0) / 2.35));
+          const step = (w1 - w0) / n;
+          winRow(fac, w0, w1, 1.15, 2.85, n, 0.22, WHITE);
+          winRow(fac, w0, w1, 3.65, 5.25, n, 0.22, WHITE, WHITE);
+          for (let i = 0; i < n; i++) {
+            const cxBay = w0 + (i + 0.5) * step;
+            // White decorative medallion bar between lower & upper chapel windows
+            f.quad(cxBay - 0.36, cxBay + 0.36, 3.05, 3.45, 0.09, rgb(WHITE), S.plain);
+            // Signature white-trimmed oval frieze dormer along upper parapet
+            f.box(cxBay - 0.52, cxBay + 0.52, 6.05, 7.55, 0.04, 0.26, WHITE, S.plain);
+            f.quad(cxBay - 0.32, cxBay + 0.32, 6.25, 7.35, 0.28, rgb(DARK), S.plain);
+            if (i > 0) f.box(w0 + i * step - 0.16, w0 + i * step + 0.16, 0.78, h - 0.38, 0.04, 0.24, PILASTER, S.brick);
+          }
+        }
+      } else if (L >= 3.2) {
+        const n = Math.max(1, Math.round((L - 1.2) / 2.6));
+        const pad = Math.min(1.1, L * 0.16);
+        const step = (L - pad * 2) / n;
+        winRow(fac, pad, L - pad, 1.15, 2.85, n, 0.22, WHITE);
+        winRow(fac, pad, L - pad, 3.65, 5.25, n, 0.22, WHITE, WHITE);
+        for (let i = 0; i < n; i++) {
+          const cxBay = pad + (i + 0.5) * step;
+          f.box(cxBay - 0.48, cxBay + 0.48, 6.05, 7.45, 0.04, 0.24, WHITE, S.plain);
+          f.quad(cxBay - 0.28, cxBay + 0.28, 6.25, 7.25, 0.26, rgb(DARK), S.plain);
+          if (i > 0) f.box(pad + i * step - 0.15, pad + i * step + 0.15, 0.78, h - 0.38, 0.04, 0.22, PILASTER, S.brick);
+        }
+      }
+    });
+  });
+}
+
+/** I.T. Stoddard Elementary (460 York Dr): mid-century buff brick schoolhouse with dark teal-green glazed entry portal, curtain-wall classroom wing & flagpole. */
+export function buildStoddardElementary(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BRICK = '#b08f6e';
+  const BRICK_TRIM = '#9b7b5c';
+  const TEAL = '#264c46';
+  const SPANDREL = '#2f5a53';
+  const CONCRETE = '#d8d4ca';
+  const METAL = '#b8bec2';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BRICK, overhang: 0 });
+  const h = Math.min(7.8, Math.max(5.8, b.h - 0.4));
+  const dirs: [number, number][] = [[0.63, -0.78], [-0.63, 0.78], [-0.78, -0.63], [0.78, 0.63]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 10, (f, fac, L, rank) => {
+      // Continuous pale concrete foundation band & crisp roofline coping
+      f.box(0, L, -0.35, 0.78, 0.04, 0.18, CONCRETE, S.stucco);
+      f.box(-0.05, L + 0.05, h - 0.22, h + 0.12, -0.15, 0.22, CONCRETE, S.plain, true, true);
+
+      if ((dIdx === 0 || dIdx === 1) && rank === 0 && L > 45) {
+        // Left taller buff-brick multi-purpose/gym wing (0..21 m)
+        f.box(0, 21.0, h, h + 1.05, -0.15, 0.16, BRICK, S.brick, true, true);
+        f.box(-0.05, 21.05, h + 0.95, h + 1.18, -0.18, 0.24, CONCRETE, S.plain, true, true);
+        winRow(fac, 11.5, 16.2, 1.35, 3.1, 3, 0.14, '#3a4044', CONCRETE);
+        f.quad(15.2, 17.8, 5.4, 5.85, 0.08, rgb(METAL), S.plain); // white masonry louver vent
+
+        // Central recessed dark teal-green glazed entry portal & projecting brick fascia (21..28.5 m)
+        const e0 = 21.2, e1 = 28.4;
+        f.box(e0, e1, 4.15, 5.35, 0.05, 1.15, BRICK_TRIM, S.brick, true, true);
+        f.box(e0 + 0.4, e1 - 0.4, -0.3, 0.45, 0.05, 1.85, CONCRETE, S.stucco);
+        f.box(e0 + 0.5, e1 - 0.5, 0.45, 4.15, 0.04, 0.28, TEAL, S.plain);
+        fac.shop(e0 + 0.9, e1 - 0.9, 0.5, 3.85, TEAL);
+
+        // Tall silver flagpole out front of the entrance
+        f.box(e1 - 0.65, e1 - 0.15, -0.3, 0.65, 3.1, 3.6, CONCRETE, S.stucco);
+        f.box(e1 - 0.46, e1 - 0.34, 0.65, 10.6, 3.29, 3.41, METAL, S.plain);
+
+        // Right mid-century curtain-wall classroom wing (28.5..L-1.5 m)
+        const w0 = 29.0, w1 = L - 1.5;
+        f.box(w0, w1, 0.78, 1.55, 0.04, 0.14, SPANDREL, S.plain);
+        f.box(w0, w1, 3.95, 5.15, 0.04, 0.14, SPANDREL, S.plain);
+        const bays = Math.max(4, Math.round((w1 - w0) / 4.2));
+        winRow(fac, w0, w1, 1.55, 3.95, bays, 0.16, METAL);
+      } else if (L > 12) {
+        // Side & rear classroom wings with teal-green spandrels & ribbon windows
+        const bays = Math.max(2, Math.round((L - 4) / 4.8));
+        f.box(1.8, L - 1.8, 0.78, 1.45, 0.04, 0.12, SPANDREL, S.plain);
+        winRow(fac, 1.8, L - 1.8, 1.45, 3.75, bays, 0.18, METAL);
       }
     });
   });
