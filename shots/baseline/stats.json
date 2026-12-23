@@ -28,8 +28,8 @@
   {
    "view": "02-zoneA-street",
    "size": "desk",
-   "calls": 84,
-   "tris": 254563,
+   "calls": 85,
+   "tris": 247535,
    "gpuMB": 128,
    "tiles": 14
   },
@@ -37,16 +37,16 @@
    "view": "02-zoneA-street",
    "size": "land",
    "calls": 91,
-   "tris": 269976,
-   "gpuMB": 92,
+   "tris": 261182,
+   "gpuMB": 91,
    "tiles": 14
   },
   {
    "view": "02-zoneA-street",
    "size": "phone",
    "calls": 62,
-   "tris": 171378,
-   "gpuMB": 92,
+   "tris": 167780,
+   "gpuMB": 91,
    "tiles": 14
   },
   {
@@ -77,24 +77,24 @@
    "view": "04-zoneB-street",
    "size": "desk",
    "calls": 84,
-   "tris": 309545,
-   "gpuMB": 130,
+   "tris": 297567,
+   "gpuMB": 129,
    "tiles": 14
   },
   {
    "view": "04-zoneB-street",
    "size": "land",
    "calls": 87,
-   "tris": 314032,
-   "gpuMB": 93,
+   "tris": 302044,
+   "gpuMB": 92,
    "tiles": 14
   },
   {
    "view": "04-zoneB-street",
    "size": "phone",
    "calls": 66,
-   "tris": 266166,
-   "gpuMB": 93,
+   "tris": 259970,
+   "gpuMB": 92,
    "tiles": 14
   },
   {
@@ -197,7 +197,7 @@
    "view": "09-jensen-grove",
    "size": "desk",
    "calls": 72,
-   "tris": 208080,
+   "tris": 207800,
    "gpuMB": 122,
    "tiles": 10
   },
@@ -205,7 +205,7 @@
    "view": "09-jensen-grove",
    "size": "land",
    "calls": 74,
-   "tris": 211714,
+   "tris": 211404,
    "gpuMB": 85,
    "tiles": 10
   },
@@ -213,7 +213,7 @@
    "view": "09-jensen-grove",
    "size": "phone",
    "calls": 53,
-   "tris": 153564,
+   "tris": 153304,
    "gpuMB": 85,
    "tiles": 10
   },
