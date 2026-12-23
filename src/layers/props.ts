@@ -19,18 +19,41 @@ export class FenceLayer implements Layer {
     if (u.kind !== 'tile') return;
     const k = new Mesher(), base = u.js.base;
     k.bid = 65535;
-    // Collect measured driveway apron points to filter out false lidar fence runs crossing driveways
+    // Collect driveway aprons and house front-lawn zones to filter out false lidar fence intrusions
     const aprons: [number, number][] = [];
+    const frontYards: [number, number, number, number, number, number][] = [];
     for (const b of u.js.b) {
       if (b.door && b.front) {
         aprons.push([b.door[0] + b.front[0] * 2.4, b.door[1] + b.front[1] * 2.4]);
+      }
+      if (b.use === 'house' && b.front && b.ring?.length) {
+        const [fx, fz] = b.front, rx = -fz, rz = fx;
+        let fMax = -1e9, rMax = 0;
+        for (const [px, pz] of b.ring) {
+          const dx2 = px - b.x, dz2 = pz - b.z;
+          const af = dx2 * fx + dz2 * fz;
+          const ar = Math.abs(dx2 * rx + dz2 * rz);
+          if (af > fMax) fMax = af;
+          if (ar > rMax) rMax = ar;
+        }
+        frontYards.push([b.x, b.z, fx, fz, fMax, rMax]);
       }
     }
     for (const [ax, az, bx, bz, h, kind] of u.js.f) {
       const L = Math.hypot(bx - ax, bz - az);
       if (L < 3.4) continue; // drop short isolated lidar noise fragments
-      const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
-      if (aprons.some(([dx2, dz2]) => Math.hypot(mx - dx2, mz - dz2) < 3.0)) continue;
+      const pts3: [number, number][] = [
+        [ax + (bx - ax) * 0.25, az + (bz - az) * 0.25],
+        [(ax + bx) * 0.5, (az + bz) * 0.5],
+        [ax + (bx - ax) * 0.75, az + (bz - az) * 0.75],
+      ];
+      if (pts3.some(([px, pz]) => aprons.some(([dx2, dz2]) => Math.hypot(px - dx2, pz - dz2) < 3.6))) continue;
+      if (pts3.some(([px, pz]) => frontYards.some(([hx, hz, fx, fz, fMax, rMax]) => {
+        const dx2 = px - hx, dz2 = pz - hz;
+        const af = dx2 * fx + dz2 * fz;
+        const ar = Math.abs(dx2 * -fz + dz2 * fx);
+        return af > fMax + 0.25 && af < fMax + 22.0 && ar < rMax + 1.8;
+      }))) continue;
       const n = Math.max(1, Math.round(L / 2.6)), r = rng(hash(`${ax},${az}`));
       const wood = r(), c: RGB = kind === 'v' ? [242, 241, 236] : kind === 'c' ? [196, 200, 204] : wood < 0.5 ? [154, 126, 96] : wood < 0.8 ? [136, 128, 118] : [124, 88, 62];
       const layer = kind === 'c' ? S.chain : S.boards, dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
