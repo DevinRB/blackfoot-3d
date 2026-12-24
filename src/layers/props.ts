@@ -201,12 +201,33 @@ export class SignLayer implements Layer {
         const tx = az, tz = -ax;
         quad([x + (ax - tx) * w, y, z + (az - tz) * w], [x + (ax + tx) * w, y, z + (az + tz) * w], [x + (ax + tx) * w, y + 3.46, z + (az + tz) * w], [x + (ax - tx) * w, y + 3.46, z + (az - tz) * w], [ax, 0, az], grey);
       }
+      const ARTERIAL = /\b(MAIN|BRIDGE|SHILLING|FISHER|BROADWAY|JUDICIAL|RICH|WALKER|ALICE|MERIDIAN|HARMONY|LYNN|SPRUCE|UNIVERSITY)\b/i;
+      let mastBuilt = false;
       s.n.forEach(([text, a]: [string, number], i: number) => {
         const k = this.slot(text), u0 = ((k % 4) * ATLAS.cw + 2) / ATLAS.w, u1 = u0 + (ATLAS.cw - 4) / ATLAS.w, v1 = 1 - (((k / 4) | 0) * ATLAS.ch + 1) / ATLAS.h, v0 = v1 - (ATLAS.ch - 2) / ATLAS.h;
         const dx = Math.cos(a), dz = Math.sin(a), L = 1.04, y0 = y + 2.74 + i * 0.32, h = 0.295;
         for (const q of [1, -1]) { // both faces read left to right
           const X = dx * q, Z = dz * q, nx = -Z, nz = X, o = 0.012;
           quad([x - X * L + nx * o, y0, z - Z * L + nz * o], [x + X * L + nx * o, y0, z + Z * L + nz * o], [x + X * L + nx * o, y0 + h, z + Z * L + nz * o], [x - X * L + nx * o, y0 + h, z - Z * L + nz * o], [nx, 0, nz], [u0, v0, u1, v1]);
+        }
+        // Overhead arterial mast-arm street blade for major Blackfoot corridors (zero extra draw calls)
+        if (!mastBuilt && ARTERIAL.test(text)) {
+          mastBuilt = true;
+          const ax = -dz, az = dx; // perpendicular arm out over the roadway
+          const armL = 3.8, mh = 5.45, mw = 0.045;
+          // Extend galvanized mast post up to 5.75 m + horizontal cantilever bar
+          for (const [px, pz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const tx = pz, tz = -px;
+            quad([x + (px - tx) * mw, y + 3.42, z + (pz - tz) * mw], [x + (px + tx) * mw, y + 3.42, z + (pz + tz) * mw], [x + (px + tx) * mw, y + mh + 0.32, z + (pz + tz) * mw], [x + (px - tx) * mw, y + mh + 0.32, z + (pz - tz) * mw], [px, 0, pz], grey);
+          }
+          quad([x, y + mh + 0.16, z], [x + ax * armL, y + mh + 0.16, z + az * armL], [x + ax * armL, y + mh + 0.28, z + az * armL], [x, y + mh + 0.28, z], [-az, 0, ax], grey);
+          quad([x + ax * armL, y + mh + 0.16, z + az * armL], [x, y + mh + 0.16, z], [x, y + mh + 0.28, z], [x + ax * armL, y + mh + 0.28, z + az * armL], [az, 0, -ax], grey);
+          // Wide overhead arterial street-name blade (2.64 m x 0.42 m) readable from far down the block
+          const mx = x + ax * (armL * 0.62), mz = z + az * (armL * 0.62), mL = 1.32, bh = 0.42, by0 = y + mh - 0.14;
+          for (const q of [1, -1]) {
+            const X = ax * q, Z = az * q, nx = -Z, nz = X, o = 0.018;
+            quad([mx - X * mL + nx * o, by0, mz - Z * mL + nz * o], [mx + X * mL + nx * o, by0, mz + Z * mL + nz * o], [mx + X * mL + nx * o, by0 + bh, mz + Z * mL + nz * o], [mx - X * mL + nx * o, by0 + bh, mz - Z * mL + nz * o], [nx, 0, nz], [u0, v0, u1, v1]);
+          }
         }
       });
     }

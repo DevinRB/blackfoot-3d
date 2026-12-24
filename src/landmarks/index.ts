@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -29,6 +29,7 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w444659984': { note: "Rupe's Burgers. Retro Blackfoot drive-in with wrap-around turquoise-blue canopy, white steel posts & pole marquee from photos", build: buildRupesBurgers },
   'osm-w444659720': { note: 'White Eagle Drive-Thru (70 SE Main). Red/white/charcoal fuel canopy, forecourt pump islands & drive-thru store from photos', build: buildWhiteEagle },
   'osm-w120480129': { note: 'I.T. Stoddard Elementary (460 York Dr). Mid-century buff brick school, dark teal-green glazed entry portal, curtain-wall wing & flagpole from photos', build: buildStoddardElementary },
+  'osm-w1282536082': { note: 'Hardware store (51 S Spruce St). Pale gray stucco, crimson roof fascia, pitched gable entry tower & red/white striped awnings from photos', build: buildAceHardware },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };
