@@ -788,3 +788,84 @@ export function buildStalkerElem(m: Mesher, b: Building, ox: number, oz: number,
     });
   });
 }
+
+/** Bingham County Senior Citizens Center (20 E Pacific St, osm-w369590785): cream-beige lap siding, vertical cedar accent wall, warm brown hip roof, white-framed glazed double entry with sidelights, wrought-iron walkway rails & white flagpole. */
+export function buildSeniorCenter(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const CREAM = '#ded8ca';
+  const CEDAR = '#7b624b';
+  const WHITE = '#f4f3ee';
+  const DARK = '#2c3136';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.siding, colour: CREAM, overhang: 0.45 });
+  const dirs: [number, number][] = [[0.63, -0.78], [0.78, 0.63], [-0.63, 0.78], [-0.78, -0.63]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 10, (f, fac, L) => {
+      f.box(-0.04, L + 0.04, -0.3, 0.32, 0.02, 0.12, '#b9b4a8', S.stucco);
+      if (dIdx === 0 && L > 16) {
+        const mid = L * 0.5;
+        // Recessed vertical warm cedar accent siding panel & crisp white-framed glazed double entry with sidelights
+        f.box(mid - 5.2, mid - 2.3, 0.32, 3.15, 0.03, 0.14, CEDAR, S.batten);
+        fac.shop(mid - 2.25, mid + 2.25, 0.08, 2.65, WHITE);
+        // Dark rectangular flanking windows
+        for (const [w0, w1] of [[2.2, mid - 5.8], [mid + 3.4, L - 2.2]]) {
+          if (w1 - w0 < 2.2) continue;
+          const n = Math.max(2, Math.round((w1 - w0) / 3.8));
+          winRow(fac, w0, w1, 0.95, 2.55, n, 1.8, DARK);
+        }
+        // Concrete entry walkway with dark wrought-iron handrail & tall white flagpole
+        f.box(mid - 1.6, mid + 1.6, -0.08, 0.06, 0.1, 5.2, '#cbc6bc', S.stucco, false, true);
+        f.box(mid - 1.65, mid - 1.55, 0.06, 0.92, 0.6, 4.6, DARK, S.plain, true, true);
+        f.box(mid - 5.8, mid - 5.66, -0.2, 8.6, 3.8, 3.94, WHITE, S.plain);
+      } else if (L > 10) {
+        const n = Math.max(2, Math.round((L - 4) / 4.4));
+        winRow(fac, 2.0, L - 2.0, 0.95, 2.55, n, 1.8, DARK);
+      }
+    });
+  });
+}
+
+/** Blackfoot Fire Department Station (225 N Ash St, ms-84eefbd4-c69f): pale buff brick, dark ribbed metal roof fascia, crimson FIRE entry transom sign, 3 overhead apparatus bay doors & front lawn red fire hydrant. */
+export function buildFireStation(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BRICK = '#d6ccb8';
+  const FASCIA = '#4a5056';
+  const RED = '#9e2b25';
+  const WHITE = '#f4f3ee';
+  const DARK = '#2d3238';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BRICK, overhang: 0 });
+  const h = 4.75;
+  const dirs: [number, number][] = [[0.80, 0.60], [-0.60, 0.80], [-0.80, -0.60], [0.60, -0.80]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 10, (f, fac, L) => {
+      // Dark ribbed metal roof fascia
+      f.box(-0.04, L + 0.04, h - 0.55, h + 0.12, -0.1, 0.22, FASCIA, S.ribbed, true, true);
+
+      if (dIdx === 0 && L > 9) {
+        // Tall overhead fire apparatus bay doors (white/red framed with upper vision glass)
+        const nBay = L > 15 ? 3 : 2, bayW = Math.min(3.8, (L - 2.4) / nBay), gap = 0.75;
+        const start = (L - (nBay * bayW + (nBay - 1) * gap)) * 0.5;
+        for (let i = 0; i < nBay; i++) {
+          const x0 = start + i * (bayW + gap), x1 = x0 + bayW;
+          f.box(x0 - 0.14, x1 + 0.14, 0, 3.85, 0.03, 0.16, RED, S.plain);
+          f.box(x0, x1, 0.04, 3.72, 0.04, 0.19, WHITE, S.ribbed);
+          f.quad(x0 + 0.25, x1 - 0.25, 2.55, 3.35, 0.21, rgb(DARK), S.window);
+        }
+      } else if (dIdx === 1 && L > 14) {
+        // Sidewalk office entry: white-framed glazed door with sidelights, crimson FIRE header board & red lawn fire hydrant
+        const ex = L * 0.72;
+        f.box(ex - 1.75, ex + 1.75, 0.06, 2.55, 0.03, 0.16, WHITE, S.plain);
+        fac.shop(ex - 1.45, ex + 1.45, 0.1, 2.4, WHITE);
+        f.box(ex - 1.25, ex + 1.25, 2.75, 3.25, 0.04, 0.18, RED, S.plain, true, true);
+        winRow(fac, 2.4, ex - 3.0, 1.35, 2.55, 3, 2.2, WHITE);
+        // Iconic red fire hydrant on the front lawn
+        f.post(ex - 4.6, 2.4, 0, 0.78, 0.16, 0.16, RED, S.plain, 8);
+        f.box(ex - 4.82, ex - 4.38, 0.42, 0.56, 2.28, 2.52, '#d8dce0', S.plain, true, true);
+      } else if (L > 10) {
+        const n = Math.max(2, Math.round((L - 4) / 5.0));
+        winRow(fac, 2.0, L - 2.0, 1.45, 2.65, n, 2.0, WHITE);
+      }
+    });
+  });
+}

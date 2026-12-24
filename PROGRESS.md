@@ -1,5 +1,14 @@
 # Progress
 
+## 24 December 2026: Cross-tile civic plaza fence cleanup, Senior Center & Fire Station (56 handmade total) & 3 more verified homes (68 total)
+
+- **Cross-tile civic plaza lidar fence cleanup (`src/layers/props.ts`)**: Added cross-tile exclusion zones for the US Post Office (`165 W Pacific`) and City Hall (`157 N Broadway`) plazas in `FenceLayer`, removing stray chain-link and wood lidar hedge segments from the Post Office front lawn.
+- **2 more handmade downtown civic landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)** — **56 handmade landmarks** total:
+  - **Bingham County Senior Citizens Center** (`20 E Pacific St`, `osm-w369590785`): cream-beige horizontal lap siding, vertical cedar entry accent wall, white-framed glazed double entry doors with sidelights, dark flanking windows, concrete walkway with wrought-iron handrail, and tall white flagpole.
+  - **Blackfoot Fire Department Station** (`225 N Ash St`, `ms-84eefbd4-c69f`): pale buff brick masonry, dark ribbed metal roof fascia, red-trimmed overhead apparatus bay doors with vision glass, glazed office entry with crimson `FIRE` transom header, and red front-lawn fire hydrant.
+- **3 more verified homes (`data/photo-details.json`)**: Added verified wood-siding, brick, and metal-roof exterior records across N Spruce St and E Bridge St (`ms-4ce46b82-5f95`, `ms-7c16c153-369b`, `ms-49f4eb59-89db`), bringing `data/photo-details.json` to **68 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 316.0k tris / 93 MB; `medium` 112 draws / 482.4k tris / 109 MB; `high` 116 draws / 483.0k tris / 134 MB (~17.0k headroom below 500k); `4.83 MB` first download; `1.07 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 24 December 2026: 4 civic & school landmarks (54 handmade total), Jensen Grove Pavilion upgrade, landmark fence clearance & 7 more verified homes (65 total)
 
 - **4 handmade Blackfoot civic & school landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added grounded exteriors from verified public photos (bringing the city to **54 handmade landmarks** total):

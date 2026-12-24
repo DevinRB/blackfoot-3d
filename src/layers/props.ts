@@ -23,7 +23,11 @@ export class FenceLayer implements Layer {
     // Collect driveway aprons and house front-lawn zones to filter out false lidar fence intrusions
     const aprons: [number, number][] = [];
     const frontYards: [number, number, number, number, number, number][] = [];
-    const landmarkZones: [number, number, number][] = [];
+    // Cross-tile civic plaza clearance zones (US Post Office & City Hall lawns) + tile-local HANDMADE landmarks
+    const landmarkZones: [number, number, number][] = [
+      [212.7, -78.8, 30.0],
+      [145.0, -35.0, 24.0],
+    ];
     for (const b of u.js.b) {
       if (b.door && b.front) {
         aprons.push([b.door[0] + b.front[0] * 2.4, b.door[1] + b.front[1] * 2.4]);
