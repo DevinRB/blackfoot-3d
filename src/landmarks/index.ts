@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildBPAC, buildStalkerElem } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -35,6 +35,10 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w369719252': { note: 'Neighborhood chapel (Highland Dr). Red-tan brick, white-columned entry portico, tall chapel windows & tapered white steeple', build: buildChapel },
   'osm-w1380042125': { note: 'Neighborhood chapel (N 380 W). Red-tan brick, white-columned entry portico, tall chapel windows & tapered white steeple', build: buildChapel },
   'osm-w448205395': { note: 'Blackfoot City Hall & Public Library (157 N Broadway). Cream-sand stucco, terracotta arched fanlight entry pavilion, brick monument sign & flagpole from photos', build: buildCityHall },
+  'osm-w448205176': { note: 'United States Post Office – Blackfoot Main (165 W Pacific). 1936 PWA Moderne buff-tan brick, 5-bay colonnade, entry steps & bronze lamps from photos', build: buildPostOffice },
+  'osm-w1093146976': { note: 'Bingham Memorial Hospital (98 Poplar). Pale stucco wings, teal ribbed metal canopies, red-brick entrance tower & teal atrium skylight from photos', build: buildBinghamHospital },
+  'osm-w120480128': { note: 'Blackfoot Performing Arts Center (870 S Fisher). Tan split-face block, limestone cornices & twin evergreen-teal gabled colonnade entries from photos', build: buildBPAC },
+  'osm-w1579470837': { note: 'Donald D. Stalker Elementary (991 W Center). Mid-century buff brick, cantilevered white entry canopy, horizontal aluminum sun-louver fins & flagpole from photos', build: buildStalkerElem },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };
