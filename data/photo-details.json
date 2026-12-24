@@ -1050,6 +1050,51 @@
       "wall": "#9a5d4b",
       "finish": "brick",
       "note": "large brick exterior"
+    },
+    "osm-w1459606069": {
+      "source": "street photo",
+      "wall": "#a8705e",
+      "finish": "brick",
+      "note": "single-level brick exterior"
+    },
+    "ms-0a0f9ab2-7971": {
+      "source": "street photo",
+      "wall": "#a66c58",
+      "finish": "brick",
+      "roof": "#626a70",
+      "note": "brick exterior with metal roof"
+    },
+    "ms-05478639-9e15": {
+      "source": "street photo",
+      "wall": "#d6cfc2",
+      "finish": "stucco",
+      "roof": "#5c646a",
+      "note": "stucco siding with metal roof"
+    },
+    "ms-7ced4827-7ac7": {
+      "source": "street photo",
+      "wall": "#cfc9be",
+      "finish": "siding",
+      "note": "wood siding exterior"
+    },
+    "ms-49894d8c-2a0f": {
+      "source": "street photo",
+      "wall": "#d4d2cc",
+      "finish": "siding",
+      "roof": "#60686e",
+      "note": "metal siding and metal roof"
+    },
+    "ms-7452e72a-81b1": {
+      "source": "street photo",
+      "roof": "#5e666c",
+      "note": "metal roof"
+    },
+    "ms-d7f606ec-1a80": {
+      "source": "street photo",
+      "wall": "#d2d0c8",
+      "finish": "siding",
+      "roof": "#60686e",
+      "note": "metal siding and metal roof"
     }
   },
   "clearTrees": []

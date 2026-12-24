@@ -3,6 +3,7 @@ import { buildingMaterial, waterMaterial } from '../engine/materials';
 import { Mesher } from '../engine/mesher';
 import { hash, rng } from '../engine/rng';
 import { S } from '../engine/surfaces';
+import { HANDMADE } from '../landmarks';
 import type { World } from '../engine/world';
 import type { Frame, Layer, Unit } from './types';
 
@@ -22,6 +23,7 @@ export class FenceLayer implements Layer {
     // Collect driveway aprons and house front-lawn zones to filter out false lidar fence intrusions
     const aprons: [number, number][] = [];
     const frontYards: [number, number, number, number, number, number][] = [];
+    const landmarkZones: [number, number, number][] = [];
     for (const b of u.js.b) {
       if (b.door && b.front) {
         aprons.push([b.door[0] + b.front[0] * 2.4, b.door[1] + b.front[1] * 2.4]);
@@ -38,6 +40,14 @@ export class FenceLayer implements Layer {
         }
         frontYards.push([b.x, b.z, fx, fz, fMax, rMax]);
       }
+      if (b.id in HANDMADE && b.ring?.length) {
+        let rad = 0;
+        for (const [px, pz] of b.ring) {
+          const d = Math.hypot(px - b.x, pz - b.z);
+          if (d > rad) rad = d;
+        }
+        landmarkZones.push([b.x, b.z, rad + 10.5]);
+      }
     }
     for (const [ax, az, bx, bz, h, kind] of u.js.f) {
       const L = Math.hypot(bx - ax, bz - az);
@@ -48,6 +58,7 @@ export class FenceLayer implements Layer {
         [ax + (bx - ax) * 0.75, az + (bz - az) * 0.75],
       ];
       if (pts3.some(([px, pz]) => aprons.some(([dx2, dz2]) => Math.hypot(px - dx2, pz - dz2) < 3.6))) continue;
+      if (pts3.some(([px, pz]) => landmarkZones.some(([lx, lz, lr]) => Math.hypot(px - lx, pz - lz) < lr))) continue;
       if (pts3.some(([px, pz]) => frontYards.some(([hx, hz, fx, fz, fMax, rMax]) => {
         const dx2 = px - hx, dz2 = pz - hz;
         const af = dx2 * fx + dz2 * fz;
