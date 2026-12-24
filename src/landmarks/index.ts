@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -34,6 +34,7 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w591894501': { note: 'Neighborhood chapel (Teton Rd). Red-tan brick, white-columned entry portico, tall chapel windows & tapered white steeple', build: buildChapel },
   'osm-w369719252': { note: 'Neighborhood chapel (Highland Dr). Red-tan brick, white-columned entry portico, tall chapel windows & tapered white steeple', build: buildChapel },
   'osm-w1380042125': { note: 'Neighborhood chapel (N 380 W). Red-tan brick, white-columned entry portico, tall chapel windows & tapered white steeple', build: buildChapel },
+  'osm-w448205395': { note: 'Blackfoot City Hall & Public Library (157 N Broadway). Cream-sand stucco, terracotta arched fanlight entry pavilion, brick monument sign & flagpole from photos', build: buildCityHall },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };

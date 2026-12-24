@@ -1032,6 +1032,24 @@
       "finish": "metal",
       "roof": "#7e868e",
       "note": "metal siding and metal roof"
+    },
+    "osm-w1459605982": {
+      "source": "street photo",
+      "wall": "#a8705e",
+      "finish": "brick",
+      "note": "brick and metal siding exterior"
+    },
+    "osm-w1459606035": {
+      "source": "street photo",
+      "wall": "#985b49",
+      "finish": "brick",
+      "note": "single-level brick exterior"
+    },
+    "osm-w1093146448": {
+      "source": "street photo",
+      "wall": "#9a5d4b",
+      "finish": "brick",
+      "note": "large brick exterior"
     }
   },
   "clearTrees": []

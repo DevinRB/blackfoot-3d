@@ -513,11 +513,20 @@ export function buildChapel(m: Mesher, b: Building, ox: number, oz: number, base
     }
   });
 
-  // Graceful tapered white chapel spire/steeple rising above the center roofline
-  const cx = b.ring.reduce((s, p) => s + p[0], 0) / b.ring.length - ox;
-  const cz = b.ring.reduce((s, p) => s + p[1], 0) / b.ring.length - oz;
+  // Graceful tapered white chapel spire/steeple anchored toward the street-facing chapel gable
+  const rawCx = b.ring.reduce((s, p) => s + p[0], 0) / b.ring.length;
+  const rawCz = b.ring.reduce((s, p) => s + p[1], 0) / b.ring.length;
+  let frontReach = 0;
+  for (const [px, pz] of b.ring) {
+    const d = (px - rawCx) * fDir[0] + (pz - rawCz) * fDir[1];
+    if (d > frontReach) frontReach = d;
+  }
+  const cx = rawCx + fDir[0] * (frontReach * 0.48) - ox;
+  const cz = rawCz + fDir[1] * (frontReach * 0.48) - oz;
   const Y = b.y - base;
-  const baseY = Y + b.h - 1.2;
+  const baseY = Y + Math.max(5.2, b.h - 1.1);
+  const belfryTop = Math.min(Y + 10.6, baseY + 2.2);
+  const spireTop = Math.min(Y + 15.6, Math.max(belfryTop + 4.6, Y + b.h + 5.2));
   const whiteC = rgb(WHITE);
   const quadBox = (r: number, y0: number, y1: number) => {
     const pts = [[-r, -r], [r, -r], [r, r], [-r, r]];
@@ -526,16 +535,63 @@ export function buildChapel(m: Mesher, b: Building, ox: number, oz: number, base
       m.poly([[cx + ax, y0, cz + az], [cx + bx, y0, cz + bz], [cx + bx, y1, cz + bz], [cx + ax, y1, cz + az]], whiteC, S.plain);
     }
   };
-  quadBox(1.05, baseY, baseY + 1.5); // square white belfry base
-  // Tapered octagonal spire rising cleanly within landmark height envelope
-  const spireTop = Y + b.h + 4.5;
-  const sR = 0.82;
+  quadBox(1.15, baseY - 1.4, belfryTop); // square white belfry base
+  const sR = 0.85;
   for (let i = 0; i < 8; i++) {
     const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2;
     m.poly([
-      [cx + Math.cos(a0) * sR, baseY + 1.5, cz + Math.sin(a0) * sR],
-      [cx + Math.cos(a1) * sR, baseY + 1.5, cz + Math.sin(a1) * sR],
+      [cx + Math.cos(a0) * sR, belfryTop, cz + Math.sin(a0) * sR],
+      [cx + Math.cos(a1) * sR, belfryTop, cz + Math.sin(a1) * sR],
       [cx, spireTop, cz],
     ], whiteC, S.plain);
   }
+}
+
+/** Blackfoot City Hall & Public Library (157 N Broadway St, osm-w448205395): warm cream-sand stucco, projecting entry pavilion with terracotta arched fanlight lunette, brick monument sign & flagpole. */
+export function buildCityHall(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const STUCCO = '#c8c4b8';
+  const CREAM = '#dcd4c2';
+  const ARCH = '#b8886e';
+  const BRICK = '#8b564a';
+  const CAP = '#d4d0c6';
+  const WHITE = '#f4f3ee';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: STUCCO, overhang: 0 });
+  const h = Math.max(8.4, b.h - 0.15);
+  const dirs: [number, number][] = [[-0.63, 0.78], [0.63, -0.78], [0.78, 0.63], [-0.78, -0.63]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 10, (f, fac, L) => {
+      // Clean municipal parapet coping
+      f.box(-0.05, L + 0.05, h - 0.28, h + 0.14, -0.15, 0.24, CAP, S.plain, true, true);
+
+      if (dIdx === 0 && L > 16) {
+        const mid = L * 0.5;
+        // Projecting warm cream-sand stucco municipal entry pavilion
+        f.box(mid - 4.4, mid + 4.4, -0.35, h - 0.85, 0.05, 1.35, CREAM, S.stucco, false, true);
+        f.box(mid - 4.55, mid + 4.55, h - 1.1, h - 0.72, 0.05, 1.5, CAP, S.plain, true, true);
+        // Signature terracotta-tan arched fanlight surround & dark lunette window over double glass entry
+        f.box(mid - 2.35, mid + 2.35, 3.25, 5.45, 1.25, 1.52, ARCH, S.stucco);
+        f.quad(mid - 1.75, mid + 1.75, 3.45, 4.95, 1.54, rgb('#2c343a'), S.window);
+        fac.shop(mid - 2.1, mid + 2.1, 0.12, 3.15, '#3c4044');
+
+        // Rhythmic recessed dark vertical upper-story windows on flanking wings
+        for (const [w0, w1] of [[1.4, mid - 5.2], [mid + 5.2, L - 1.4]]) {
+          if (w1 - w0 < 2.2) continue;
+          const n = Math.max(2, Math.round((w1 - w0) / 3.2));
+          winRow(fac, w0, w1, 5.2, 7.1, n, 1.2, '#3a3e42');
+          winRow(fac, w0, w1, 1.3, 3.2, n, 1.2, '#3a3e42');
+        }
+
+        // Iconic red-brown brick municipal monument sign wall with concrete cap & tall white flagpole out front
+        f.box(mid - 2.8, mid + 2.8, -0.25, 1.95, 4.4, 4.95, BRICK, S.brick);
+        f.box(mid - 2.95, mid + 2.95, 1.95, 2.18, 4.3, 5.05, CAP, S.stucco, true, true);
+        f.box(mid + 1.15, mid + 1.31, -0.2, 9.6, 3.55, 3.71, WHITE, S.plain);
+      } else if (L > 10) {
+        const n = Math.max(2, Math.round((L - 4) / 3.8));
+        winRow(fac, 2.0, L - 2.0, 5.2, 7.1, n, 1.4, '#3a3e42');
+        winRow(fac, 2.0, L - 2.0, 1.3, 3.2, n, 1.4, '#3a3e42');
+      }
+    });
+  });
 }
