@@ -4,7 +4,6 @@
  * and floating dock grounded in exterior photos and OSM/lidar shoreline coordinates.
  * Inferred: post positions and thickness, tables, hoop positions, ramp/dock dimensions beyond photo scale.
  */
-// PHOTO: pavilion from the front and one side: truss shape, piers, back wall
 // PHOTO: one shelter and the picnic hall: posts, tables, railings
 // PHOTO: both playgrounds: colours and shape of towers and slides
 import type { Building } from '../layers/types';
@@ -20,7 +19,7 @@ type Args = [Mesher, Building, number, number, number];
 export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, base: number) {
   const f = Frame.at(m, -588.2 - ox, b.y - base, -1354 - oz, 0);
   const k = 0.89, N = -6.9, SO = 7.2; // roof ends, metres north and south of the frame
-  f.box(-7.2, 7.2, -0.9, 0.06, N + 0.3, SO + 0.6, '#b3afa5', S.stucco, false, true);
+  f.box(-7.2, 7.2, -2.8, 0.06, N + 0.3, SO + 0.6, '#b3afa5', S.stucco, false, true);
   f.gable(N, SO, 4.6, 8.4, 8.2, 10.8, k, BLUE, S.ribbed, WOOD);
   const at = (o: number) => { const t = (o - N) / (SO - N); return { w: 4.6 + 3.8 * t, r: 8.2 + 2.6 * t }; };
   for (const o of [-5.8, -1.9, 2, 5.9]) {
@@ -33,6 +32,16 @@ export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, ba
     f.box(-x, x, y - 0.3, y, o - 0.12, o + 0.12, WOOD, S.plain, true, true); f.box(-0.13, 0.13, y, r - 0.3, o - 0.1, o + 0.1, WOOD, S.plain, false, true);
     for (const s of [-1, 1]) { const q: [number, number][] = [[0, r - 0.62], [x, r - x * k - 0.62], [x, r - x * k - 0.24], [0, r - 0.24]]; f.slab(s > 0 ? q : (q.map(([a, c]) => [-a, c]) as [number, number][]).reverse(), o - 0.1, o + 0.1, WOOD, S.plain, true); }
   }
+  // Crossed timber ridge beams projecting past both gable peaks (signature silhouette in exterior photo)
+  for (const [o, r] of [[N - 0.45, 7.82], [SO + 0.45, 10.42]]) {
+    f.box(-0.14, 0.14, r - 0.16, r + 0.20, o - 0.65, o + 0.65, WOOD, S.plain, true, true);
+  }
+  // Galvanized steel waterside deck railings & concrete ADA ramp on the north/lakeside edge
+  for (const x of [-6.8, -4.5, -2.2, 0.0, 2.2, 4.5, 6.8]) {
+    f.post(x, N + 0.45, 0.06, 1.05, 0.04, 0.04, STEEL, S.plain, 4);
+  }
+  f.box(-6.9, 6.9, 0.96, 1.04, N + 0.41, N + 0.49, STEEL, S.plain, true, true);
+  f.box(-6.9, 6.9, 0.52, 0.58, N + 0.41, N + 0.49, STEEL, S.plain, true, true);
   boatRampAndDock(m, ox, oz, base);
 }
 

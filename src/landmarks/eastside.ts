@@ -595,3 +595,196 @@ export function buildCityHall(m: Mesher, b: Building, ox: number, oz: number, ba
     });
   });
 }
+
+/** United States Post Office – Blackfoot Main (165 W Pacific St, osm-w448205176): 1936 PWA Moderne buff-tan brick, 5-bay pilaster colonnade, concrete entry steps with bronze lamp standards & white flagpole. */
+export function buildPostOffice(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BUFF = '#d4c19a';
+  const STONE = '#ddd6c6';
+  const SPANDREL = '#6b6456';
+  const DARK = '#2e3134';
+  const WHITE = '#f4f3ee';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BUFF, overhang: 0 });
+  // Match actual building eave height (avoid floating parapet above stepped 8.0m rear wing)
+  const hFront = Math.min(9.6, b.h - 0.5);
+  const dirs: [number, number][] = [[0.64, -0.77], [-0.64, 0.77], [0.77, 0.64], [-0.77, -0.64]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 8, (f, fac, L) => {
+      f.box(-0.04, L + 0.04, -0.35, 1.05, 0.02, 0.16, STONE, S.stucco);
+
+      if (dIdx === 1 && L > 14) {
+        const mid = L * 0.5;
+        // Stepped Art Deco parapet cornice flush on the main front facade
+        f.box(-0.05, L + 0.05, hFront - 0.35, hFront + 0.14, -0.12, 0.24, STONE, S.stucco, true, true);
+        f.box(mid - 8.4, mid + 8.4, hFront - 0.05, hFront + 0.55, -0.1, 0.26, BUFF, S.brick, true, true);
+        f.box(mid - 8.5, mid + 8.5, hFront + 0.48, hFront + 0.70, -0.12, 0.30, STONE, S.stucco, true, true);
+        // 5-bay classical pilaster colonnade framing tall 2-story multi-pane windows
+        const bayW = Math.min(3.05, (L - 5.2) / 5);
+        for (let i = 0; i <= 5; i++) {
+          const px = mid - 2.5 * bayW + i * bayW;
+          f.box(px - 0.26, px + 0.26, 1.05, hFront - 1.05, 0.04, 0.30, BUFF, S.brick);
+        }
+        for (let i = 0; i < 5; i++) {
+          const bx = mid - 2 * bayW + i * bayW;
+          fac.win([[bx - 0.82, bx + 0.82]], 5.25, 7.45, STONE);
+          f.box(bx - 0.86, bx + 0.86, 4.2, 5.15, 0.03, 0.16, SPANDREL, S.plain);
+          if (i === 2) {
+            fac.shop(bx - 0.98, bx + 0.98, 0.95, 4.0, DARK);
+          } else {
+            fac.win([[bx - 0.82, bx + 0.82]], 1.45, 4.05, STONE);
+          }
+        }
+        // Wide pale concrete front entry steps + twin dark bronze pedestal lamps
+        f.box(mid - 3.9, mid + 3.9, -0.2, 0.92, 0.05, 1.45, STONE, S.stucco, false, true);
+        f.box(mid - 3.9, mid + 3.9, -0.2, 0.52, 1.45, 2.2, STONE, S.stucco, false, true);
+        f.box(mid - 3.9, mid + 3.9, -0.2, 0.22, 2.2, 2.85, STONE, S.stucco, false, true);
+        for (const lx of [mid - 2.2, mid + 2.2]) {
+          f.box(lx - 0.13, lx + 0.13, 0.92, 3.35, 0.8, 1.06, DARK, S.plain);
+          f.box(lx - 0.21, lx + 0.21, 3.35, 3.72, 0.72, 1.14, '#f0e4be', S.plain, true, true);
+        }
+        // Tall white flagpole on the left lawn
+        f.box(1.1, 1.26, -0.2, 11.2, 3.0, 3.16, WHITE, S.plain);
+      } else if (L > 10) {
+        const n = Math.max(2, Math.round((L - 4) / 4.4));
+        winRow(fac, 2.2, L - 2.2, 4.9, 6.8, n, 1.4, STONE);
+        winRow(fac, 2.2, L - 2.2, 1.5, 3.7, n, 1.4, STONE);
+      }
+    });
+  });
+}
+
+/** Bingham Memorial Hospital (98 Poplar St, osm-w1093146976): warm pale stucco wings, bright teal-turquoise ribbed metal fascia canopies, terracotta-red brick entrance tower with arched limestone header & teal atrium skylight. */
+export function buildBinghamHospital(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const STUCCO = '#ded8cc';
+  const BRICK = '#b8634e';
+  const TEAL = '#1a9b96';
+  const STONE = '#e8e4da';
+  const DARK = '#243038';
+  const WHITE = '#f4f3ee';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: STUCCO, overhang: 0 });
+  const h = 7.4; // main hospital perimeter fascia height
+  const dirs: [number, number][] = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 12, (f, fac, L) => {
+      // Signature bright teal ribbed standing-seam metal fascia canopy wrapping the hospital wings
+      f.box(-0.05, L + 0.05, 3.75, 5.15, 0.05, 1.25, TEAL, S.ribbed, true, true);
+
+      if (dIdx === 0 && L > 35) {
+        const mid = L * 0.5;
+        // Projecting terracotta-red brick main entrance tower facing Poplar St
+        f.box(mid - 5.2, mid + 5.2, -0.35, h + 1.1, 0.08, 2.75, BRICK, S.brick, false, true);
+        f.box(mid - 5.35, mid + 5.35, h + 0.98, h + 1.28, 0.04, 2.88, STONE, S.stucco, true, true);
+        // Pale limestone arched sign header panel + teal-framed upper clerestory window
+        f.box(mid - 4.1, mid + 4.1, 5.85, 7.15, 2.74, 2.94, STONE, S.stucco, true, true);
+        f.box(mid - 1.9, mid + 1.9, 7.15, 7.75, 2.74, 2.94, STONE, S.stucco, true, true);
+        f.quad(mid - 2.35, mid + 2.35, 4.05, 5.55, 2.78, rgb(DARK), S.window);
+        f.box(mid - 2.45, mid + 2.45, 3.95, 5.65, 2.70, 2.77, TEAL, S.plain);
+        fac.shop(mid - 2.4, mid + 2.4, 0.08, 3.55, TEAL);
+        // Translucent teal-framed atrium skylight rising behind the brick entrance tower
+        f.box(mid - 6.4, mid + 6.4, h + 0.5, h + 2.4, -3.2, 0.1, '#79b8b4', S.window, true, true);
+        f.box(mid - 6.5, mid + 6.5, h + 2.25, h + 2.5, -3.25, 0.15, TEAL, S.plain, true, true);
+        // Glazed curtain-wall ground-floor wings beneath teal canopy
+        for (const [w0, w1] of [[2.0, mid - 6.0], [mid + 6.0, L - 2.0]]) {
+          if (w1 - w0 < 3.0) continue;
+          const n = Math.max(2, Math.round((w1 - w0) / 4.2));
+          winRow(fac, w0, w1, 0.9, 3.45, n, 2.4, DARK);
+        }
+        // Twin white flagpoles out front
+        for (const fx of [mid - 7.8, mid - 6.2]) {
+          f.box(fx - 0.07, fx + 0.07, -0.2, 10.6, 3.5, 3.64, WHITE, S.plain);
+        }
+      } else if (L > 12) {
+        const n = Math.max(2, Math.round((L - 4) / 4.8));
+        winRow(fac, 2.0, L - 2.0, 1.1, 3.4, n, 2.1, DARK);
+      }
+    });
+  });
+}
+
+/** Blackfoot Performing Arts Center (870 S Fisher Ave, osm-w120480128): warm tan-buff split-face block, limestone cornice bands, and evergreen-teal gabled colonnade entry canopies with arched fanlights. */
+export function buildBPAC(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const TAN = '#c5ae90';
+  const STONE = '#dbd4c6';
+  const GREEN = '#2c5d54';
+  const DARK = '#243038';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: TAN, overhang: 0 });
+  const hLobby = 4.95; // measured front lobby eave height (fly tower rises behind in lidar roof)
+  const fDir: [number, number] = [-0.74, -0.68];
+  const rDir: [number, number] = [-fDir[1], fDir[0]];
+  const dirs: [number, number][] = [fDir, [-fDir[0], -fDir[1]], rDir, [-rDir[0], -rDir[1]]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 10, (f, fac, L) => {
+      // Limestone plinth & flush lobby cornice band (never floats above 6.5m lobby eave)
+      f.box(-0.03, L + 0.03, -0.35, 0.68, 0.02, 0.14, STONE, S.stucco);
+      f.box(-0.04, L + 0.04, hLobby - 0.32, hLobby + 0.08, -0.1, 0.2, STONE, S.stucco, true, true);
+
+      if ((dIdx === 0 || dIdx === 2) && L > 11) {
+        const mid = L * 0.5;
+        const greenC = rgb(GREEN), stoneC = rgb(STONE);
+        // Covered colonnade fascia & pale round columns
+        const span = Math.min(L * 0.44, 6.2);
+        f.box(mid - span, mid + span, 3.35, 3.95, 0.05, 2.25, STONE, S.stucco, true, true);
+        const nCol = Math.max(3, Math.round((span * 2) / 3.2));
+        for (let i = 0; i <= nCol; i++) {
+          const cx = mid - span + 0.6 + (i * (span * 2 - 1.2)) / nCol;
+          f.post(cx, 1.95, 0, 3.38, 0.2, 0.2, STONE, S.stucco, 8);
+        }
+        // Signature projecting evergreen-teal pitched entry gable with arched fanlight glass
+        const wG = Math.min(3.6, span * 0.72), yEave = 4.25, yPeak = 5.65, o0 = 0.05, o1 = 2.75;
+        f.box(mid - wG + 0.25, mid + wG - 0.25, 3.35, yEave, 0.06, o1 - 0.12, STONE, S.stucco, false, true);
+        m.poly([f.p(mid - wG, yEave, o0), f.p(mid - wG, yEave, o1), f.p(mid, yPeak, o1), f.p(mid, yPeak, o0)], greenC, S.ribbed);
+        m.poly([f.p(mid, yPeak, o0), f.p(mid, yPeak, o1), f.p(mid + wG, yEave, o1), f.p(mid + wG, yEave, o0)], greenC, S.ribbed);
+        m.poly([f.p(mid - wG + 0.18, yEave, o1 - 0.12), f.p(mid + wG - 0.18, yEave, o1 - 0.12), f.p(mid, yPeak - 0.12, o1 - 0.12)], stoneC, S.stucco);
+        f.quad(mid - 1.5, mid + 1.5, 3.45, 4.2, o1 - 0.08, rgb(DARK), S.window);
+        fac.shop(mid - 2.2, mid + 2.2, 0.08, 3.25, DARK);
+      }
+    });
+  });
+}
+
+/** Donald D. Stalker Elementary School (991 W Center St, osm-w1579470837): mid-century blonde/buff brick, flat white entry canopy, crisp silver-white aluminum sun-louver window fins & front flagpole. */
+export function buildStalkerElem(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BRICK = '#ccb58e';
+  const STONE = '#ddd9ce';
+  const LOUVER = '#dfe3e6';
+  const DARK = '#2b3238';
+  const WHITE = '#f4f3ee';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BRICK, overhang: 0 });
+  const hWing = 7.45; // flush with the 2-story front classroom wing roofline
+  const dirs: [number, number][] = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 8, (f, fac, L) => {
+      f.box(-0.04, L + 0.04, hWing - 0.25, hWing + 0.10, -0.12, 0.20, STONE, S.plain, true, true);
+      f.box(-0.03, L + 0.03, -0.35, 0.55, 0.02, 0.14, STONE, S.stucco);
+
+      if (dIdx === 0 && L > 16) {
+        const mid = L * 0.5;
+        // Flat cantilevered white entry canopy over recessed glazed vestibule
+        f.box(mid - 4.6, mid + 4.6, 3.05, 3.38, 0.05, 2.15, WHITE, S.plain, true, true);
+        fac.shop(mid - 3.4, mid + 3.4, 0.08, 3.0, DARK);
+        // Classroom ribbon windows with signature horizontal aluminum sun-louver fins above
+        for (const [w0, w1] of [[1.4, mid - 5.4], [mid + 5.4, L - 1.4]]) {
+          if (w1 - w0 < 2.6) continue;
+          const n = Math.max(2, Math.round((w1 - w0) / 3.4));
+          winRow(fac, w0, w1, 1.25, 3.55, n, 2.3, DARK);
+          f.box(w0, w1, 3.55, 4.35, 0.05, 0.52, LOUVER, S.ribbed, true, true);
+          winRow(fac, w0, w1, 4.75, 6.45, n, 2.3, DARK);
+          f.box(w0, w1, 6.45, 7.15, 0.05, 0.52, LOUVER, S.ribbed, true, true);
+        }
+        // Tall white school flagpole in front of the entry plaza
+        f.box(mid - 5.2, mid - 5.05, -0.2, 9.8, 3.4, 3.55, WHITE, S.plain);
+      } else if (L > 10) {
+        const n = Math.max(2, Math.round((L - 4) / 3.8));
+        winRow(fac, 2.0, L - 2.0, 1.35, 3.55, n, 2.0, DARK);
+        f.box(2.0, L - 2.0, 3.55, 4.25, 0.05, 0.45, LOUVER, S.ribbed, true, true);
+      }
+    });
+  });
+}
