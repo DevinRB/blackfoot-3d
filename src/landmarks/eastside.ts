@@ -422,7 +422,7 @@ export function buildAceHardware(m: Mesher, b: Building, ox: number, oz: number,
   dirs.forEach((dir, dIdx) => {
     dressEdges(m, b, ox, oz, base, dir, 1, 12, (f, fac, L) => {
       // Continuous crimson-red parapet coping band along roofline
-      f.box(-0.08, L + 0.08, h - 0.28, h + 0.14, -0.15, 0.24, RED, S.plain, true, true);
+      f.box(0, L, h - 0.26, h + 0.12, -0.08, 0.16, RED, S.plain, true, true);
 
       if (dIdx === 0 && L > 28) {
         // Tall pitched central gable entrance tower rising cleanly above the storefront roofline
@@ -453,7 +453,89 @@ export function buildAceHardware(m: Mesher, b: Building, ox: number, oz: number,
             f.box(sx0, sx1, 3.05, 3.85, 0.05, 1.35, col, S.plain, true);
           }
         }
+        // Neat stacked outdoor garden-center pallets along the right apron
+        const palColors = ['#d8d4ca', '#a86e54', '#5b6672', '#c8b698'];
+        for (let i = 0; i < 4; i++) {
+          const px0 = x1 + 2.2 + i * 2.55;
+          if (px0 + 1.8 > L - 1.0) break;
+          f.box(px0, px0 + 1.65, 0.0, 0.16, 0.8, 2.05, '#9e8466', S.batten);
+          f.box(px0 + 0.06, px0 + 1.59, 0.16, 1.05 + (i % 2) * 0.22, 0.86, 1.98, palColors[i % palColors.length], S.stucco);
+        }
       }
     });
   });
+}
+
+/** Southeast Idaho neighborhood chapel/meetinghouse: warm red-tan brick, pale stone plinth, tall narrow chapel windows, white-columned entry portico & slender tapered white steeple. */
+export function buildChapel(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BRICK = '#a26854';
+  const STONE = '#dedad0';
+  const WHITE = '#f4f2ec';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BRICK, overhang: 0.35 });
+  const eave = Math.min(5.2, Math.max(3.8, b.h * 0.56));
+  const fDir: [number, number] = b.front ?? [1, 0];
+
+  // Dress major exterior walls with pale stone plinth, tall narrow chapel windows & white-columned entry portico
+  const allE = edges(b);
+  let entryIdx = -1, bestL = 0;
+  allE.forEach((w, idx) => {
+    if (w.n[0] * fDir[0] + w.n[1] * fDir[1] > 0.75 && w.L > bestL) {
+      bestL = w.L;
+      entryIdx = idx;
+    }
+  });
+
+  allE.forEach((w, idx) => {
+    if (w.L < 5.0) return;
+    const e: [number, number] = [(w.right[0] - w.left[0]) / w.L, (w.right[1] - w.left[1]) / w.L];
+    const f = new Frame(m, [w.left[0] - ox, b.y - base, w.left[1] - oz], e, w.n);
+    const fac = new Facade(f);
+    const L = w.L;
+    f.box(0, L, -0.35, 0.68, 0.03, 0.16, STONE, S.stucco);
+
+    if (idx === entryIdx && L > 12) {
+      // Projecting white-columned covered entry portico facing the street
+      const mid = L * 0.5;
+      f.box(mid - 3.6, mid + 3.6, 3.15, 3.65, 0.04, 2.35, WHITE, S.plain, true, true);
+      for (const dx of [-3.2, -1.6, 1.6, 3.2]) {
+        f.box(mid + dx - 0.16, mid + dx + 0.16, 0, 3.15, 1.95, 2.25, WHITE, S.plain);
+      }
+      fac.shop(mid - 1.5, mid + 1.5, 0.08, 2.85, WHITE);
+      for (const [w0, w1] of [[1.8, mid - 4.4], [mid + 4.4, L - 1.8]]) {
+        if (w1 - w0 < 2.4) continue;
+        const n = Math.max(1, Math.round((w1 - w0) / 3.4));
+        winRow(fac, w0, w1, 1.05, Math.min(3.55, eave - 0.45), n, 1.35, WHITE, STONE);
+      }
+    } else if (L > 9) {
+      const n = Math.max(2, Math.round((L - 4) / 4.2));
+      winRow(fac, 2.0, L - 2.0, 1.05, Math.min(3.55, eave - 0.45), n, 1.5, WHITE, STONE);
+    }
+  });
+
+  // Graceful tapered white chapel spire/steeple rising above the center roofline
+  const cx = b.ring.reduce((s, p) => s + p[0], 0) / b.ring.length - ox;
+  const cz = b.ring.reduce((s, p) => s + p[1], 0) / b.ring.length - oz;
+  const Y = b.y - base;
+  const baseY = Y + b.h - 1.2;
+  const whiteC = rgb(WHITE);
+  const quadBox = (r: number, y0: number, y1: number) => {
+    const pts = [[-r, -r], [r, -r], [r, r], [-r, r]];
+    for (let i = 0; i < 4; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % 4];
+      m.poly([[cx + ax, y0, cz + az], [cx + bx, y0, cz + bz], [cx + bx, y1, cz + bz], [cx + ax, y1, cz + az]], whiteC, S.plain);
+    }
+  };
+  quadBox(1.05, baseY, baseY + 1.5); // square white belfry base
+  // Tapered octagonal spire rising cleanly within landmark height envelope
+  const spireTop = Y + b.h + 4.5;
+  const sR = 0.82;
+  for (let i = 0; i < 8; i++) {
+    const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2;
+    m.poly([
+      [cx + Math.cos(a0) * sR, baseY + 1.5, cz + Math.sin(a0) * sR],
+      [cx + Math.cos(a1) * sR, baseY + 1.5, cz + Math.sin(a1) * sR],
+      [cx, spireTop, cz],
+    ], whiteC, S.plain);
+  }
 }

@@ -1,5 +1,13 @@
 # Progress
 
+## 23 December 2026: Galvanized silver street-sign masts, 4 Blackfoot neighborhood chapels (49 handmade total), S Spruce polish & 4 more east-side homes (55 total)
+
+- **Galvanized silver-gray street-sign posts & overhead mast arms (`src/layers/props.ts`)**: Fixed the post UV slice to sit strictly inside cell 0 (`v = 0.975..0.992`, `#9aa0a6`) after doubling the atlas height to `2048 px`, eliminating the green tint on sign posts and overhead arterial mast arms so they match the galvanized street lights beside them.
+- **4 handmade Blackfoot neighborhood chapels (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added `buildChapel` for 4 named meetinghouses across Clifford St, Teton Rd, Highland Dr, and N 380 W (`osm-w591894496`, `osm-w591894501`, `osm-w369719252`, `osm-w1380042125` — **49 handmade landmarks** total) with warm red-tan brick, pale stone plinth, white-columned covered entry portico, tall narrow white-trimmed chapel windows, and tapered white steeples.
+- **S Spruce St hardware storefront polish (`src/landmarks/eastside.ts`)**: Tightened the crimson roof fascia flush to the storefront corners and added neat stacked outdoor garden-center pallets along the right apron.
+- **4 more verified east-side homes (`data/photo-details.json`)**: Added verified brick and metal-siding/metal-roof exterior records across E Walker St, Rich Ln, and S Shilling Ave (`osm-w1459605995`, `osm-w1459598212`, `osm-w1459606000`, `ms-66774672-a77c`), bringing `data/photo-details.json` to **55 verified buildings** (strictly anonymous IDs).
+- **Budgets (`types`, `build`, `test`, `budgets`, `smoke` — 100% pass)**: `low` 77 draws / 316.0k tris / 93 MB; `medium` 112 draws / 481.6k tris / 109 MB; `high` 116 draws / 482.2k tris / 134 MB (~17.8k headroom below 500k); `4.82 MB` first download; `1.06 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 23 December 2026: 360° Hawker rotunda wrap, overhead arterial street signs, Ace Hardware & 6 more east-side homes (51 total)
 
 - **360° Hawker Funeral Home rotunda wrap (`src/landmarks/eastside.ts`)**: Switched from 4-cardinal edge filtering to a full 360° loop over every exterior edge of the rotunda footprint so the crisp white stone plinth, continuous classical white cornice, corner brick pilasters, 2-story chapel windows, decorative medallions, and upper oval frieze dormers wrap seamlessly across all 18 curved facets with zero bare diagonal brick gaps.

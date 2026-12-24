@@ -1006,6 +1006,32 @@
       "finish": "siding",
       "roof": "#5e5c5a",
       "note": "asphalt shingle roof"
+    },
+    "osm-w1459605995": {
+      "source": "street photo",
+      "wall": "#9e614e",
+      "finish": "brick",
+      "note": "full brick exterior"
+    },
+    "osm-w1459598212": {
+      "source": "street photo",
+      "wall": "#9a5d4b",
+      "finish": "brick",
+      "roof": "#5c5a58",
+      "note": "brick exterior, asphalt shingle roof"
+    },
+    "osm-w1459606000": {
+      "source": "street photo",
+      "wall": "#965a48",
+      "finish": "brick",
+      "note": "brick exterior"
+    },
+    "ms-66774672-a77c": {
+      "source": "street photo",
+      "wall": "#c4c8cc",
+      "finish": "metal",
+      "roof": "#7e868e",
+      "note": "metal siding and metal roof"
     }
   },
   "clearTrees": []
