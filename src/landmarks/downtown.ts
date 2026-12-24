@@ -17,7 +17,7 @@ const { brick, stucco, ribbed, ashlar, cobble, siding, block, plain, shingle } =
 // PHOTO: each real mural: which wall, left edge, width, height and main colours. Keep our own original art, do not copy the real one
 // PHOTO: 105 NW Main side wall and the wall across the street (pharmacy and saloon murals)
 // PHOTO: Judicial Ave mural by the salon: the place used here is a guess
-// PHOTO: City Hall, 157 N Broadway: front and mural. No model yet, only the data shape
+// City Hall & Public Library (157 N Broadway, osm-w448205395) is now handmade in eastside.ts.
 
 export const DOWNTOWN: Record<string, Front> = {
   // ---- the long block on Main Street, from the corner bank to the Judicial Street corner ----

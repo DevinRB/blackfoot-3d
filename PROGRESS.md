@@ -1,5 +1,12 @@
 # Progress
 
+## 23 December 2026: Blackfoot City Hall & Public Library (50 handmade landmarks), front-sited chapel steeples & 3 more east-side homes (58 total)
+
+- **Blackfoot City Hall & Public Library (`osm-w448205395`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`, `src/landmarks/downtown.ts`)**: Built handmade exterior from verified 157 N Broadway St photo (**50 handmade landmarks** total, clearing the `PHOTO: City Hall` backlog mark) with warm gray-tan 2-story stucco wings, rhythmic dark vertical windows, projecting cream-sand entry pavilion, terracotta-tan arched fanlight surround & dark lunette glass over glazed double doors, red-brown brick monument sign wall with concrete cap, and tall white flagpole.
+- **Front-sited chapel steeples (`src/landmarks/eastside.ts`)**: Moved the tapered white belfry and spire forward (`frontReach * 0.48`) toward the street-facing chapel gable on all 4 Blackfoot neighborhood chapels (`osm-w591894496`, `osm-w591894501`, `osm-w369719252`, `osm-w1380042125`) so the white steeple pops cleanly above the front roofline while staying within `landmarks.test.ts` height bounds.
+- **3 more verified east-side homes (`data/photo-details.json`)**: Added verified brick and metal-siding exterior records along E Walker St and Rich Ln (`osm-w1459605982`, `osm-w1459606035`, `osm-w1093146448`), bringing `data/photo-details.json` to **58 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 316.0k tris / 93 MB; `medium` 112 draws / 481.9k tris / 109 MB; `high` 116 draws / 482.5k tris / 134 MB (~17.5k headroom below 500k); `4.83 MB` first download; `1.06 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 23 December 2026: Galvanized silver street-sign masts, 4 Blackfoot neighborhood chapels (49 handmade total), S Spruce polish & 4 more east-side homes (55 total)
 
 - **Galvanized silver-gray street-sign posts & overhead mast arms (`src/layers/props.ts`)**: Fixed the post UV slice to sit strictly inside cell 0 (`v = 0.975..0.992`, `#9aa0a6`) after doubling the atlas height to `2048 px`, eliminating the green tint on sign posts and overhead arterial mast arms so they match the galvanized street lights beside them.
