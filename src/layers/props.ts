@@ -153,7 +153,7 @@ export class SignLayer implements Layer {
   constructor(private scene: THREE.Scene, private world: World, aniso: number) {
     this.cv.width = ATLAS.w; this.cv.height = ATLAS.h;
     this.cx = this.cv.getContext('2d')!;
-    this.cx.fillStyle = '#8b8f92'; this.cx.fillRect(0, 0, ATLAS.w, ATLAS.h);
+    this.cx.fillStyle = '#9aa0a6'; this.cx.fillRect(0, 0, ATLAS.w, ATLAS.h);
     this.tex = new THREE.CanvasTexture(this.cv);
     this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = Math.max(4, aniso);
     this.mat = new THREE.MeshLambertMaterial({ map: this.tex, emissiveMap: this.tex, emissive: 0x626262 });
@@ -193,7 +193,7 @@ export class SignLayer implements Layer {
       P.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) N.push(...n);
       T.push(uv[0], uv[1], uv[2], uv[1], uv[2], uv[3], uv[0], uv[3]); I.push(s, s + 1, s + 2, s, s + 2, s + 3);
     };
-    const grey = [0.01, 0.95, 0.02, 0.96];
+    const grey = [0.01, 0.975, 0.04, 0.992]; // strictly inside cell 0 (galvanized silver-gray)
     this.names.set(u.key, u.js.s.flatMap((s: any) => s.n.map((q: any) => q[0])));
     for (const s of u.js.s) {
       const [x, z] = s.p, y = this.world.ground(x, z), w = 0.035;
