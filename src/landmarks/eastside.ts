@@ -704,44 +704,39 @@ export function buildBinghamHospital(m: Mesher, b: Building, ox: number, oz: num
   });
 }
 
-/** Blackfoot Performing Arts Center (870 S Fisher Ave, osm-w120480128): warm tan-buff split-face block, limestone cornice bands, and evergreen-teal gabled colonnade entry canopies with arched fanlights. */
-export function buildBPAC(m: Mesher, b: Building, ox: number, oz: number, base: number) {
-  const TAN = '#c5ae90';
-  const STONE = '#dbd4c6';
-  const GREEN = '#2c5d54';
+/** Blackfoot Municipal Swimming Pool (osm-w120480128): warm red-brown running-bond brick, pale concrete coping & plinth, recessed white-framed glazed entry & natatorium clerestory windows from exterior photos. */
+export function buildMunicipalPool(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BRICK = '#8f5748';
+  const STONE = '#d8d3c8';
+  const WHITE = '#f2f1ec';
   const DARK = '#243038';
 
-  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: TAN, overhang: 0 });
-  const hLobby = 4.95; // measured front lobby eave height (fly tower rises behind in lidar roof)
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.brick, colour: BRICK, overhang: 0 });
+  const h = 4.95; // measured perimeter natatorium wall height
   const fDir: [number, number] = [-0.74, -0.68];
   const rDir: [number, number] = [-fDir[1], fDir[0]];
   const dirs: [number, number][] = [fDir, [-fDir[0], -fDir[1]], rDir, [-rDir[0], -rDir[1]]];
 
   dirs.forEach((dir, dIdx) => {
     dressEdges(m, b, ox, oz, base, dir, 2, 10, (f, fac, L) => {
-      // Limestone plinth & flush lobby cornice band (never floats above 6.5m lobby eave)
-      f.box(-0.03, L + 0.03, -0.35, 0.68, 0.02, 0.14, STONE, S.stucco);
-      f.box(-0.04, L + 0.04, hLobby - 0.32, hLobby + 0.08, -0.1, 0.2, STONE, S.stucco, true, true);
+      // Pale concrete plinth & flush roof parapet coping
+      f.box(-0.03, L + 0.03, -0.35, 0.52, 0.02, 0.14, STONE, S.stucco);
+      f.box(-0.04, L + 0.04, h - 0.24, h + 0.10, -0.1, 0.22, STONE, S.stucco, true, true);
 
       if ((dIdx === 0 || dIdx === 2) && L > 11) {
         const mid = L * 0.5;
-        const greenC = rgb(GREEN), stoneC = rgb(STONE);
-        // Covered colonnade fascia & pale round columns
-        const span = Math.min(L * 0.44, 6.2);
-        f.box(mid - span, mid + span, 3.35, 3.95, 0.05, 2.25, STONE, S.stucco, true, true);
-        const nCol = Math.max(3, Math.round((span * 2) / 3.2));
-        for (let i = 0; i <= nCol; i++) {
-          const cx = mid - span + 0.6 + (i * (span * 2 - 1.2)) / nCol;
-          f.post(cx, 1.95, 0, 3.38, 0.2, 0.2, STONE, S.stucco, 8);
+        // Recessed white-framed glazed pool entrance + brushed-metal title band
+        fac.shop(mid - 1.8, mid + 1.8, 0.08, 2.75, WHITE);
+        f.box(mid - 4.6, mid - 2.1, 2.15, 2.85, 0.04, 0.14, '#cfd3d6', S.plain);
+        // Natatorium high clerestory windows along the brick facade
+        for (const [w0, w1] of [[1.4, mid - 4.9], [mid + 2.5, L - 1.4]]) {
+          if (w1 - w0 < 2.2) continue;
+          const n = Math.max(1, Math.round((w1 - w0) / 3.2));
+          winRow(fac, w0, w1, 3.15, 4.35, n, 1.0, WHITE);
         }
-        // Signature projecting evergreen-teal pitched entry gable with arched fanlight glass
-        const wG = Math.min(3.6, span * 0.72), yEave = 4.25, yPeak = 5.65, o0 = 0.05, o1 = 2.75;
-        f.box(mid - wG + 0.25, mid + wG - 0.25, 3.35, yEave, 0.06, o1 - 0.12, STONE, S.stucco, false, true);
-        m.poly([f.p(mid - wG, yEave, o0), f.p(mid - wG, yEave, o1), f.p(mid, yPeak, o1), f.p(mid, yPeak, o0)], greenC, S.ribbed);
-        m.poly([f.p(mid, yPeak, o0), f.p(mid, yPeak, o1), f.p(mid + wG, yEave, o1), f.p(mid + wG, yEave, o0)], greenC, S.ribbed);
-        m.poly([f.p(mid - wG + 0.18, yEave, o1 - 0.12), f.p(mid + wG - 0.18, yEave, o1 - 0.12), f.p(mid, yPeak - 0.12, o1 - 0.12)], stoneC, S.stucco);
-        f.quad(mid - 1.5, mid + 1.5, 3.45, 4.2, o1 - 0.08, rgb(DARK), S.window);
-        fac.shop(mid - 2.2, mid + 2.2, 0.08, 3.25, DARK);
+      } else if (L > 10) {
+        const n = Math.max(2, Math.round((L - 4) / 3.8));
+        winRow(fac, 2.0, L - 2.0, 3.15, 4.35, n, 1.2, DARK);
       }
     });
   });
@@ -865,6 +860,50 @@ export function buildFireStation(m: Mesher, b: Building, ox: number, oz: number,
       } else if (L > 10) {
         const n = Math.max(2, Math.round((L - 4) / 5.0));
         winRow(fac, 2.0, L - 2.0, 1.45, 2.65, n, 2.0, WHITE);
+      }
+    });
+  });
+}
+
+/** Kesler's Market (201 N Meridian St, osm-w1417631606): classic mid-century Blackfoot grocery store with cream stucco facade, full-width cantilevered shopping canopy, glazed storefront & iconic retro blue/red/yellow pole marquee sign (original geometric art, no copied logos). */
+export function buildKeslersMarket(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const CREAM = '#ded8ca';
+  const TRIM = '#4a4e52';
+  const BLUE = '#2b78b8';
+  const RED = '#b6342c';
+  const YELLOW = '#e6d8a6';
+  const WHITE = '#f4f3ee';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: CREAM, overhang: 0.35 });
+  const dirs: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 12, (f, fac, L) => {
+      if (dIdx === 0 && L > 28) {
+        const mid = L * 0.5;
+        // Full-width cantilevered grocery shopping canopy with dark fascia & slim steel columns
+        f.box(1.5, L - 1.5, 3.15, 3.65, 0.05, 2.85, TRIM, S.plain, true, true);
+        f.box(1.5, L - 1.5, 3.55, 3.72, 2.75, 2.92, WHITE, S.plain, true, true);
+        const nCol = 6;
+        for (let i = 0; i <= nCol; i++) {
+          const cx = 2.4 + (i * (L - 4.8)) / nCol;
+          f.post(cx, 2.55, 0, 3.15, 0.11, 0.11, WHITE, S.plain, 6);
+        }
+        // Wide glazed storefront windows & central sliding glass grocery doors
+        fac.shop(mid - 3.6, mid + 3.6, 0.08, 2.85, TRIM);
+        for (const [w0, w1] of [[3.2, mid - 5.2], [mid + 5.2, L - 3.2]]) {
+          const n = Math.max(2, Math.round((w1 - w0) / 4.2));
+          winRow(fac, w0, w1, 0.85, 2.85, n, 1.4, TRIM);
+        }
+        // Iconic retro blue, red & cream-yellow pole marquee sign out on the parking-lot apron (stylized geometric tribute)
+        const sx = L - 5.2, so = 7.4;
+        f.post(sx - 1.2, so, -0.2, 5.4, 0.14, 0.14, '#9aa0a6', S.plain, 6);
+        f.post(sx + 1.2, so, -0.2, 5.4, 0.14, 0.14, '#9aa0a6', S.plain, 6);
+        f.box(sx - 2.6, sx + 2.6, 5.2, 7.2, so - 0.24, so + 0.24, BLUE, S.plain, true, true);
+        f.box(sx - 1.7, sx + 1.7, 7.2, 7.95, so - 0.20, so + 0.20, RED, S.plain, true, true);
+        f.box(sx - 2.35, sx + 2.35, 5.5, 6.45, so - 0.28, so + 0.28, YELLOW, S.plain, true, true);
+      } else if (L > 16) {
+        f.box(-0.04, L + 0.04, -0.3, 0.55, 0.02, 0.12, '#b6b0a4', S.stucco);
       }
     });
   });

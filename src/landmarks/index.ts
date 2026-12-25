@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildBPAC, buildStalkerElem, buildSeniorCenter, buildFireStation } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -37,10 +37,11 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w448205395': { note: 'Blackfoot City Hall & Public Library (157 N Broadway). Cream-sand stucco, terracotta arched fanlight entry pavilion, brick monument sign & flagpole from photos', build: buildCityHall },
   'osm-w448205176': { note: 'United States Post Office – Blackfoot Main (165 W Pacific). 1936 PWA Moderne buff-tan brick, 5-bay colonnade, entry steps & bronze lamps from photos', build: buildPostOffice },
   'osm-w1093146976': { note: 'Bingham Memorial Hospital (98 Poplar). Pale stucco wings, teal ribbed metal canopies, red-brick entrance tower & teal atrium skylight from photos', build: buildBinghamHospital },
-  'osm-w120480128': { note: 'Blackfoot Performing Arts Center (870 S Fisher). Tan split-face block, limestone cornices & twin evergreen-teal gabled colonnade entries from photos', build: buildBPAC },
+  'osm-w120480128': { note: 'Blackfoot Municipal Swimming Pool. Red-brown running-bond brick, concrete coping, glazed entry & natatorium clerestory windows from photos', build: buildMunicipalPool },
   'osm-w1579470837': { note: 'Donald D. Stalker Elementary (991 W Center). Mid-century buff brick, cantilevered white entry canopy, horizontal aluminum sun-louver fins & flagpole from photos', build: buildStalkerElem },
   'osm-w369590785': { note: 'Bingham County Senior Citizens Center (20 E Pacific). Cream lap siding, cedar entry accent, hip roof, glazed entry & flagpole from photos', build: buildSeniorCenter },
   'ms-84eefbd4-c69f': { note: 'Blackfoot Fire Department Station (225 N Ash). Buff brick, dark ribbed metal fascia, 3 apparatus bay doors, crimson FIRE header & hydrant from photos', build: buildFireStation },
+  'osm-w1417631606': { note: "Kesler's Market (201 N Meridian). Cream stucco grocery storefront, full-width shopping canopy & retro blue/red/yellow pole marquee sign from photos", build: buildKeslersMarket },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };

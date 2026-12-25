@@ -1114,7 +1114,41 @@
       "wall": "#a46a56",
       "finish": "brick",
       "note": "brick exterior"
+    },
+    "ms-7bcd9e65-8c78": {
+      "source": "street photo",
+      "wall": "#d6d1c6",
+      "finish": "siding",
+      "roof": "#5e666c",
+      "note": "lap siding and metal roof"
+    },
+    "ms-3e71fb30-cd6f": {
+      "source": "street photo",
+      "wall": "#d2d0c8",
+      "finish": "siding",
+      "roof": "#60686e",
+      "note": "metal siding and metal roof"
+    },
+    "ms-6d737bbc-95bc": {
+      "source": "street photo",
+      "wall": "#a86e5a",
+      "finish": "brick",
+      "roof": "#5c646a",
+      "note": "brick exterior and metal roof"
+    },
+    "ms-639dcc09-2b05": {
+      "source": "street photo",
+      "wall": "#a66d5a",
+      "finish": "brick",
+      "roof": "#5e666c",
+      "note": "brick and metal siding with metal roof"
     }
   },
-  "clearTrees": []
+  "clearTrees": [
+    [
+      248.5,
+      -175.8,
+      6.8
+    ]
+  ]
 }
