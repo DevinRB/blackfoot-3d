@@ -1,5 +1,13 @@
 # Progress
 
+## 24 December 2026: Kesler's Market (57 handmade total), Municipal Swimming Pool identity fix, clear Fire Station apron & 4 more verified homes (72 total)
+
+- **Fire Station apron tree clearance (`data/photo-details.json`)**: Added `[248.5, -175.8, 6.8]` to `clearTrees`, removing the two lidar-detected trees standing in front of the Blackfoot Fire Department Station (`ms-84eefbd4-c69f`) apparatus bay doors while keeping flanking street trees intact.
+- **Kesler's Market (`201 N Meridian St`, `osm-w1417631606`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added handmade exterior for Blackfoot's iconic neighborhood grocery (**57 handmade landmarks** total) with warm cream stucco, full-width cantilevered charcoal/white shopping canopy on slim white steel columns, wide glazed storefront windows & central sliding double doors, and its retro sky-blue, crimson-red & cream-yellow pole marquee sign (original geometric art, no copied logos).
+- **Blackfoot Municipal Swimming Pool (`osm-w120480128`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Corrected `osm-w120480128` to match its verified OSM identity (`Blackfoot Swimming Pool`) with warm red-brown running-bond brick, pale concrete coping & plinth, recessed white-framed glazed entry, brushed-metal title band, and high natatorium clerestory windows.
+- **4 more verified homes (`data/photo-details.json`)**: Added verified lap/metal siding, brick, and metal-roof exterior records across W Center St, S Meridian St, and N University Ave (`ms-7bcd9e65-8c78`, `ms-3e71fb30-cd6f`, `ms-6d737bbc-95bc`, `ms-639dcc09-2b05`), bringing `data/photo-details.json` to **72 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 316.0k tris / 93 MB; `medium` 112 draws / 482.4k tris / 109 MB; `high` 116 draws / 483.0k tris / 134 MB (~17.0k headroom below 500k); `4.83 MB` first download; `1.07 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 24 December 2026: Cross-tile civic plaza fence cleanup, Senior Center & Fire Station (56 handmade total) & 3 more verified homes (68 total)
 
 - **Cross-tile civic plaza lidar fence cleanup (`src/layers/props.ts`)**: Added cross-tile exclusion zones for the US Post Office (`165 W Pacific`) and City Hall (`157 N Broadway`) plazas in `FenceLayer`, removing stray chain-link and wood lidar hedge segments from the Post Office front lawn.
