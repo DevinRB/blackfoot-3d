@@ -1095,6 +1095,25 @@
       "finish": "siding",
       "roof": "#60686e",
       "note": "metal siding and metal roof"
+    },
+    "ms-4ce46b82-5f95": {
+      "source": "street photo",
+      "wall": "#cfc7ba",
+      "finish": "siding",
+      "note": "wood siding exterior"
+    },
+    "ms-7c16c153-369b": {
+      "source": "street photo",
+      "wall": "#a86e5a",
+      "finish": "brick",
+      "roof": "#5e666c",
+      "note": "brick exterior and metal roof"
+    },
+    "ms-49f4eb59-89db": {
+      "source": "street photo",
+      "wall": "#a46a56",
+      "finish": "brick",
+      "note": "brick exterior"
     }
   },
   "clearTrees": []
