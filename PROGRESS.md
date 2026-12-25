@@ -1,5 +1,13 @@
 # Progress
 
+## 25 December 2026: Downtown bank corner & drive-thru annex (59 handmade total) & 6 more verified homes (78 total)
+
+- **Downtown bank corner (`230 W Bridge St`, `osm-w1377900289`) & drive-thru annex (`45 S Ash St`, `osm-w1377900290`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added handmade exteriors for both structures (**59 handmade landmarks** total) from verified exterior photos:
+  - Main bank building (`osm-w1377900289`): warm tan-buff vertically ribbed concrete masonry, pale concrete plinth, deep cantilevered ribbed flat canopy fascia with dark-bronze coping supported by 6 square masonry columns framing 5 symmetrical bays on W Bridge St (and 3 bays on S Ash St), tall dark-bronze curtain-wall window bays with bronze spandrel bands, and a centered recessed glazed entrance vestibule (zero copied corporate logos).
+  - Drive-thru annex (`osm-w1377900290`): matching tan-buff ribbed cantilevered canopy fascia with flush dark-bronze coping on twin masonry piers framing the wide dark-bronze teller glass bay.
+- **6 more verified homes (`data/photo-details.json`)**: Added verified brick, siding, metal-roof, and shingle-roof exterior records across N Broadway St, S Stout Ave, W Pacific St, E Bridge St, and W Judicial St (`osm-w1093146972`, `ms-b90d30dc-7d75`, `ms-8d6093c7-7b56`, `ms-59214110-037e`, `ms-82f1f6aa-913e`, `lidar--1007_85`), bringing `data/photo-details.json` to **78 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 315.9k tris / 93 MB; `medium` 112 draws / 482.9k tris / 109 MB; `high` 116 draws / 483.5k tris / 134 MB (~16.5k headroom below 500k); `4.83 MB` first download; `1.07 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 24 December 2026: Kesler's Market (57 handmade total), Municipal Swimming Pool identity fix, clear Fire Station apron & 4 more verified homes (72 total)
 
 - **Fire Station apron tree clearance (`data/photo-details.json`)**: Added `[248.5, -175.8, 6.8]` to `clearTrees`, removing the two lidar-detected trees standing in front of the Blackfoot Fire Department Station (`ms-84eefbd4-c69f`) apparatus bay doors while keeping flanking street trees intact.

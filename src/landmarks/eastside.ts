@@ -908,3 +908,83 @@ export function buildKeslersMarket(m: Mesher, b: Building, ox: number, oz: numbe
     });
   });
 }
+
+/** Downtown bank corner (230 W Bridge St, osm-w1377900289): warm tan-buff vertically ribbed concrete masonry, deep cantilevered ribbed flat canopy fascia on square masonry columns, tall dark-bronze curtain-wall window bays & recessed glazed vestibule from exterior photos (no copied logos). */
+export function buildUSBank(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BUFF = '#c9bca6';
+  const STONE = '#ddd4c4';
+  const BRONZE = '#3a322c';
+  const SPANDREL = '#4d443c';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.ribbed, colour: BUFF, overhang: 0 });
+  const h = 7.05;
+  // NE 39° (W Bridge St main front), SE 129° (S Ash St corner side), SW 219° (rear), NW 309° (west)
+  const dirs: [number, number][] = [[0.63, -0.78], [0.78, 0.63], [-0.63, 0.78], [-0.78, -0.63]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 10, (f, fac, L) => {
+      const isStreet = dIdx === 0 || dIdx === 1;
+      const out = isStreet ? 1.45 : 0.45;
+      // Pale concrete plinth & deep cantilevered ribbed flat canopy fascia with dark-bronze coping
+      f.box(-0.04, L + 0.04, -0.3, 0.45, 0.02, 0.14, STONE, S.stucco);
+      f.box(-0.15, L + 0.15, h - 1.45, h, -0.1, out, BUFF, S.ribbed, true, true);
+      f.box(-0.18, L + 0.18, h - 0.04, h + 0.14, -0.12, out + 0.04, BRONZE, S.plain, true, true);
+
+      if (isStreet) {
+        // Odd number of bays (5 on W Bridge St, 3 on S Ash St) so columns frame every window bay & the center vestibule cleanly
+        const nBay = L > 20 ? 5 : 3;
+        const margin = 0.55;
+        const bayW = (L - margin * 2) / nBay;
+        for (let i = 0; i <= nBay; i++) {
+          const cx = margin + i * bayW;
+          f.box(cx - 0.34, cx + 0.34, -0.3, h - 1.42, out - 0.66, out - 0.04, BUFF, S.ribbed, false, true);
+        }
+        const centerBay = Math.floor(nBay / 2);
+        for (let i = 0; i < nBay; i++) {
+          const bx0 = margin + i * bayW + 0.55;
+          const bx1 = margin + (i + 1) * bayW - 0.55;
+          if (bx1 - bx0 < 1.2) continue;
+          if (dIdx === 0 && i === centerBay) {
+            fac.shop(bx0, bx1, 0.08, 3.25, BRONZE);
+            f.box(bx0 - 0.05, bx1 + 0.05, 3.25, 3.72, 0.03, 0.16, SPANDREL, S.plain);
+            fac.win([[bx0 + 0.15, bx1 - 0.15]], 3.82, 5.2, BRONZE);
+          } else {
+            fac.win([[bx0, bx1]], 0.85, 3.18, BRONZE);
+            f.box(bx0 - 0.04, bx1 + 0.04, 3.22, 3.72, 0.03, 0.14, SPANDREL, S.plain);
+            fac.win([[bx0, bx1]], 3.82, 5.2, BRONZE);
+          }
+        }
+      } else if (L > 10) {
+        const n = Math.max(2, Math.round((L - 4.0) / 4.0));
+        winRow(fac, 2.0, L - 2.0, 1.4, 4.4, n, 1.6, BRONZE);
+      }
+    });
+  });
+}
+
+/** Downtown bank drive-thru canopy & teller annex (45 S Ash St, osm-w1377900290): matching tan-buff ribbed masonry fascia cantilevered over drive-thru lanes on square piers with dark-bronze teller glass booth. */
+export function buildUSBankDriveThru(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const BUFF = '#c9bca6';
+  const BRONZE = '#3a322c';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.ribbed, colour: BUFF, overhang: 0 });
+  const h = 4.05;
+  // E 79°, W 259° (long drive-thru lane sides, ~10.5 m), S 169° & N 349° (ends, ~5.5 m)
+  const dirs: [number, number][] = [[0.98, -0.19], [-0.98, 0.19], [0.19, 0.98], [-0.19, -0.98]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 4, (f, fac, L) => {
+      const isLane = dIdx === 0 || dIdx === 1;
+      const out = isLane ? 1.85 : 0.45;
+      f.box(-0.15, L + 0.15, h - 0.92, h, -0.1, out, BUFF, S.ribbed, true, true);
+      f.box(-0.18, L + 0.18, h - 0.04, h + 0.12, -0.12, out + 0.04, BRONZE, S.plain, true, true);
+      if (isLane && L > 6) {
+        // Twin ribbed masonry outer canopy piers & dark-bronze teller window bay
+        for (const cx of [1.1, L - 1.1]) {
+          f.box(cx - 0.3, cx + 0.3, -0.25, h - 0.90, out - 0.58, out - 0.04, BUFF, S.ribbed, false, true);
+        }
+        fac.win([[1.8, L - 1.8]], 1.05, 2.55, BRONZE);
+      }
+    });
+  });
+}

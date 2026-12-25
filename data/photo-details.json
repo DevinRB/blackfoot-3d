@@ -1142,6 +1142,44 @@
       "finish": "brick",
       "roof": "#5e666c",
       "note": "brick and metal siding with metal roof"
+    },
+    "osm-w1093146972": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-b90d30dc-7d75": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish and metal roof from public listing",
+      "finish": "brick",
+      "roof": "#8a8f94"
+    },
+    "ms-8d6093c7-7b56": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "ms-59214110-037e": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-82f1f6aa-913e": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "lidar--1007_85": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish and shingle roof from public listing",
+      "finish": "brick",
+      "roof": "#5c5650"
     }
   },
   "clearTrees": [
