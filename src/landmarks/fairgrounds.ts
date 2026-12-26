@@ -136,33 +136,37 @@ export function buildGrandstand(m: Mesher, b: Building, ox: number, oz: number, 
   }
 }
 
-/** Agricultural exhibition halls (Livestock Pavillion & Harvest Place). */
+/** Agricultural exhibition halls (Livestock Pavillion, Harvest Place & Fairgrounds barns). */
 export function buildFairBarn(m: Mesher, b: Building, ox: number, oz: number, base: number) {
   buildHouse(m, b, ox, oz, base, { bare: true, wall: S.ribbed, colour: '#e2dacb', overhang: 0.65 });
-  const h = Math.max(4.4, b.h - 0.2);
+  const eave = b.parts?.length ? Math.min(...b.parts.map((p) => p[5] ?? b.h)) : b.h;
+  const h = Math.max(2.9, Math.min(b.h - 0.2, eave));
+  const doorH = Math.min(3.3, h - 0.35);
   const longEdges = edges(b).filter((e) => e.L >= 20).sort((a, c) => c.L - a.L).slice(0, 4);
   for (const e of longEdges) {
     const f = Frame.wall(m, b, e.n, ox, oz, base);
     if (!f) continue;
     const fac = new Facade(f);
-    // Barn-red lower wainscot & eave trim band
-    f.box(0, e.L, -0.3, 1.15, 0.04, 0.14, BARN_RED, S.ribbed);
-    f.box(-0.05, e.L + 0.05, h - 0.35, h + 0.05, 0.04, 0.18, BARN_RED, S.plain, true);
-    // Wide sliding barn doors & clerestory windows
+    // Barn-red lower wainscot & flush eave trim band
+    f.box(0, e.L, -0.3, 1.05, 0.04, 0.14, BARN_RED, S.ribbed);
+    f.box(-0.05, e.L + 0.05, h - 0.32, h + 0.04, 0.04, 0.18, BARN_RED, S.plain, true);
+    // Wide sliding barn doors & clerestory windows (only when eave height allows)
     const mid = e.L * 0.5;
     if (e.L > 30) {
       for (const dx of [mid - 14, mid, mid + 14]) {
         if (dx - 2.4 > 1.5 && dx + 2.4 < e.L - 1.5) {
-          f.box(dx - 2.4, dx + 2.4, 0, 3.3, 0.06, 0.18, DOOR_DARK, S.ribbed);
-          f.box(dx - 2.55, dx + 2.55, 3.3, 3.52, 0.06, 0.24, WHITE, S.plain, true);
+          f.box(dx - 2.4, dx + 2.4, 0, doorH, 0.06, 0.18, DOOR_DARK, S.ribbed);
+          f.box(dx - 2.55, dx + 2.55, doorH, doorH + 0.2, 0.06, 0.24, WHITE, S.plain, true);
         }
       }
-      const wins: [number, number][] = [];
-      for (let x = 3.5; x < e.L - 4.0; x += 6.5) wins.push([x, x + 2.1]);
-      fac.win(wins, h - 1.35, h - 0.55, WHITE);
+      if (h >= 4.4) {
+        const wins: [number, number][] = [];
+        for (let x = 3.5; x < e.L - 4.0; x += 6.5) wins.push([x, x + 2.1]);
+        fac.win(wins, h - 1.25, h - 0.5, WHITE);
+      }
     } else {
-      f.box(mid - 2.5, mid + 2.5, 0, 3.4, 0.06, 0.18, DOOR_DARK, S.ribbed);
-      f.box(mid - 2.65, mid + 2.65, 3.4, 3.62, 0.06, 0.24, WHITE, S.plain, true);
+      f.box(mid - 2.5, mid + 2.5, 0, doorH, 0.06, 0.18, DOOR_DARK, S.ribbed);
+      f.box(mid - 2.65, mid + 2.65, doorH, doorH + 0.2, 0.06, 0.24, WHITE, S.plain, true);
     }
   }
 }

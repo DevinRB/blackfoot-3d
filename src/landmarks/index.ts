@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8 } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8, buildWalmartSupercenter } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -50,6 +50,12 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w369580079': { note: 'Eastern Idaho State Fairgrounds Merchant Square. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
   'osm-w369580095': { note: 'Eastern Idaho State Fairgrounds Bazaar. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
   'osm-w369580087': { note: 'Eastern Idaho State Fairgrounds Light Horse Barn. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w369580091': { note: 'Eastern Idaho State Fairgrounds Hobbies & Crafts Hall. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w369580085': { note: 'Eastern Idaho State Fairgrounds Needlecraft Hall. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w369580960': { note: 'Eastern Idaho State Fairgrounds Beef Show Barn. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w1557473147': { note: 'Eastern Idaho State Fairgrounds Rabbit Barn. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w369580081': { note: 'Eastern Idaho State Fairgrounds Swine Barn. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w587470452': { note: 'Walmart Supercenter Blackfoot (565 Jensen Grove Dr). Warm-gray masonry, retail-blue & slate stepped twin entry portals, cantilevered canopies & Garden Center wing (no copied logos)', build: buildWalmartSupercenter },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };

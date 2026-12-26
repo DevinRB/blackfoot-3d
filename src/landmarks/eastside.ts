@@ -1099,3 +1099,61 @@ export function buildBestWesternPorteCochere(m: Mesher, b: Building, ox: number,
     });
   });
 }
+
+/** Walmart Supercenter Blackfoot (565 Jensen Grove Dr, osm-w587470452): light warm-gray concrete masonry supercenter with retail-blue & slate-gray stepped twin entry portals, cantilevered shopping-cart canopies & Garden Center wing (original geometric art, no copied logos). */
+export function buildWalmartSupercenter(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#d8d4cc';
+  const BLUE = '#1f5fa6';
+  const SLATE = '#505860';
+  const TRIM = '#e8e6e0';
+  const DARK = '#2d3338';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.block, colour: WALL, overhang: 0 });
+  const h = 6.4;
+  // South parking-lot front ([0, 1]), West ([ -1, 0 ]), East ([ 1, 0 ]), North rear ([ 0, -1 ])
+  const dirs: [number, number][] = [[0, 1], [-1, 0], [1, 0], [0, -1]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 3, 20, (f, fac, L) => {
+      // Crisp slate & retail-blue parapet fascia band wrapping the supercenter
+      f.box(-0.08, L + 0.08, h - 0.85, h + 0.08, -0.1, 0.22, SLATE, S.plain, true, true);
+      if (dIdx === 0) {
+        f.box(-0.08, L + 0.08, h - 0.32, h + 0.12, 0.14, 0.30, BLUE, S.plain, true, true);
+        if (L > 70) {
+          // Main 82.7 m parking-lot storefront: twin stepped retail-blue & slate entry portals (Grocery & General Merchandise)
+          for (const ex of [L * 0.24, L * 0.76]) {
+            f.box(ex - 6.8, ex + 6.8, 3.25, h + 1.65, 0.04, 0.65, SLATE, S.stucco, true, true);
+            f.box(ex - 5.6, ex + 5.6, h - 0.2, h + 1.85, 0.45, 0.85, BLUE, S.plain, true, true);
+            f.box(ex - 7.4, ex + 7.4, 3.25, 3.72, 0.2, 2.85, DARK, S.plain, true, true);
+            for (const px of [ex - 6.6, ex - 2.6, ex + 2.6, ex + 6.6]) {
+              f.post(px, 2.45, 0, 3.28, 0.14, 0.14, TRIM, S.plain, 6);
+            }
+            fac.shop(ex - 4.4, ex + 4.4, 0.08, 3.05, DARK);
+          }
+          // Center geometric fascia panel & rhythmic masonry pilasters
+          const mid = L * 0.5;
+          f.box(mid - 9.0, mid + 9.0, h - 0.4, h + 1.15, 0.04, 0.45, BLUE, S.plain, true, true);
+          for (let x = 4.0; x < L - 4.0; x += 10.5) {
+            if (Math.abs(x - L * 0.24) < 8 || Math.abs(x - L * 0.76) < 8) continue;
+            f.box(x - 0.35, x + 0.35, -0.3, h - 0.85, 0.03, 0.24, TRIM, S.block);
+          }
+        } else if (L > 22 && L < 50) {
+          // Flanking Grocery / Garden Center wing: stepped retail-blue portal, covered canopy on steel posts & sliding entry
+          const ex = L * 0.5;
+          f.box(ex - 5.2, ex + 5.2, 3.25, h + 1.35, 0.04, 0.55, SLATE, S.stucco, true, true);
+          f.box(ex - 4.4, ex + 4.4, h - 0.15, h + 1.55, 0.35, 0.75, BLUE, S.plain, true, true);
+          f.box(1.5, L - 1.5, 3.3, 3.75, 0.05, 2.6, SLATE, S.plain, true, true);
+          for (const px of [2.6, ex - 4.8, ex + 4.8, L - 2.6]) {
+            f.post(px, 2.25, 0, 3.32, 0.13, 0.13, TRIM, S.plain, 6);
+          }
+          fac.shop(ex - 3.6, ex + 3.6, 0.08, 3.0, DARK);
+        }
+      } else if (L > 30) {
+        // Side/rear masonry pilasters for crisp scale
+        for (let x = 6.0; x < L - 6.0; x += 12.0) {
+          f.box(x - 0.35, x + 0.35, -0.3, h - 0.85, 0.03, 0.22, TRIM, S.block);
+        }
+      }
+    });
+  });
+}
