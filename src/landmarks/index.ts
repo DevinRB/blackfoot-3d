@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8, buildWalmartSupercenter, buildCornerPharmacy, buildParkwayFuel, buildParkwayDriveThru, buildParkwayCantina, buildChristianFellowship, buildPonyExpress, buildParkwayStonePlaza, buildParkwayCoastalGrill, buildMeridianServiceBays } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8, buildWalmartSupercenter, buildCornerPharmacy, buildParkwayFuel, buildParkwayDriveThru, buildParkwayCantina, buildChristianFellowship, buildPonyExpress, buildParkwayStonePlaza, buildParkwayCoastalGrill, buildMeridianServiceBays, buildKingdomHall, buildHighlandTimberHall, buildBurtos } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -65,6 +65,13 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w1154900083': { note: 'Parkway Dr Commercial Plaza (XII Stones, 1247 Parkway Dr). Limestone-tan stucco, stacked-stone wainscot, timber-beam portico & Parkway windows', build: buildParkwayStonePlaza },
   'osm-w1391516473': { note: 'Parkway Dr Coastal Grill (1368 Parkway Dr). Sand-terracotta stucco, coastal teal reveal, cedar entry portal, corner dining glass & drive-thru awning (no copied logos)', build: buildParkwayCoastalGrill },
   'osm-w1169238992': { note: 'N Meridian Auto Service Center (213 N Meridian St). Off-white masonry, burgundy-crimson fascia, 3 drive-through service bays & glazed waiting room (no copied logos)', build: buildMeridianServiceBays },
+  'osm-w369580078': { note: 'Eastern Idaho State Fairgrounds Race Horse Barns. Cream/barn-red exhibit barn from photos', build: buildFairBarn },
+  'osm-w369580084': { note: 'Eastern Idaho State Fairgrounds Security Building. Cream/barn-red fairgrounds hall from photos', build: buildFairBarn },
+  'osm-w369580093': { note: 'Eastern Idaho State Fairgrounds Beer Garden. Cream/barn-red fairgrounds pavilion from photos', build: buildFairBarn },
+  'osm-w369580083': { note: 'Eastern Idaho State Fairgrounds Main Office. Cream/barn-red fairgrounds office from photos', build: buildFairBarn },
+  'osm-w369719262': { note: 'Highland Dr Kingdom Hall (1551 Highland Dr). Tan-buff stucco, river-stone wainscot, covered portico on stone-base white columns & tinted windows', build: buildKingdomHall },
+  'osm-w1093146451': { note: 'Highland Dr Timber Hall (1462 Highland Dr). Cedar-tan lap siding, stone wainscot, timber-post porch overhang & rhythmic windows', build: buildHighlandTimberHall },
+  'osm-w1169238991': { note: "Burto's Neighborhood Shop (920 Market St). Warm brick & cream stucco storefront with burgundy awning & side windows", build: buildBurtos },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };

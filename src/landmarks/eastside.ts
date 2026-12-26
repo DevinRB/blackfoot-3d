@@ -1558,3 +1558,112 @@ export function buildMeridianServiceBays(m: Mesher, b: Building, ox: number, oz:
     });
   });
 }
+
+/** Highland Dr Kingdom Hall (1551 Highland Dr, osm-w369719262): warm tan-buff stucco & river-stone wainscot hall with flush charcoal eave fascia, covered entry portico on stone-base white columns & rhythmic tinted windows. */
+export function buildKingdomHall(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#dfd6c5';
+  const STONE = '#847b70';
+  const SLATE = '#3a414a';
+  const TRIM = '#f2efe8';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = 3.75;
+  // East Highland Dr front ([1, 0]), South ([0, 1]), North ([0, -1]), West ([-1, 0])
+  const dirs: [number, number][] = [[1, 0], [0, 1], [0, -1], [-1, 0]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 12, (f, fac, L) => {
+      // Flush charcoal eave fascia & river-stone wainscot
+      f.box(-0.06, L + 0.06, h - 0.34, h + 0.08, -0.08, 0.22, SLATE, S.plain, true, true);
+      f.box(-0.04, L + 0.04, -0.3, 1.05, 0.02, 0.14, STONE, S.brick);
+
+      if (dIdx === 0 && L > 18) {
+        // East Highland Dr front (34.0 m): covered entry portico on 4 stone-base white columns + glazed entry
+        const mid = L * 0.5;
+        f.box(mid - 5.2, mid + 5.2, 3.05, 3.52, 0.08, 2.85, SLATE, S.plain, true, true);
+        f.box(mid - 5.0, mid + 5.0, 2.96, 3.06, 0.14, 2.75, TRIM, S.plain, true);
+        for (const px of [mid - 4.6, mid - 1.8, mid + 1.8, mid + 4.6]) {
+          f.box(px - 0.24, px + 0.24, 0, 1.05, 2.25, 2.7, STONE, S.brick);
+          f.post(px, 2.48, 1.05, 3.05, 0.13, 0.13, TRIM, S.plain, 6);
+        }
+        fac.shop(mid - 3.6, mid + 3.6, 0.08, 2.85, SLATE);
+        const spans: [number, number][] = [];
+        for (let x = 2.8; x < mid - 6.0; x += 4.2) spans.push([x - 0.9, x + 0.9]);
+        for (let x = mid + 6.0; x < L - 2.8; x += 4.2) spans.push([x - 0.9, x + 0.9]);
+        if (spans.length) fac.win(spans, 1.25, 2.8, SLATE);
+      } else {
+        const spans: [number, number][] = [];
+        for (let x = 3.2; x < L - 3.2; x += 4.8) spans.push([x - 0.9, x + 0.9]);
+        if (spans.length) fac.win(spans, 1.25, 2.8, SLATE);
+      }
+    });
+  });
+}
+
+/** Highland Dr Timber Hall (Gisin, 1462 Highland Dr, osm-w1093146451): warm cedar-tan lap siding, stone wainscot, flush forest-slate eave fascia, timber-post porch overhang & rhythmic windows. */
+export function buildHighlandTimberHall(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#c9b498';
+  const STONE = '#7b7369';
+  const SLATE = '#374240';
+  const TIMBER = '#6b472b';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.siding, colour: WALL, overhang: 0 });
+  const h = 3.45;
+  // North street front ([0.36, -0.93]), East ([0.93, 0.36]), West ([-0.93, -0.36]), South ([-0.36, 0.93])
+  const dirs: [number, number][] = [[0.36, -0.93], [0.93, 0.36], [-0.93, -0.36], [-0.36, 0.93]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 10, (f, fac, L) => {
+      f.box(-0.06, L + 0.06, h - 0.3, h + 0.08, -0.08, 0.2, SLATE, S.plain, true, true);
+      f.box(-0.04, L + 0.04, -0.3, 0.95, 0.02, 0.14, STONE, S.brick);
+
+      if (dIdx === 0 && L > 14) {
+        const mid = L * 0.5;
+        f.box(mid - 4.2, mid + 4.2, 2.85, 3.25, 0.08, 2.2, SLATE, S.plain, true, true);
+        for (const px of [mid - 3.6, mid + 3.6]) {
+          f.post(px, 1.9, 0, 2.88, 0.13, 0.13, TIMBER, S.siding, 6);
+        }
+        fac.shop(mid - 2.6, mid + 2.6, 0.08, 2.7, SLATE);
+        const spans: [number, number][] = [];
+        for (let x = 2.6; x < mid - 5.0; x += 4.2) spans.push([x - 0.85, x + 0.85]);
+        for (let x = mid + 5.0; x < L - 2.6; x += 4.2) spans.push([x - 0.85, x + 0.85]);
+        if (spans.length) fac.win(spans, 1.15, 2.65, SLATE);
+      } else {
+        const spans: [number, number][] = [];
+        for (let x = 2.8; x < L - 2.8; x += 4.6) spans.push([x - 0.85, x + 0.85]);
+        if (spans.length) fac.win(spans, 1.15, 2.65, SLATE);
+      }
+    });
+  });
+}
+
+/** Burto's Neighborhood Shop (920 Market St, osm-w1169238991): warm brick & cream stucco storefront with bronze eave coping, burgundy entry awning & side windows. */
+export function buildBurtos(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#dfd5c3';
+  const BRICK = '#944a38';
+  const BURGUNDY = '#7b242c';
+  const BRONZE = '#35312e';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = 2.9;
+  // North Market St front ([0, -1]), West ([-1, 0]), East ([1, 0]), South ([0, 1])
+  const dirs: [number, number][] = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 7, (f, fac, L) => {
+      f.box(-0.06, L + 0.06, h - 0.34, h + 0.08, -0.08, 0.2, BRONZE, S.plain, true, true);
+      f.box(-0.04, L + 0.04, -0.3, 0.85, 0.02, 0.14, BRICK, S.brick);
+
+      if (dIdx === 0) {
+        // North Market St storefront (9.8 m): glazed shopfront & burgundy awning
+        fac.shop(1.2, L - 1.2, 0.08, 2.35, BRONZE);
+        f.box(0.9, L - 0.9, 2.42, 2.75, 0.06, 1.25, BURGUNDY, S.plain, true, true);
+      } else if (dIdx === 1 || dIdx === 2) {
+        // Side 18.3 m facades: rhythmic shop windows
+        const spans: [number, number][] = [];
+        for (let x = 2.6; x < L - 2.6; x += 4.2) spans.push([x - 0.9, x + 0.9]);
+        if (spans.length) fac.win(spans, 1.05, 2.3, BRONZE);
+      }
+    });
+  });
+}
