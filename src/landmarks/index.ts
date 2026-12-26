@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8, buildWalmartSupercenter, buildCornerPharmacy, buildParkwayFuel, buildParkwayDriveThru, buildParkwayCantina } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8, buildWalmartSupercenter, buildCornerPharmacy, buildParkwayFuel, buildParkwayDriveThru, buildParkwayCantina, buildChristianFellowship, buildPonyExpress, buildParkwayStonePlaza, buildParkwayCoastalGrill, buildMeridianServiceBays } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -60,6 +60,11 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w1154900082': { note: 'Parkway Dr Travel Center (1243 Parkway Dr). Off-white stucco c-store with cobalt/crimson fascia, cantilevered fuel canopy & 2 pump islands (no copied logos)', build: buildParkwayFuel },
   'osm-w442986594': { note: 'Parkway Dr Modern Drive-Thru (1285 Parkway Dr). Charcoal stucco & warm cedar accent panels, panoramic dining glass, golden-amber reveal & drive-thru canopy (no copied logos)', build: buildParkwayDriveThru },
   'osm-w442986585': { note: 'Parkway Dr Cantina Drive-Thru (1411 Parkway Dr). Cool-gray stucco, stepped slate-purple modern entry tower, corner dining glass & drive-thru canopy (no copied logos)', build: buildParkwayCantina },
+  'osm-w369719258': { note: 'Blackfoot Christian Fellowship (800 James St). Cream-sand stucco, river-stone wainscot, cedar-soffit portico & tall vertical sanctuary windows', build: buildChristianFellowship },
+  'osm-w1417651302': { note: 'Pony Express Commercial Center. Tan-adobe stucco, galvanized wainscot, terracotta fascia & full-length timber-post boardwalk canopy', build: buildPonyExpress },
+  'osm-w1154900083': { note: 'Parkway Dr Commercial Plaza (XII Stones, 1247 Parkway Dr). Limestone-tan stucco, stacked-stone wainscot, timber-beam portico & Parkway windows', build: buildParkwayStonePlaza },
+  'osm-w1391516473': { note: 'Parkway Dr Coastal Grill (1368 Parkway Dr). Sand-terracotta stucco, coastal teal reveal, cedar entry portal, corner dining glass & drive-thru awning (no copied logos)', build: buildParkwayCoastalGrill },
+  'osm-w1169238992': { note: 'N Meridian Auto Service Center (213 N Meridian St). Off-white masonry, burgundy-crimson fascia, 3 drive-through service bays & glazed waiting room (no copied logos)', build: buildMeridianServiceBays },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };
