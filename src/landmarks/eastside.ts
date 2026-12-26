@@ -1157,3 +1157,207 @@ export function buildWalmartSupercenter(m: Mesher, b: Building, ox: number, oz: 
     });
   });
 }
+
+/** Corner Pharmacy (60 S Meridian St, osm-w1377916198): warm tan-buff stucco & brick-wainscot corner drugstore with stepped corner entry tower, dark-green window awnings, wide storefront glazing & side drive-thru canopy (no corporate logos). */
+export function buildCornerPharmacy(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#d8cbb8';
+  const BRICK = '#9e503d';
+  const GREEN = '#275c4a';
+  const SLATE = '#344248';
+  const TRIM = '#ebe4d6';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = Math.max(5.3, b.h - 0.15);
+  // North street front ([0, -1]), West parking front ([-1, 0]), East drive-thru ([1, 0]), South rear ([0, 1])
+  const dirs: [number, number][] = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 18, (f, fac, L) => {
+      // Crisp cornice band & lower brick wainscot
+      f.box(-0.08, L + 0.08, h - 0.55, h + 0.14, -0.1, 0.24, TRIM, S.plain, true, true);
+      f.box(-0.06, L + 0.06, h - 0.85, h - 0.55, 0.02, 0.18, GREEN, S.plain, true);
+      f.box(-0.04, L + 0.04, -0.3, 1.15, 0.02, 0.14, BRICK, S.brick);
+
+      if (dIdx === 0) {
+        // North front (48.6 m): stepped NW corner entrance tower + rhythmic glazed bays with dark-green awnings
+        const t0 = 0.0, t1 = Math.min(9.5, L * 0.24);
+        f.box(t0 - 0.1, t1, 3.25, h + 1.75, 0.04, 0.48, WALL, S.stucco, true, true);
+        f.box(t0 - 0.16, t1 + 0.08, h + 1.55, h + 1.92, -0.05, 0.62, TRIM, S.plain, true, true);
+        f.box(t0 + 0.6, t1 - 0.6, 3.25, 3.72, 0.1, 2.2, GREEN, S.plain, true, true);
+        fac.shop(t0 + 1.2, t1 - 1.2, 0.08, 3.05, SLATE);
+
+        for (let x = t1 + 3.0; x < L - 5.0; x += 9.5) {
+          const x1 = Math.min(x + 6.4, L - 3.0);
+          fac.shop(x, x1, 0.95, 2.95, SLATE);
+          f.box(x - 0.2, x1 + 0.2, 3.05, 3.55, 0.06, 1.15, GREEN, S.plain, true, true);
+        }
+      } else if (dIdx === 1) {
+        // West front (29.3 m): matching corner tower return + storefront glazing & awnings
+        const t0 = Math.max(L - 9.2, L * 0.68), t1 = L;
+        f.box(t0, t1 + 0.1, 3.25, h + 1.75, 0.04, 0.48, WALL, S.stucco, true, true);
+        f.box(t0 - 0.08, t1 + 0.16, h + 1.55, h + 1.92, -0.05, 0.62, TRIM, S.plain, true, true);
+        fac.shop(t0 + 1.2, t1 - 1.2, 0.08, 3.05, SLATE);
+        f.box(t0 + 0.6, t1 - 0.6, 3.25, 3.72, 0.1, 2.1, GREEN, S.plain, true, true);
+
+        if (t0 > 10) {
+          fac.shop(3.2, t0 - 3.0, 0.95, 2.95, SLATE);
+          f.box(3.0, t0 - 2.8, 3.05, 3.52, 0.06, 1.05, GREEN, S.plain, true, true);
+        }
+      } else if (dIdx === 2) {
+        // East side: drive-thru pharmacy window + cantilevered canopy on brick piers
+        const c0 = L * 0.34, c1 = L * 0.68;
+        f.box(c0, c1, 3.35, 3.95, 0.05, 2.85, TRIM, S.plain, true, true);
+        f.box(c0 - 0.04, c1 + 0.04, 3.95, 4.18, 0.02, 2.9, GREEN, S.plain, true, true);
+        for (const px of [c0 + 0.6, c1 - 0.6]) {
+          f.box(px - 0.28, px + 0.28, 0, 3.38, 2.25, 2.78, BRICK, S.brick);
+        }
+        fac.slit(c0 + 1.2, c1 - 1.2, 1.15, 2.55);
+      }
+    });
+  });
+}
+
+/** Parkway Dr Travel Center & Fuel Canopy (1243 Parkway Dr, osm-w1154900082): off-white stucco c-store with cobalt-blue & crimson fascia, glazed front, cantilevered forecourt fuel canopy & 2 pump islands (no corporate logos). */
+export function buildParkwayFuel(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#e0dcd2';
+  const COBALT = '#1e5094';
+  const CRIMSON = '#b82a2a';
+  const WHITE = '#f4f4f0';
+  const SILVER = '#bcc2c8';
+  const DARK = '#2a3038';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = Math.max(4.6, b.h - 0.1);
+  // SE 155° front ([0.42, 0.91]), NW rear ([-0.42, -0.91]), SW ([-0.91, 0.42]), NE ([0.91, -0.42])
+  const dirs: [number, number][] = [[0.42, 0.91], [-0.42, -0.91], [-0.91, 0.42], [0.91, -0.42]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 14, (f, fac, L) => {
+      // Crisp cobalt-blue & crimson c-store roof fascia
+      f.box(-0.08, L + 0.08, h - 0.78, h + 0.14, -0.15, 0.28, COBALT, S.ribbed, true, true);
+      f.box(-0.08, L + 0.08, h - 0.94, h - 0.78, 0.04, 0.32, CRIMSON, S.plain, true);
+
+      if (dIdx === 0) {
+        // SE Parkway Dr front: bright glazed c-store + projecting cantilevered fuel canopy & 2 pump islands
+        fac.shop(3.0, L - 3.0, 0.12, 2.85, DARK);
+        const c0 = 3.2, c1 = Math.min(L - 3.2, 24.5);
+        f.box(c0, c1, 4.18, 4.88, 2.2, 10.6, WHITE, S.plain, true, true);
+        f.box(c0 - 0.05, c1 + 0.05, 4.88, 5.12, 2.15, 10.65, COBALT, S.plain, true, true);
+        f.box(c0 - 0.05, c1 + 0.05, 4.74, 4.88, 2.15, 10.66, CRIMSON, S.plain, true, true);
+        // Glowing canopy soffit (odd blue bit = 251)
+        f.box(c0 + 0.2, c1 - 0.2, 4.10, 4.18, 2.4, 10.4, '#f6f8fb', S.plain, true);
+        for (const px of [c0 + 3.8, c1 - 3.8]) {
+          f.post(px, 4.0, 0, 4.18, 0.16, 0.16, SILVER, S.plain, 6);
+          f.post(px, 8.8, 0, 4.18, 0.16, 0.16, SILVER, S.plain, 6);
+          f.box(px - 1.35, px + 1.35, 0, 0.18, 5.4, 7.4, '#c8c4bc', S.stucco);
+          f.box(px - 0.52, px + 0.52, 0.18, 2.02, 6.0, 6.8, '#dce0e6', S.plain);
+          f.box(px - 0.56, px + 0.56, 2.02, 2.26, 5.95, 6.85, COBALT, S.plain);
+          f.post(px - 1.12, 6.4, 0.18, 1.12, 0.08, 0.08, CRIMSON, S.plain, 6);
+          f.post(px + 1.12, 6.4, 0.18, 1.12, 0.08, 0.08, CRIMSON, S.plain, 6);
+        }
+      } else if (dIdx === 2 || dIdx === 3) {
+        fac.slit(2.5, L - 2.5, 1.15, 2.65);
+      }
+    });
+  });
+}
+
+/** Parkway Dr Modern Drive-Thru Restaurant (1285 Parkway Dr, osm-w442986594): charcoal stucco & warm cedar-wood modern fast-casual facade, panoramic dining glass, golden-amber fascia accent & cantilevered drive-thru canopy (no corporate logos). */
+export function buildParkwayDriveThru(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#464a50';
+  const CEDAR = '#9e683a';
+  const DARK = '#25282e';
+  const AMBER = '#d89b28';
+  const LIGHT = '#d2d4d6';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = 4.65;
+  // NE 53° Parkway front ([0.80, -0.60]), SE side ([0.60, 0.80]), NW drive-thru side ([-0.60, -0.80]), SW rear ([-0.80, 0.60])
+  const dirs: [number, number][] = [[0.80, -0.60], [0.60, 0.80], [-0.60, -0.80], [-0.80, 0.60]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 16, (f, fac, L) => {
+      // Flush charcoal parapet wall extension + dark-steel coping & golden-amber architectural reveal (zero floating gap)
+      f.box(-0.04, L + 0.04, 3.8, h, -0.05, 0.08, WALL, S.stucco, true, true);
+      f.box(-0.08, L + 0.08, h - 0.35, h + 0.14, -0.1, 0.24, DARK, S.plain, true, true);
+      if (dIdx === 0 || dIdx === 1) {
+        f.box(-0.06, L + 0.06, h - 0.54, h - 0.35, 0.04, 0.26, AMBER, S.plain, true);
+      }
+
+      if (dIdx === 0) {
+        // NE Parkway Dr front (31.3 m): warm cedar feature frame, cantilevered dark entry blade & wide dining glass
+        const mid = L * 0.48;
+        f.box(mid - 5.2, mid + 5.2, 3.25, h + 1.15, 0.04, 0.42, CEDAR, S.siding, true, true);
+        f.box(mid - 5.6, mid + 5.6, 3.25, 3.62, 0.1, 2.2, DARK, S.plain, true, true);
+        fac.shop(mid - 4.0, mid + 4.0, 0.08, 3.05, DARK);
+        if (L > 22) {
+          fac.shop(2.2, mid - 6.2, 0.85, 3.05, DARK);
+          fac.shop(mid + 6.2, L - 2.2, 0.85, 3.05, DARK);
+        }
+      } else if (dIdx === 1) {
+        // SE dining side (20.1 m): tall panoramic windows + cedar corner accent
+        f.box(1.5, 5.2, 0.0, h - 0.54, 0.03, 0.22, CEDAR, S.siding);
+        fac.shop(6.2, L - 2.4, 0.85, 3.05, DARK);
+        f.box(6.0, L - 2.2, 3.15, 3.45, 0.08, 1.05, LIGHT, S.plain, true);
+      } else if (dIdx === 2) {
+        // NW drive-thru lane side: cantilevered drive-thru pickup canopy & dual service windows
+        const c0 = L * 0.22, c1 = L * 0.78;
+        f.box(c0, c1, 3.25, 3.68, 0.05, 2.45, DARK, S.plain, true, true);
+        f.box(c0, c1, 3.68, 3.84, 0.05, 2.48, AMBER, S.plain, true);
+        fac.slit(c0 + 1.0, c1 - 1.0, 1.1, 2.55);
+      }
+    });
+  });
+}
+
+/** Parkway Dr Cantina Drive-Thru (1411 Parkway Dr, osm-w442986585): cool-gray stucco, stepped slate-purple & charcoal modern parapet tower, corner dining glass & cantilevered drive-thru awning (no corporate logos). */
+export function buildParkwayCantina(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#c9ccd0';
+  const PLUM = '#4e3b68';
+  const DARK = '#2c2f36';
+  const TRIM = '#e6e8ec';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = 4.35;
+  // SE 135° Parkway front ([0.71, 0.71]), NE corner ([0.71, -0.71]), NW drive-thru ([-0.71, -0.71]), SW ([-0.71, 0.71])
+  const dirs: [number, number][] = [[0.71, 0.71], [0.71, -0.71], [-0.71, -0.71], [-0.71, 0.71]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 4, 3.2, (f, fac, L) => {
+      // Crisp dark-charcoal base plinth on every stepped facade segment
+      f.box(-0.04, L + 0.04, -0.3, 0.72, 0.02, 0.12, DARK, S.block);
+
+      if (dIdx === 0) {
+        if (L >= 3.2 && L <= 6.2) {
+          // Central stepped slate-purple modern entry tower bump-out
+          f.box(-0.06, L + 0.06, 3.15, h + 1.45, 0.03, 0.36, PLUM, S.stucco, true, true);
+          f.box(-0.12, L + 0.12, h + 1.32, h + 1.56, -0.05, 0.44, TRIM, S.plain, true, true);
+          f.box(-0.25, L + 0.25, 3.15, 3.52, 0.08, 1.85, DARK, S.plain, true, true);
+          fac.shop(0.75, L - 0.75, 0.08, 2.95, DARK);
+        } else {
+          // Flanking Parkway Dr dining wings: dark coping, plum accent band, wide dining glass & shade canopy
+          f.box(-0.08, L + 0.08, h - 0.38, h + 0.12, -0.1, 0.22, DARK, S.plain, true, true);
+          f.box(-0.06, L + 0.06, h - 0.62, h - 0.38, 0.04, 0.22, PLUM, S.plain, true);
+          fac.shop(1.0, L - 1.0, 0.85, 2.95, DARK);
+          f.box(0.8, L - 0.8, 3.05, 3.32, 0.06, 1.0, DARK, S.plain, true);
+        }
+      } else if (dIdx === 1) {
+        // NE side: dining corner glass + plum fascia band
+        f.box(-0.08, L + 0.08, h - 0.38, h + 0.12, -0.1, 0.22, DARK, S.plain, true, true);
+        f.box(-0.06, L + 0.06, h - 0.62, h - 0.38, 0.04, 0.22, PLUM, S.plain, true);
+        if (L > 6) fac.shop(1.4, L - 1.4, 0.85, 2.95, DARK);
+      } else if (dIdx === 2) {
+        // NW drive-thru lane: cantilevered dark canopy + pickup window
+        f.box(-0.08, L + 0.08, h - 0.38, h + 0.12, -0.1, 0.22, DARK, S.plain, true, true);
+        if (L > 6) {
+          const c0 = L * 0.2, c1 = L * 0.8;
+          f.box(c0, c1, 3.15, 3.55, 0.05, 2.25, DARK, S.plain, true, true);
+          f.box(c0, c1, 3.55, 3.72, 0.05, 2.28, PLUM, S.plain, true);
+          fac.slit(c0 + 0.8, c1 - 0.8, 1.1, 2.5);
+        }
+      } else {
+        f.box(-0.08, L + 0.08, h - 0.38, h + 0.12, -0.1, 0.22, DARK, S.plain, true, true);
+      }
+    });
+  });
+}

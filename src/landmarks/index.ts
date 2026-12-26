@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8, buildWalmartSupercenter } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8, buildWalmartSupercenter, buildCornerPharmacy, buildParkwayFuel, buildParkwayDriveThru, buildParkwayCantina } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -56,6 +56,10 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w1557473147': { note: 'Eastern Idaho State Fairgrounds Rabbit Barn. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
   'osm-w369580081': { note: 'Eastern Idaho State Fairgrounds Swine Barn. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
   'osm-w587470452': { note: 'Walmart Supercenter Blackfoot (565 Jensen Grove Dr). Warm-gray masonry, retail-blue & slate stepped twin entry portals, cantilevered canopies & Garden Center wing (no copied logos)', build: buildWalmartSupercenter },
+  'osm-w1377916198': { note: 'Corner Pharmacy (60 S Meridian St). Warm tan-buff stucco & brick wainscot, stepped corner entry tower, dark-green awnings & side drive-thru canopy (no copied logos)', build: buildCornerPharmacy },
+  'osm-w1154900082': { note: 'Parkway Dr Travel Center (1243 Parkway Dr). Off-white stucco c-store with cobalt/crimson fascia, cantilevered fuel canopy & 2 pump islands (no copied logos)', build: buildParkwayFuel },
+  'osm-w442986594': { note: 'Parkway Dr Modern Drive-Thru (1285 Parkway Dr). Charcoal stucco & warm cedar accent panels, panoramic dining glass, golden-amber reveal & drive-thru canopy (no copied logos)', build: buildParkwayDriveThru },
+  'osm-w442986585': { note: 'Parkway Dr Cantina Drive-Thru (1411 Parkway Dr). Cool-gray stucco, stepped slate-purple modern entry tower, corner dining glass & drive-thru canopy (no copied logos)', build: buildParkwayCantina },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };
