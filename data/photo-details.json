@@ -1180,6 +1180,54 @@
       "note": "exterior finish and shingle roof from public listing",
       "finish": "brick",
       "roof": "#5c5650"
+    },
+    "ms-bbecd56e-e7af": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "ms-ce64ce0d-c05c": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "ms-b0d81a40-a620": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "ms-5938c84a-e236": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-180cb995-1698": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "osm-w1158083503": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "ms-6fb6a608-bc24": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "ms-b5e4c357-4b6c": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
     }
   },
   "clearTrees": [

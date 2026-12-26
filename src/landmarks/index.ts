@@ -4,7 +4,7 @@ import { buildCourthouse } from './courthouse';
 import { buildDepot } from './depot';
 import { buildFront, DOWNTOWN } from './downtown';
 import { buildFairBarn, buildFairEntrance, buildGrandstand } from './fairgrounds';
-import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru } from './eastside';
+import { buildHighSchool, buildSixthGradeCenter, buildHawkerFuneralHome, buildStoddardElementary, buildRupesBurgers, buildWhiteEagle, buildAceHardware, buildChapel, buildCityHall, buildPostOffice, buildBinghamHospital, buildMunicipalPool, buildStalkerElem, buildSeniorCenter, buildFireStation, buildKeslersMarket, buildUSBank, buildUSBankDriveThru, buildBestWestern, buildBestWesternPorteCochere, buildSuper8 } from './eastside';
 import { buildHistoricalMuseum } from './museum';
 import { buildHall, buildPavilion, buildShelter, SHELTER_IDS } from './park';
 
@@ -44,6 +44,12 @@ export const HANDMADE: Record<string, Handmade> = {
   'osm-w1417631606': { note: "Kesler's Market (201 N Meridian). Cream stucco grocery storefront, full-width shopping canopy & retro blue/red/yellow pole marquee sign from photos", build: buildKeslersMarket },
   'osm-w1377900289': { note: 'Downtown bank corner (230 W Bridge). Warm tan-buff ribbed masonry, cantilevered canopy fascia on square columns & dark-bronze vertical curtain-wall bays from photos', build: buildUSBank },
   'osm-w1377900290': { note: 'Downtown bank drive-thru annex (45 S Ash). Matching tan-buff ribbed cantilevered canopy on masonry piers & dark-bronze teller window from photos', build: buildUSBankDriveThru },
+  'osm-w620988124': { note: 'Best Western Blackfoot Inn (I-15 / Parkway Dr). Warm-gray lap siding, river-stone wainscot, central lobby & 2-story hotel windows from photos', build: buildBestWestern },
+  'osm-w620988123': { note: 'Best Western Blackfoot Inn porte-cochère. Open drive-under gable canopy on river-stone-base white square columns from photos', build: buildBestWesternPorteCochere },
+  'osm-w1227149678': { note: 'Super 8 by Wyndham Blackfoot (I-15 / Parkway Dr). Cream-beige lap siding, dark red-brown brick corner pilasters, espresso porte-cochère & 2-story hotel windows from photos', build: buildSuper8 },
+  'osm-w369580079': { note: 'Eastern Idaho State Fairgrounds Merchant Square. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w369580095': { note: 'Eastern Idaho State Fairgrounds Bazaar. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
+  'osm-w369580087': { note: 'Eastern Idaho State Fairgrounds Light Horse Barn. Cream/barn-red exhibit hall from photos', build: buildFairBarn },
 };
 for (const id of SHELTER_IDS) HANDMADE[id] = { note: 'Jensen Grove shelter. Roof measured; posts and table inferred', build: buildShelter };
 for (const [id, d] of Object.entries(DOWNTOWN)) HANDMADE[id] = { note: d.note, build: (...a) => buildFront(d, ...a) };

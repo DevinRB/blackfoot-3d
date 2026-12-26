@@ -988,3 +988,114 @@ export function buildUSBankDriveThru(m: Mesher, b: Building, ox: number, oz: num
     });
   });
 }
+
+/** Best Western Blackfoot Inn (I-15 / Parkway Dr, osm-w620988124): light warm-gray lap siding, rustic brown-tan river-stone wainscot, crisp white trim, projecting pitched-gable porte-cochère on stone-base columns & rhythmic 2-story hotel windows with PTAC units from exterior photos (no copied logos). */
+export function buildBestWestern(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const SIDING = '#cfd1d0';
+  const STONE = '#7d6858';
+  const TRIM = '#f2f1ec';
+  const PTAC = '#52575c';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.siding, colour: SIDING, overhang: 0.45 });
+  // SW 225° (parking-lot porte-cochère front), SE 135° (Parkway end), NE 45° (highway side), NW 315° (north end)
+  const dirs: [number, number][] = [[-0.71, 0.71], [0.71, 0.71], [0.71, -0.71], [-0.71, -0.71]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 3, 6, (f, fac, L) => {
+      // River-stone lower wainscot & crisp white corner trim boards
+      f.box(-0.04, L + 0.04, -0.35, 1.15, 0.02, 0.14, STONE, S.cobble);
+      f.box(-0.05, 0.25, -0.35, 6.8, 0.03, 0.16, TRIM, S.plain);
+      f.box(L - 0.25, L + 0.05, -0.35, 6.8, 0.03, 0.16, TRIM, S.plain);
+
+      if (dIdx === 0 && L >= 6 && L <= 18) {
+        // Central lobby gable behind the separate porte-cochère (osm-w620988123): glazed lobby doors & upper windows
+        const mid = L * 0.5;
+        fac.shop(mid - 2.6, mid + 2.6, 0.08, 2.85, TRIM);
+        fac.win([[mid - 2.2, mid + 2.2]], 4.25, 5.55, TRIM);
+      } else if (L > 14) {
+        const n = Math.max(2, Math.round((L - 4.4) / 4.4));
+        winRow(fac, 2.2, L - 2.2, 1.35, 2.65, n, 1.55, TRIM);
+        winRow(fac, 2.2, L - 2.2, 4.25, 5.55, n, 1.55, TRIM);
+        if (dIdx === 0) {
+          const step = (L - 4.4) / n;
+          for (let i = 0; i < n; i++) {
+            const cx = 2.2 + (i + 0.5) * step;
+            f.box(cx - 0.48, cx + 0.48, 3.65, 4.08, 0.03, 0.15, PTAC, S.plain);
+          }
+        }
+      }
+    });
+  });
+}
+
+/** Super 8 by Wyndham Blackfoot (I-15 / Parkway Dr, osm-w1227149678): warm cream-beige horizontal lap siding, deep red-brown brick corner pilasters & wainscot, dark espresso cantilevered porte-cochère canopy & rhythmic 2-story hotel windows with PTAC grilles from exterior photos (no copied logos). */
+export function buildSuper8(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const SIDING = '#d4ccbc';
+  const BRICK = '#6e4138';
+  const BROWN = '#4b3d34';
+  const WHITE = '#f2f1ec';
+  const PTAC = '#64696e';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.siding, colour: SIDING, overhang: 0.4 });
+  // N 357° (street/parking porte-cochère front), S 177° (rear), W 267° & E 87° (ends)
+  const dirs: [number, number][] = [[-0.05, -1.0], [0.05, 1.0], [-1.0, 0.05], [1.0, -0.05]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 3, 6, (f, fac, L) => {
+      // Deep red-brown brick corner pilasters & lower ground-floor brick plinth
+      f.box(-0.04, L + 0.04, -0.35, 0.85, 0.02, 0.14, BRICK, S.brick);
+      f.box(-0.06, 1.05, -0.35, 6.1, 0.03, 0.18, BRICK, S.brick);
+      f.box(L - 1.05, L + 0.06, -0.35, 6.1, 0.03, 0.18, BRICK, S.brick);
+
+      if (dIdx === 0 && L >= 6 && L <= 18) {
+        // Projecting central lobby gable: dark espresso-brown drive-under porte-cochère canopy on pale tan square piers + glazed lobby entry
+        const mid = L * 0.5;
+        const hw = Math.min(5.2, L * 0.48), p0 = mid - hw, p1 = mid + hw, pOut = 6.0;
+        f.box(p0, p1, 3.6, 4.45, 0.05, pOut, BROWN, S.shingle, true, true);
+        for (const cx of [p0 + 0.5, p1 - 0.5]) {
+          f.box(cx - 0.34, cx + 0.34, -0.25, 3.62, pOut - 0.72, pOut - 0.04, '#c8c0b2', S.stucco, false, true);
+        }
+        fac.shop(mid - 2.3, mid + 2.3, 0.08, 2.7, WHITE);
+        fac.win([[mid - 2.0, mid + 2.0]], 4.85, 6.05, WHITE);
+      } else if (L > 14) {
+        const n = Math.max(2, Math.round((L - 4.8) / 4.4));
+        winRow(fac, 2.4, L - 2.4, 1.25, 2.55, n, 1.5, WHITE);
+        winRow(fac, 2.4, L - 2.4, 4.1, 5.4, n, 1.5, WHITE);
+        if (dIdx === 0) {
+          const step = (L - 4.8) / n;
+          for (let i = 0; i < n; i++) {
+            const cx = 2.4 + (i + 0.5) * step;
+            f.box(cx - 0.46, cx + 0.46, 0.72, 1.12, 0.03, 0.15, PTAC, S.plain);
+            f.box(cx - 0.46, cx + 0.46, 3.55, 3.95, 0.03, 0.15, PTAC, S.plain);
+          }
+        }
+      }
+    });
+  });
+}
+
+/** Best Western Blackfoot Inn porte-cochère (osm-w620988123): open drive-under pitched-gable canopy with warm-gray gable fascia, white soffit & 4 river-stone-base white square columns. */
+export function buildBestWesternPorteCochere(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const SIDING = '#cfd1d0';
+  const STONE = '#7d6858';
+  const TRIM = '#f2f1ec';
+  const ROOF = '#3c3a38';
+
+  const dirs: [number, number][] = [[-0.71, 0.71], [0.71, -0.71], [0.71, 0.71], [-0.71, -0.71]];
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 4, (f, _fac, L) => {
+      // Crisp white canopy fascia & dark shingled gable roof cap (open drive-under underneath)
+      f.box(-0.15, L + 0.15, 3.55, 4.25, -0.25, 0.25, TRIM, S.plain, true, true);
+      f.box(-0.2, L + 0.2, 4.25, 4.7, -0.35, 0.35, ROOF, S.shingle, true, true);
+      if (dIdx === 0 || dIdx === 1) {
+        // Stepped pitched gable crest & corner river-stone-base white square columns
+        f.box(0.8, L - 0.8, 4.7, 5.35, -0.2, 0.2, SIDING, S.siding, true, true);
+        f.box(1.8, L - 1.8, 5.35, 5.8, -0.22, 0.22, ROOF, S.shingle, true, true);
+        for (const cx of [0.55, L - 0.55]) {
+          f.box(cx - 0.36, cx + 0.36, -0.25, 1.15, -0.36, 0.36, STONE, S.cobble, false, true);
+          f.box(cx - 0.24, cx + 0.24, 1.15, 3.58, -0.24, 0.24, TRIM, S.plain, false, true);
+        }
+      }
+    });
+  });
+}

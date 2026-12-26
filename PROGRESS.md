@@ -1,5 +1,13 @@
 # Progress
 
+## 25 December 2026: I-15 gateway hotels, 3 Fairgrounds exhibit halls (65 handmade total) & 8 more verified homes (86 total)
+
+- **Best Western Blackfoot Inn (`osm-w620988124`) & open drive-under porte-cochère (`osm-w620988123`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Built handmade exterior from verified Blackfoot exterior photos—light warm-gray horizontal lap siding, rustic brown-tan river-stone wainscot, crisp white corner trim, rhythmic 2-story hotel windows with PTAC units, glazed central lobby behind the open drive-under pitched-gable porte-cochère on four river-stone-base white square columns (zero copied logos).
+- **Super 8 by Wyndham Blackfoot (`osm-w1227149678`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`, `src/layers/props.ts`)**: Built handmade exterior from verified Blackfoot photos—warm cream-beige lap siding, deep red-brown brick corner pilasters & ground wainscot, dark espresso drive-under porte-cochère canopy on pale tan piers, glazed lobby doors, upper lobby window, and 2-story hotel windows with PTAC grilles, plus cleared the false lidar vehicle-row fence from the front parking lot (`[-1243.2, -742.0, 28.0]` in `FenceLayer`).
+- **3 more Eastern Idaho State Fairgrounds exhibit halls (`src/landmarks/index.ts`)**: Upgraded **Merchant Square** (`osm-w369580079`), **Bazaar** (`osm-w369580095`), and **Light Horse Barn** (`osm-w369580087`) with `buildFairBarn`, bringing Blackfoot 3D to **65 handmade landmarks** total.
+- **8 more verified homes (`data/photo-details.json`)**: Added verified brick and lap/vinyl/metal siding exterior records across N Ash St, W Center St, N Oak St, N Fisher St, S University Ave, Collins St, N Broadway St, and NE Main St (`ms-bbecd56e-e7af`, `ms-ce64ce0d-c05c`, `ms-b0d81a40-a620`, `ms-5938c84a-e236`, `ms-180cb995-1698`, `osm-w1158083503`, `ms-6fb6a608-bc24`, `ms-b5e4c357-4b6c`), bringing `data/photo-details.json` to **86 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 315.9k tris / 93 MB; `medium` 112 draws / 483.3k tris / 109 MB; `high` 116 draws / 483.9k tris / 134 MB (~16.1k headroom below 500k); `4.83 MB` first download; `1.08 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 25 December 2026: Downtown bank corner & drive-thru annex (59 handmade total) & 6 more verified homes (78 total)
 
 - **Downtown bank corner (`230 W Bridge St`, `osm-w1377900289`) & drive-thru annex (`45 S Ash St`, `osm-w1377900290`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Added handmade exteriors for both structures (**59 handmade landmarks** total) from verified exterior photos:

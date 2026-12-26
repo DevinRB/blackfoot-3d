@@ -27,6 +27,7 @@ export class FenceLayer implements Layer {
     const landmarkZones: [number, number, number][] = [
       [212.7, -78.8, 30.0],
       [145.0, -35.0, 24.0],
+      [-1243.2, -742.0, 28.0],
     ];
     for (const b of u.js.b) {
       if (b.door && b.front) {
