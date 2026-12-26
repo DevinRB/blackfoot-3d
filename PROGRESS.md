@@ -1,5 +1,15 @@
 # Progress
 
+## 26 December 2026: 4 Parkway Dr & S Meridian commercial anchors (75 handmade total) & 19 more verified homes (121 total)
+
+- **4 Parkway Dr & S Meridian commercial anchors (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Upgraded four major Blackfoot corridor retail/dining anchors (**75 handmade landmarks** total, original stylized architecture with zero copied corporate logos):
+  - **Corner Pharmacy (`60 S Meridian St`, `osm-w1377916198`)**: Warm tan-buff stucco & brick-wainscot corner drugstore with stepped NW corner entry tower, dark-green window awnings, wide storefront glazing, and east-side drive-thru pharmacy canopy on brick piers.
+  - **Parkway Dr Travel Center & Fuel Canopy (`1243 Parkway Dr`, `osm-w1154900082`)**: Off-white stucco convenience store with cobalt-blue & crimson fascia, wide glazed storefront, cantilevered forecourt fuel canopy with glowing dusk soffit on silver steel columns, and two fuel pump islands with safety bollards.
+  - **Parkway Dr Modern Drive-Thru (`1285 Parkway Dr`, `osm-w442986594`)**: Charcoal-gray stucco & warm cedar-wood feature frame, flush dark-steel parapet coping with golden-amber architectural reveal, panoramic dining glass, cantilevered dark entry blade, and NW drive-thru pickup canopy.
+  - **Parkway Dr Cantina Drive-Thru (`1411 Parkway Dr`, `osm-w442986585`)**: Cool-gray stucco, dark-charcoal plinth, stepped slate-purple central entry tower with light-silver cap, flanking dining glass with shade canopies, and NW drive-thru window canopy.
+- **19 more verified homes (`data/photo-details.json`)**: Added 19 verified brick, stucco, siding, and metal-roof exterior records across Blackfoot residential neighborhoods (`ms-8a2ade6c-5303`, `ms-e6732247-8770`, `ms-dc50db4b-a707`, `osm-w1093146480`, `ms-6ffe20d7-b02e`, `ms-b1c67a23-0425`, `ms-b50def69-56eb`, `ms-e0cba6eb-50cc`, `ms-b0069e22-90d3`, `osm-w1459595870`, `ms-af42d596-16c8`, `ms-84e8e3a6-0c72`, `ms-0e11e3f5-bb59`, `ms-0852644b-5014`, `ms-13ccc482-05e9`, `osm-w448205179`, `ms-d869e173-bc4a`, `ms-830c31d4-ae79`, `ms-fd7c72b3-ecb5`), bringing `data/photo-details.json` to **121 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 315.8k tris / 93 MB; `medium` 112 draws / 483.1k tris / 109 MB; `high` 116 draws / 483.7k tris / 134 MB (~16.3k headroom below 500k); `4.83 MB` first download; `1.09 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 26 December 2026: Walmart Supercenter, 5 Fairgrounds barns + eave fix (71 handmade total) & 16 more verified homes (102 total)
 
 - **Walmart Supercenter Blackfoot (`565 Jensen Grove Dr`, `osm-w587470452`, `src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Built handmade exterior for Blackfoot's largest retail anchor—warm-gray concrete masonry, retail-blue & slate-gray parapet cornice, stepped twin entry portals, cantilevered shopping-cart canopies on steel posts, wide mullioned sliding glass doors, and Garden Center wing (original geometric art, zero copied logos).
