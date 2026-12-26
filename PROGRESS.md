@@ -1,5 +1,16 @@
 # Progress
 
+## 26 December 2026: 5 Parkway, Meridian & Civic landmarks (80 handmade total) & 18 more verified homes (139 total)
+
+- **5 Parkway Dr, N Meridian & Civic landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Upgraded five more named Blackfoot landmarks, reaching **80 handmade landmarks** total (original stylized architecture, zero copied logos):
+  - **Blackfoot Christian Fellowship (`800 James St`, `osm-w369719258`)**: Cream-sand stucco & river-stone wainscot fellowship hall with cedar-soffit steel portico on stone-base columns, glazed narthex entry, and rhythmic sanctuary windows hugging the multi-part pitched rooflines.
+  - **Pony Express Commercial Center (`osm-w1417651302`)**: Warm tan-adobe stucco & galvanized ribbed wainscot western commercial center with terracotta roof fascia, full-length timber-post boardwalk canopy, and four storefront glass bays.
+  - **Parkway Dr Commercial Plaza (`XII Stones`, `1247 Parkway Dr`, `osm-w1154900083`)**: Limestone-tan stucco & stacked-stone wainscot, flush slate eave fascia, timber-beam entry portico on stone-base piers, and Parkway-facing windows.
+  - **Parkway Dr Coastal Grill (`1368 Parkway Dr`, `osm-w1391516473`)**: Sand-terracotta stucco, coastal teal fascia reveal & cantilevered blade, warm cedar entry portal, wide corner dining windows, and NE drive-thru awning.
+  - **N Meridian Auto Service Center (`213 N Meridian St`, `osm-w1169238992`)**: Off-white masonry, slate base plinth, burgundy-crimson fascia band, three tall drive-through service bays on both S & N facades, and glazed customer waiting room on N Meridian.
+- **18 more verified homes (`data/photo-details.json`)**: Added 18 verified brick, stucco, siding, and metal-roof exterior records across Blackfoot residential streets (`osm-w1459595735`, `ms-441a8f9e-8990`, `ms-b5249631-b3c4`, `ms-ccf67567-77d8`, `ms-96c27bce-ce98`, `ms-a97c942e-1a49`, `ms-e124b88d-1759`, `ms-15df7704-c80c`, `ms-0f2e284f-08e4`, `osm-w1459595802`, `ms-1e96818e-0a26`, `ms-f95c19bb-93c2`, `ms-0467bab8-6a8d`, `ms-949f735b-512b`, `ms-fa26daa7-763f`, `ms-4dad30b6-de9a`, `ms-7cd29849-f981`, `ms-28b5545c-d621`), bringing `data/photo-details.json` to **139 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 315.8k tris / 93 MB; `medium` 112 draws / 483.1k tris / 109 MB; `high` 116 draws / 483.7k tris / 134 MB (~16.3k headroom below 500k); `4.83 MB` first download; `1.10 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 26 December 2026: 4 Parkway Dr & S Meridian commercial anchors (75 handmade total) & 19 more verified homes (121 total)
 
 - **4 Parkway Dr & S Meridian commercial anchors (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Upgraded four major Blackfoot corridor retail/dining anchors (**75 handmade landmarks** total, original stylized architecture with zero copied corporate logos):

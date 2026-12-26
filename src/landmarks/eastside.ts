@@ -1361,3 +1361,200 @@ export function buildParkwayCantina(m: Mesher, b: Building, ox: number, oz: numb
     });
   });
 }
+
+/** Blackfoot Christian Fellowship (800 James St, osm-w369719258): cream-sand stucco & river-stone wainscot fellowship hall with glazed narthex entry, cedar-soffit steel portico on stone piers & rhythmic sanctuary windows. */
+export function buildChristianFellowship(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#ddd5c5';
+  const STONE = '#8d8174';
+  const CHARCOAL = '#363b42';
+  const CEDAR = '#96643a';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  // North street front ([0, -1]), West ([-1, 0]), East ([1, 0]), South ([0, 1])
+  const dirs: [number, number][] = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 2, 10, (f, fac, L) => {
+      // River-stone lower wainscot cleanly hugging the multi-part pitched sanctuary walls
+      f.box(-0.04, L + 0.04, -0.3, 1.15, 0.02, 0.15, STONE, S.brick);
+
+      if (dIdx === 0 && L > 18) {
+        // Main North sanctuary front: centered cedar-soffit steel portico on 4 stone-base columns + glazed narthex
+        const mid = L * 0.52;
+        f.box(mid - 5.4, mid + 5.4, 2.95, 3.38, 0.08, 2.65, CHARCOAL, S.plain, true, true);
+        f.box(mid - 5.2, mid + 5.2, 2.86, 2.96, 0.16, 2.55, CEDAR, S.siding, true);
+        for (const px of [mid - 4.8, mid - 1.9, mid + 1.9, mid + 4.8]) {
+          f.box(px - 0.24, px + 0.24, 0, 1.15, 2.1, 2.55, STONE, S.brick);
+          f.post(px, 2.32, 1.15, 2.95, 0.13, 0.13, CHARCOAL, S.plain, 6);
+        }
+        fac.shop(mid - 3.8, mid + 3.8, 0.08, 2.8, CHARCOAL);
+        const spans: [number, number][] = [];
+        for (let x = 2.6; x < mid - 6.2; x += 3.8) spans.push([x - 0.75, x + 0.75]);
+        for (let x = mid + 6.2; x < L - 2.6; x += 3.8) spans.push([x - 0.75, x + 0.75]);
+        if (spans.length) fac.win(spans, 1.35, 2.95, CHARCOAL);
+      } else {
+        // Rhythmic sanctuary windows along secondary wings & sides
+        const spans: [number, number][] = [];
+        for (let x = 2.8; x < L - 2.8; x += 4.6) spans.push([x - 0.8, x + 0.8]);
+        if (spans.length) fac.win(spans, 1.35, 2.95, CHARCOAL);
+      }
+    });
+  });
+}
+
+/** Pony Express Commercial Center (osm-w1417651302): warm tan-adobe stucco & galvanized wainscot western plaza with terracotta roof fascia, full-length timber-post boardwalk canopy & storefront glass bays. */
+export function buildPonyExpress(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#d6c5aa';
+  const RUST = '#9b422d';
+  const GALV = '#9aa1a8';
+  const TIMBER = '#6b472b';
+  const DARK = '#32353a';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = 5.45;
+  // SW 213° street front ([-0.54, 0.84]), NE rear ([0.54, -0.84]), NW ([-0.84, -0.54]), SE ([0.84, 0.54])
+  const dirs: [number, number][] = [[-0.54, 0.84], [0.54, -0.84], [-0.84, -0.54], [0.84, 0.54]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 10, (f, fac, L) => {
+      // Terracotta-rust western fascia cornice & galvanized ribbed wainscot
+      f.box(-0.08, L + 0.08, h - 0.72, h + 0.16, -0.12, 0.28, RUST, S.ribbed, true, true);
+      f.box(-0.04, L + 0.04, -0.3, 1.05, 0.02, 0.14, GALV, S.ribbed);
+
+      if (dIdx === 0) {
+        // SW 52.1 m street frontage: full-length timber-post covered boardwalk canopy + storefront bays
+        f.box(0.8, L - 0.8, 3.2, 3.68, 0.08, 2.85, RUST, S.ribbed, true, true);
+        f.box(0.8, L - 0.8, 3.12, 3.22, 0.15, 2.75, TIMBER, S.siding, true);
+        for (let px = 2.0; px <= L - 1.5; px += 6.0) {
+          f.post(px, 2.45, 0, 3.2, 0.14, 0.14, TIMBER, S.siding, 6);
+        }
+        for (let x = 3.0; x < L - 6.0; x += 11.5) {
+          const x1 = Math.min(x + 7.8, L - 3.0);
+          fac.shop(x, x1, 0.08, 2.95, DARK);
+        }
+      } else if (dIdx === 2 || dIdx === 3) {
+        fac.slit(2.2, L - 2.2, 1.35, 2.75);
+      }
+    });
+  });
+}
+
+/** Parkway Dr Commercial Plaza (XII Stones, 1247 Parkway Dr, osm-w1154900083): limestone-tan stucco & stacked-stone wainscot commercial building with timber-beam entry portico & Parkway-facing windows. */
+export function buildParkwayStonePlaza(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#dad2c2';
+  const STONE = '#7c756c';
+  const SLATE = '#434952';
+  const TIMBER = '#6e4a2e';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = 3.6;
+  // SW 239° street front ([-0.86, 0.51]), SE ([0.51, 0.86]), NW ([-0.51, -0.86]), NE ([0.86, -0.51])
+  const dirs: [number, number][] = [[-0.86, 0.51], [0.51, 0.86], [-0.51, -0.86], [0.86, -0.51]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 12, (f, fac, L) => {
+      // Flush slate eave fascia (anchored cleanly at 3.6 m eave) & stacked-stone wainscot
+      f.box(-0.06, L + 0.06, h - 0.36, h + 0.08, -0.08, 0.22, SLATE, S.plain, true, true);
+      f.box(-0.04, L + 0.04, -0.3, 1.12, 0.02, 0.14, STONE, S.brick);
+
+      if (dIdx === 0) {
+        // SW Parkway Dr front (16.9 m): timber-beam entry portico on stone-base columns + storefront glazing
+        const mid = L * 0.5;
+        f.box(mid - 3.8, mid + 3.8, 3.05, 3.55, 0.08, 2.35, SLATE, S.plain, true, true);
+        f.box(mid - 3.6, mid + 3.6, 2.95, 3.08, 0.15, 2.25, TIMBER, S.siding, true);
+        for (const px of [mid - 3.2, mid + 3.2]) {
+          f.box(px - 0.26, px + 0.26, 0, 1.12, 1.85, 2.3, STONE, S.brick);
+          f.post(px, 2.08, 1.12, 3.05, 0.13, 0.13, TIMBER, S.siding, 6);
+        }
+        fac.shop(mid - 2.6, mid + 2.6, 0.08, 2.85, SLATE);
+        if (L > 13) {
+          fac.win([[1.1, mid - 4.1], [mid + 4.1, L - 1.1]], 1.15, 2.75, SLATE);
+        }
+      } else if (dIdx === 1 || dIdx === 2) {
+        // Side commercial storefront windows
+        const spans: [number, number][] = [];
+        for (let x = 3.2; x < L - 3.2; x += 5.4) spans.push([x - 1.35, x + 1.35]);
+        if (spans.length) fac.win(spans, 1.15, 2.75, SLATE);
+      }
+    });
+  });
+}
+
+/** Parkway Dr Coastal Grill (1368 Parkway Dr, osm-w1391516473): warm sand-terracotta stucco, teal-turquoise architectural fascia reveal, cedar entry portal, corner dining glass & NE drive-thru awning (no corporate logos). */
+export function buildParkwayCoastalGrill(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#dfd0b8';
+  const TEAL = '#1e7e86';
+  const CEDAR = '#8e5a32';
+  const DARK = '#2d3238';
+  const TRIM = '#f0e7d8';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.stucco, colour: WALL, overhang: 0 });
+  const h = 5.25;
+  // NW 330° street front ([-0.50, -0.87]), SW corner ([-0.87, 0.50]), NE drive-thru ([0.87, -0.50]), SE rear ([0.50, 0.87])
+  const dirs: [number, number][] = [[-0.50, -0.87], [-0.87, 0.50], [0.87, -0.50], [0.50, 0.87]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 12, (f, fac, L) => {
+      // Crisp dark-steel coping & coastal teal horizontal reveal
+      f.box(-0.08, L + 0.08, h - 0.36, h + 0.14, -0.1, 0.24, DARK, S.plain, true, true);
+      f.box(-0.06, L + 0.06, h - 0.68, h - 0.36, 0.04, 0.24, TEAL, S.plain, true);
+
+      if (dIdx === 0) {
+        // NW Parkway Dr front (16.4 m): warm cedar entry portal, cantilevered teal blade & wide dining glass
+        const t0 = 2.0, t1 = 7.4;
+        f.box(t0, t1, 3.25, h + 0.72, 0.04, 0.42, CEDAR, S.siding, true, true);
+        f.box(t0 - 0.08, t1 + 0.08, h + 0.58, h + 0.82, -0.04, 0.5, TRIM, S.plain, true, true);
+        f.box(t0 - 0.3, t1 + 0.3, 3.25, 3.6, 0.1, 1.95, TEAL, S.plain, true, true);
+        fac.shop(t0 + 0.8, t1 - 0.8, 0.08, 3.05, DARK);
+        fac.shop(t1 + 1.0, L - 1.6, 0.85, 3.0, DARK);
+        f.box(t1 + 0.8, L - 1.4, 3.1, 3.4, 0.06, 1.05, DARK, S.plain, true);
+      } else if (dIdx === 1) {
+        // SW dining corner (19.3 m): wide panoramic dining windows + shade canopy
+        fac.shop(2.2, L - 2.4, 0.85, 3.0, DARK);
+        f.box(2.0, L - 2.2, 3.1, 3.42, 0.06, 1.15, DARK, S.plain, true);
+      } else if (dIdx === 2) {
+        // NE drive-thru side: cantilevered pickup canopy & service window
+        const c0 = L * 0.24, c1 = L * 0.76;
+        f.box(c0, c1, 3.2, 3.58, 0.05, 2.35, DARK, S.plain, true, true);
+        f.box(c0, c1, 3.58, 3.76, 0.05, 2.38, TEAL, S.plain, true);
+        fac.slit(c0 + 1.0, c1 - 1.0, 1.1, 2.55);
+      }
+    });
+  });
+}
+
+/** N Meridian Auto Service Center (213 N Meridian St, osm-w1169238992): crisp off-white masonry, slate base plinth, burgundy-crimson fascia band, 3 drive-through service bays on S & N facades & glazed customer waiting room (no corporate logos). */
+export function buildMeridianServiceBays(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  const WALL = '#e8e6e0';
+  const CRIMSON = '#8f2228';
+  const SLATE = '#3a4048';
+  const BAY = '#24292f';
+
+  buildHouse(m, b, ox, oz, base, { bare: true, wall: S.block, colour: WALL, overhang: 0 });
+  const h = 4.65;
+  // South street front ([0, 1]), North rear ([0, -1]), East N Meridian side ([1, 0]), West ([-1, 0])
+  const dirs: [number, number][] = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+
+  dirs.forEach((dir, dIdx) => {
+    dressEdges(m, b, ox, oz, base, dir, 1, 9, (f, fac, L) => {
+      // Burgundy-crimson wrap-around fascia band & slate lower plinth
+      f.box(-0.08, L + 0.08, h - 0.78, h + 0.14, -0.1, 0.26, CRIMSON, S.plain, true, true);
+      f.box(-0.04, L + 0.04, -0.3, 0.65, 0.02, 0.12, SLATE, S.block);
+
+      if (dIdx === 0 || dIdx === 1) {
+        // S & N drive-through fronts (16.7 m): 3 tall framed auto service bay doors
+        const span = (L - 3.6) / 3;
+        for (let i = 0; i < 3; i++) {
+          const x0 = 1.8 + i * span + 0.45;
+          const x1 = 1.8 + (i + 1) * span - 0.45;
+          f.box(x0 - 0.14, x1 + 0.14, 0, 3.45, 0.02, 0.14, SLATE, S.plain);
+          f.box(x0, x1, 0.04, 3.3, 0.06, 0.18, BAY, S.ribbed);
+        }
+      } else if (dIdx === 2) {
+        // East N Meridian side (12.1 m): glazed customer waiting room + dark entry canopy
+        fac.shop(2.0, L - 2.0, 0.1, 2.95, SLATE);
+        f.box(1.8, L - 1.8, 3.05, 3.4, 0.06, 1.35, CRIMSON, S.plain, true, true);
+      }
+    });
+  });
+}
