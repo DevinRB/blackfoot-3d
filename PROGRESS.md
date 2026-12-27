@@ -1,5 +1,15 @@
 # Progress
 
+## 26 December 2026: 100% of named OSM landmarks (87 handmade total) & 15 more verified homes (154 total)
+
+- **All 7 remaining named OSM landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Completed every remaining named OSM building across Blackfoot, reaching **87 handmade landmarks** total (**100% of all named OSM buildings**, original stylized architecture, zero copied logos):
+  - **Highland Dr Kingdom Hall (`osm-w369719262`)**: Cream-beige stucco & river-stone wainscot hall with flush charcoal eave fascia hugging the pitched roof, dark-framed windows, and recessed side wing.
+  - **Highland Dr Timber Hall (`osm-w1093146451`)**: Warm cedar-tan horizontal siding, dark river-stone wainscot, crisp charcoal eave fascia, covered timber-post entry canopy over a wide glazed multi-bay storefront, and flanking windows.
+  - **Burto's Neighborhood Shop (`osm-w1169238991`)**: Cool-gray stucco, dark-brick corner plinths, crimson fascia band under flush black parapet coping, and full-width mullioned storefront glazing.
+  - **4 remaining Eastern Idaho State Fairgrounds outbuildings (`osm-w369580078` Race Horse Barns, `osm-w369580084` Security, `osm-w369580093` Beer Garden, `osm-w369580083` Main Office)**: Upgraded with `buildFairBarn` (ribbed galvanized steel walls, barn-red base wainscot & flush eave trim, and centered barn doors).
+- **15 more verified homes (`data/photo-details.json`)**: Added 15 verified brick, stucco, siding, and metal-roof exterior records across Blackfoot residential streets including Harmony Dr (`ms-56eb1a6c-43e3`, `ms-347131fb-e958`, `osm-w1459598171`, `lidar-8042_-28705`, `ms-0d2fcf55-2eff`, `lidar-8191_-31316`, `lidar-902_-1678`, `lidar-12958_-6391`, `ms-dd96653a-7f32`, `ms-aaa9fec6-9970`, `ms-a906d14b-4994`, `ms-63665933-b520`, `ms-333c3166-44ac`, `osm-w1459598178`, `ms-667d5050-2a3b`), bringing `data/photo-details.json` to **154 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 315.8k tris / 93 MB; `medium` 112 draws / 482.6k tris / 109 MB; `high` 116 draws / 483.2k tris / 134 MB (~16.8k headroom below 500k); `4.83 MB` first download; `1.10 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 26 December 2026: 5 Parkway, Meridian & Civic landmarks (80 handmade total) & 18 more verified homes (139 total)
 
 - **5 Parkway Dr, N Meridian & Civic landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Upgraded five more named Blackfoot landmarks, reaching **80 handmade landmarks** total (original stylized architecture, zero copied logos):

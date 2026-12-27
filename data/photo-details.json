@@ -1556,6 +1556,100 @@
       "date": "2026-12",
       "note": "exterior finish from public listing",
       "finish": "stucco"
+    },
+    "ms-56eb1a6c-43e3": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-347131fb-e958": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "osm-w1459598171": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding",
+      "roof": "#8a8f94"
+    },
+    "lidar-8042_-28705": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-0d2fcf55-2eff": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "lidar-8191_-31316": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "stucco"
+    },
+    "lidar-902_-1678": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "stucco",
+      "roof": "#8a8f94"
+    },
+    "lidar-12958_-6391": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "ms-dd96653a-7f32": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding",
+      "roof": "#8a8f94"
+    },
+    "ms-aaa9fec6-9970": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-a906d14b-4994": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick",
+      "roof": "#8a8f94"
+    },
+    "ms-63665933-b520": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-333c3166-44ac": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "siding"
+    },
+    "osm-w1459598178": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "brick"
+    },
+    "ms-667d5050-2a3b": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior finish from public listing",
+      "finish": "stucco"
     }
   },
   "clearTrees": [
