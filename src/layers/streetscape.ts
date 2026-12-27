@@ -114,6 +114,117 @@ function addWire(m: Mesher, ax: number, ay: number, az: number, bx: number, by: 
   }
 }
 
+
+interface ParkingLotSpec {
+  dir?: [number, number];
+  offset: number;
+  width: number;
+  depth: number;
+  rows?: number;
+}
+
+/** Verified commercial parking aprons (curated to sit strictly on open paved lots, never crossing streets). */
+const COMMERCIAL_LOTS: Record<string, ParkingLotSpec> = {
+  'osm-w1169238991': { offset: 3.0, width: 16, depth: 11, rows: 1 },                  // Burto's
+  'osm-w587470452':  { dir: [0, 1], offset: 8.5, width: 62, depth: 22, rows: 2 },    // Walmart Supercenter
+  'osm-w1417631606': { offset: 5.2, width: 26, depth: 11, rows: 1 },                 // Kesler's Market
+  'osm-w1377916198': { dir: [-1, 0], offset: 4.0, width: 22, depth: 12, rows: 1 },   // Corner Pharmacy
+  'osm-w1154900083': { offset: 4.0, width: 18, depth: 10, rows: 1 },                 // Parkway Dr Commercial Plaza
+  'osm-w442986594':  { offset: 3.6, width: 18, depth: 9.5, rows: 1 },                 // Parkway Dr Modern Drive-Thru
+  'osm-w442986585':  { offset: 4.0, width: 18, depth: 10, rows: 1 },                 // Parkway Dr Cantina Drive-Thru
+  'osm-w1391516473': { offset: 4.0, width: 16, depth: 10, rows: 1 },                 // Parkway Dr Coastal Grill
+  'osm-w1282536082': { offset: 4.5, width: 28, depth: 12, rows: 1 },                 // S Spruce Hardware
+  'osm-w1417651302': { offset: 5.0, width: 34, depth: 11, rows: 1 },                 // Pony Express Commercial Center
+  'osm-w369719258':  { offset: 5.0, width: 32, depth: 11, rows: 1 },                 // Blackfoot Christian Fellowship
+  'osm-w1227149678': { offset: 7.0, width: 34, depth: 11, rows: 1 },                 // Super 8
+};
+
+/** Painted commercial parking-lot apron: dark asphalt pad, white stall stripes, ADA blue stall, wheel stops & landscaped curb islands. */
+function addCommercialParkingLot(
+  m: Mesher,
+  world: World,
+  ox: number, oz: number, base: number,
+  cx: number, cz: number,
+  fx: number, fz: number,
+  width: number, depth: number, rows: number,
+  r: () => number,
+) {
+  const rx = -fz, rz = fx;
+  const ASPHALT: RGB = [62, 65, 70];
+  const STRIPE: RGB = [234, 236, 238];
+  const ADA_BLUE: RGB = [44, 112, 202];
+  const CURB: RGB = [204, 200, 192];
+  const MULCH: RGB = [92, 78, 62];
+  const STOP: RGB = [194, 192, 186];
+
+  const wy = world.ground(cx, cz) - base;
+  const lx = cx - ox, lz = cz - oz;
+  // Dark asphalt pad flush above local terrain
+  obox(m, lx, wy - 0.03, lz, fx, fz, depth * 0.5, 0.072, width * 0.5, ASPHALT, S.plain);
+
+  const stallW = 2.85;
+  const stallL = 4.7;
+  const usableW = Math.max(stallW * 2, width - 4.4);
+  const nStalls = Math.max(2, Math.floor(usableW / stallW));
+  const totalStallW = nStalls * stallW;
+  const adaIdx = (nStalls / 2) | 0;
+
+  const rowOffsets = rows >= 2 ? [-depth * 0.5 + stallL * 0.5 + 0.8, depth * 0.5 - stallL * 0.5 - 0.8] : [-depth * 0.5 + stallL * 0.5 + 0.8];
+  for (let ri = 0; ri < rowOffsets.length; ri++) {
+    const fOff = rowOffsets[ri];
+    const rowCx = cx + fx * fOff, rowCz = cz + fz * fOff;
+    const ry = world.ground(rowCx, rowCz) - base;
+    const rlx = rowCx - ox, rlz = rowCz - oz;
+
+    // Header stripe along the front of the stall row
+    const headOff = ri === 0 ? -stallL * 0.5 : stallL * 0.5;
+    obox(m, rlx + fx * headOff, ry + 0.044, rlz + fz * headOff, fx, fz, 0.07, 0.014, totalStallW * 0.5, STRIPE, S.plain);
+
+    // Individual stall divider stripes
+    for (let i = 0; i <= nStalls; i++) {
+      const lat = -totalStallW * 0.5 + i * stallW;
+      obox(m, rlx + rx * lat, ry + 0.044, rlz + rz * lat, fx, fz, stallL * 0.5, 0.014, 0.065, STRIPE, S.plain);
+    }
+
+    // Per-stall details: ADA blue marking (row 0), concrete wheel stops, and sparse parked cars
+    for (let i = 0; i < nStalls; i++) {
+      const lat = -totalStallW * 0.5 + (i + 0.5) * stallW;
+      const sx = rlx + rx * lat, sz = rlz + rz * lat;
+      if (ri === 0 && i === adaIdx) {
+        // ADA accessible stall: blue side stripes + crisp centered blue badge with white icon mark
+        obox(m, sx - rx * (stallW * 0.44), ry + 0.046, sz - rz * (stallW * 0.44), fx, fz, stallL * 0.46, 0.014, 0.08, ADA_BLUE, S.plain);
+        obox(m, sx + rx * (stallW * 0.44), ry + 0.046, sz + rz * (stallW * 0.44), fx, fz, stallL * 0.46, 0.014, 0.08, ADA_BLUE, S.plain);
+        obox(m, sx, ry + 0.046, sz, fx, fz, 0.64, 0.012, 0.64, ADA_BLUE, S.plain);
+        obox(m, sx, ry + 0.059, sz, fx, fz, 0.34, 0.010, 0.30, STRIPE, S.plain);
+      } else {
+        // Concrete wheel stop near the front of the stall
+        const stopOff = ri === 0 ? -stallL * 0.36 : stallL * 0.36;
+        obox(m, sx + fx * stopOff, ry + 0.042, sz + fz * stopOff, fx, fz, 0.09, 0.13, 0.88, STOP, S.stucco);
+        // Sparse parked cars (~28% occupancy, deterministic)
+        if (r() < 0.28) {
+          const carWx = rowCx + rx * lat, carWz = rowCz + rz * lat;
+          const carY = world.ground(carWx, carWz) - base + 0.04;
+          const dirSign = ri === 0 ? 1 : -1;
+          addVehicle(m, sx, carY, sz, fx * dirSign, fz * dirSign, r);
+        }
+      }
+    }
+
+    // Raised concrete landscaped curb islands flanking both ends of the stall row
+    for (const side of [-1, 1]) {
+      const iLat = side * (totalStallW * 0.5 + 1.05);
+      const ix = rlx + rx * iLat, iz = rlz + rz * iLat;
+      const iwy = world.ground(rowCx + rx * iLat, rowCz + rz * iLat) - base;
+      obox(m, ix, iwy + 0.03, iz, fx, fz, stallL * 0.48, 0.18, 0.82, CURB, S.stucco);
+      obox(m, ix, iwy + 0.20, iz, fx, fz, stallL * 0.42, 0.04, 0.66, MULCH, S.stucco);
+      for (const sOff of [-1.15, 1.15]) {
+        const col = SHRUB_COLORS[(r() * SHRUB_COLORS.length) | 0];
+        addShrub(m, ix + fx * sOff, iwy + 0.22, iz + fz * sOff, 0.44, 0.62, col, r() * 6.28);
+      }
+    }
+  }
+}
+
 /**
  * Sparse, seeded suburban streetscape decoration layer:
  * - Foundation shrubs along residential house fronts
@@ -194,6 +305,26 @@ export class StreetscapeLayer implements Layer {
     }
     const lotPoles: [number, number][] = [];
     for (const b of u.js.b as Building[]) {
+      const lotSpec = COMMERCIAL_LOTS[b.id];
+      if (lotSpec && b.ring.length) {
+        let cx = 0, cz = 0;
+        for (const [px, pz] of b.ring) { cx += px; cz += pz; }
+        cx /= b.ring.length; cz /= b.ring.length;
+        const [fx, fz] = lotSpec.dir ?? b.front ?? [0, 1];
+        let maxF = -Infinity;
+        for (const [px, pz] of b.ring) {
+          const d = (px - cx) * fx + (pz - cz) * fz;
+          if (d > maxF) maxF = d;
+        }
+        const lotCx = cx + fx * (maxF + lotSpec.offset + lotSpec.depth * 0.5);
+        const lotCz = cz + fz * (maxF + lotSpec.offset + lotSpec.depth * 0.5);
+        addCommercialParkingLot(
+          k, this.world, u.ox, u.oz, base,
+          lotCx, lotCz, fx, fz,
+          lotSpec.width, lotSpec.depth, lotSpec.rows ?? 1,
+          rng(hash(b.id + ' lot')),
+        );
+      }
       if (b.use === 'large' && b.area > 600 && b.front) {
         if (HANDMADE[b.id]) continue;
         const [fx, fz] = b.front;
