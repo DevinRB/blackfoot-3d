@@ -1,5 +1,11 @@
 # Progress
 
+## 26 December 2026: Commercial parking-lot striping & curb islands (12 anchors) & 13 more verified homes (167 total)
+
+- **Commercial parking-lot striping, ADA stalls, wheel stops & landscaped curb islands (`src/layers/streetscape.ts`)**: Added curated zero-extra-draw-call commercial parking aprons across **12 major Blackfoot retail & civic anchors** (Walmart Supercenter, Burto's, Kesler's Market, Corner Pharmacy, Parkway Dr Commercial Plaza, Parkway Dr Modern Drive-Thru, Parkway Dr Cantina Drive-Thru, Parkway Dr Coastal Grill, S Spruce Hardware, Pony Express Commercial Center, Blackfoot Christian Fellowship, and Super 8) with charcoal asphalt pads, painted white stall stripes, ADA blue accessible stall markings, concrete wheel stops, raised concrete landscaped curb islands with shrubs, and sparse deterministic parked vehicles.
+- **13 more verified homes (`data/photo-details.json`)**: Added 13 verified brick, stucco, metal, and vinyl/siding exterior & metal-roof records across W Harmony Dr, Lynn Dr, Highland Dr, N Fisher St, S University Ave, E Francis St, Teton Rd, N Broadway St, S Meridian St, Dewey St, Dennis Ave, and S Fisher Ave (`osm-w1459598204`, `osm-w1459605924`, `ms-83930d9f-92f2`, `ms-294bcc65-4360`, `ms-fb074ad7-cad7`, `ms-d06b7f0a-5b89`, `ms-3a9a262e-dd88`, `ms-7ee314d0-09fb`, `ms-5b16389c-3057`, `ms-2f39c8c6-93fc`, `osm-w1594655539`, `osm-w1594654888`, `ms-4a8bda49-8c16`), bringing `data/photo-details.json` to **167 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 315.8k tris / 93 MB; `medium` 112 draws / 483.0k tris / 109 MB; `high` 116 draws / 483.6k tris / 134 MB (~16.4k headroom below 500k, 0 extra draw calls); `4.84 MB` first download; `1.11 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 26 December 2026: 100% of named OSM landmarks (87 handmade total) & 15 more verified homes (154 total)
 
 - **All 7 remaining named OSM landmarks (`src/landmarks/eastside.ts`, `src/landmarks/index.ts`)**: Completed every remaining named OSM building across Blackfoot, reaching **87 handmade landmarks** total (**100% of all named OSM buildings**, original stylized architecture, zero copied logos):
