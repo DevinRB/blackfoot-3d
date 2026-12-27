@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TILE } from '../config';
 import { U } from '../engine/env';
 import { buildingMaterial } from '../engine/materials';
 import { Mesher } from '../engine/mesher';
@@ -234,6 +235,111 @@ function addCommercialParkingLot(
  * - Residential wooden utility poles & sagging wires
  * All items are deterministic per tile, tagged as decoration (never in building inspect data).
  */
+
+/**
+ * Union Pacific downtown railroad corridor behind Blackfoot Depot (osm-w369590781):
+ * crushed-granite ballast bed, creosote timber crossties, standard-gauge steel rails,
+ * flush grade-crossing decks, and flashing crossbuck/gate masts at Judicial, Bridge, Alice & Francis Sts.
+ * Merged into the tile StreetscapeLayer mesh (0 extra draw calls).
+ */
+function addRailroadCorridor(m: Mesher, world: World, ox: number, oz: number, base: number) {
+  // Rail centerline anchored 7.5 m SE of Depot SE wall midpoint (390.5, 59.7)
+  const nx = 0.7809, nz = 0.6247;
+  const tx = 0.6247, tz = -0.7809;
+  const rx0 = 390.5 + 6.1 * nx, rz0 = 59.7 + 6.1 * nz;
+  const CROSSINGS = [-258, -159, 135, 236]; // Judicial, Bridge, Alice, Francis Sts
+  const inTile = (wx: number, wz: number) => wx >= ox && wx < ox + TILE && wz >= oz && wz < oz + TILE;
+  const isCrossing = (s: number, pad = 8.5) => CROSSINGS.some((c) => Math.abs(s - c) < pad);
+
+  const BALLAST: RGB = [138, 131, 121];
+  const BALLAST_TOP: RGB = [118, 112, 103];
+  const DECK: RGB = [152, 148, 140];
+  const TIE: RGB = [78, 62, 50];
+  const RAIL_WEB: RGB = [92, 96, 102];
+  const RAIL_TOP: RGB = [178, 184, 190];
+  const STEEL: RGB = [170, 175, 182];
+  const WHITE: RGB = [242, 242, 238];
+  const RED: RGB = [198, 54, 48];
+  const DARK: RGB = [44, 46, 52];
+
+  // 1. Ballast bed / crossing decks + twin standard-gauge steel rails (12 m segments from -280 to +250)
+  const segLen = 8;
+  for (let a = -280; a < 248; a += segLen) {
+    const s = a + segLen * 0.5;
+    const wx = rx0 + tx * s, wz = rz0 + tz * s;
+    if (!inTile(wx, wz)) continue;
+    const wy = world.ground(wx, wz) - base;
+    const lx = wx - ox, lz = wz - oz;
+    const crossing = isCrossing(s, 9.2);
+    if (crossing) {
+      obox(m, lx, wy - 0.02, lz, tx, tz, segLen * 0.5, 0.08, 1.55, DECK, S.stucco);
+    } else {
+      obox(m, lx, wy - 0.04, lz, tx, tz, segLen * 0.5, 0.14, 2.25, BALLAST, S.stucco);
+      obox(m, lx, wy + 0.09, lz, tx, tz, segLen * 0.5, 0.06, 1.48, BALLAST_TOP, S.stucco);
+    }
+    const railY = crossing ? wy + 0.05 : wy + 0.19;
+    for (const side of [-0.72, 0.72]) {
+      const rlx = lx + nx * side, rlz = lz + nz * side;
+      obox(m, rlx, railY, rlz, tx, tz, segLen * 0.5, 0.09, 0.05, RAIL_WEB, S.plain);
+      obox(m, rlx, railY + 0.09, rlz, tx, tz, segLen * 0.5, 0.035, 0.045, RAIL_TOP, S.plain);
+    }
+  }
+
+  // 2. Creosote timber crossties (dense behind Depot, leaner along outer blocks, skipped on paved crossings)
+  let s = -278;
+  while (s <= 246) {
+    const step = Math.abs(s) < 54 ? 1.15 : 2.1;
+    if (!isCrossing(s, 8.5)) {
+      const wx = rx0 + tx * s, wz = rz0 + tz * s;
+      if (inTile(wx, wz)) {
+        const wy = world.ground(wx, wz) - base;
+        obox(m, wx - ox, wy + 0.12, wz - oz, tx, tz, 0.11, 0.085, 1.28, TIE, S.plain);
+      }
+    }
+    s += step;
+  }
+
+  // 3. Railroad crossing crossbucks, flasher housings & raised red/white gate arms at all 4 downtown crossings
+  for (const c of CROSSINGS) {
+    for (const side of [-1, 1]) {
+      const cs = c + side * 8.6;
+      const cp = side * 4.2;
+      const wx = rx0 + tx * cs + nx * cp;
+      const wz = rz0 + tz * cs + nz * cp;
+      if (!inTile(wx, wz)) continue;
+      const wy = world.ground(wx, wz) - base;
+      const lx = wx - ox, lz = wz - oz;
+      // Concrete pedestal + galvanized mast
+      obox(m, lx, wy - 0.05, lz, tx, tz, 0.24, 0.34, 0.24, [196, 192, 182], S.stucco);
+      obox(m, lx, wy + 0.28, lz, tx, tz, 0.065, 4.1, 0.065, STEEL, S.plain);
+      // Horizontal flasher cross-bar + twin red warning lenses
+      obox(m, lx, wy + 2.55, lz, tx, tz, 0.58, 0.06, 0.06, STEEL, S.plain);
+      for (const fo of [-0.46, 0.46]) {
+        obox(m, lx + tx * fo, wy + 2.46, lz + tz * fo, tx, tz, 0.14, 0.24, 0.12, DARK, S.plain);
+        obox(m, lx + tx * fo, wy + 2.51, lz + tz * fo, tx, tz, 0.09, 0.14, 0.14, RED, S.plain);
+      }
+      // White X crossbuck sign blades near top of mast
+      for (const tilt of [-1, 1]) {
+        const hLen = 0.58, thick = 0.075, yc = wy + 3.58;
+        const p0 = [lx - tx * hLen, yc - tilt * 0.34, lz - tz * hLen];
+        const p1 = [lx + tx * hLen, yc + tilt * 0.34, lz + tz * hLen];
+        const o0 = [p0[0] + nx * 0.08, p0[1] - thick, p0[2] + nz * 0.08];
+        const o1 = [p1[0] + nx * 0.08, p1[1] - thick, p1[2] + nz * 0.08];
+        const o2 = [p1[0] + nx * 0.08, p1[1] + thick, p1[2] + nz * 0.08];
+        const o3 = [p0[0] + nx * 0.08, p0[1] + thick, p0[2] + nz * 0.08];
+        m.poly([o0, o1, o2, o3], WHITE, S.plain);
+        m.poly([o3, o2, o1, o0], WHITE, S.plain);
+      }
+      // Gate mechanism box + continuous upright red-and-white striped crossing gate arm
+      const go = -side * 0.22;
+      obox(m, lx + tx * (go * 0.6), wy + 1.02, lz + tz * (go * 0.6), tx, tz, 0.18, 0.28, 0.16, DARK, S.plain);
+      for (let g = 0; g < 6; g++) {
+        obox(m, lx + tx * go, wy + 1.24 + g * 0.52, lz + tz * go, tx, tz, 0.055, 0.52, 0.038, g % 2 === 0 ? RED : WHITE, S.plain);
+      }
+    }
+  }
+}
+
 export class StreetscapeLayer implements Layer {
   readonly name = 'streetscape';
   private mat = buildingMaterial();
@@ -473,6 +579,9 @@ export class StreetscapeLayer implements Layer {
         }
       }
     }
+
+    // 4. Union Pacific downtown railroad corridor (ballast, crossties, steel rails & crossing crossbucks)
+    addRailroadCorridor(k, this.world, u.ox, u.oz, base);
 
     if (!k.n) return;
     const main = k.mesh(this.mat, u.ox, base, u.oz);
