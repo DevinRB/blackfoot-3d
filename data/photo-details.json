@@ -1728,6 +1728,117 @@
       "date": "2026-12",
       "note": "exterior finish and metal roof from public listing",
       "finish": "brick"
+    },
+    "ms-d10d5de0-0544": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior vinyl siding and metal roof from public listing",
+      "finish": "siding",
+      "roof": "#8a8f94"
+    },
+    "ms-7cec14d7-881e": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior stucco and metal roof from public listing",
+      "finish": "stucco",
+      "roof": "#8a8f94"
+    },
+    "ms-0e96faeb-6e69": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior stucco and shingle roof from public listing",
+      "finish": "stucco"
+    },
+    "osm-w1005477181": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior brick and vinyl siding from public listing",
+      "finish": "brick"
+    },
+    "ms-f927bec1-2161": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior wood and brick from public listing",
+      "finish": "siding"
+    },
+    "ms-cb9cf21a-7246": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior vinyl siding and two stories from public listing",
+      "finish": "siding"
+    },
+    "ms-3df77744-a27a": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior vinyl siding and stone accents from public listing",
+      "finish": "siding"
+    },
+    "lidar--15850_-225": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior vinyl siding with stone accents and shingle roof from public listing",
+      "finish": "siding"
+    },
+    "ms-a155f9a9-d9cf": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior brick from public listing",
+      "finish": "brick"
+    },
+    "ms-f16fabfd-f5a3": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior metal siding from public listing",
+      "finish": "metal"
+    },
+    "ms-9b268964-78c5": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior stucco and brick from public listing",
+      "finish": "stucco"
+    },
+    "ms-27a154c1-716e": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior stucco and brick from public listing",
+      "finish": "stucco"
+    },
+    "ms-49b67278-b550": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior vinyl siding from public listing",
+      "finish": "siding"
+    },
+    "ms-f5e4ff0b-5155": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior vinyl siding from public listing",
+      "finish": "siding"
+    },
+    "ms-d80e5c60-6232": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior stucco and shingle roof from public listing",
+      "finish": "stucco"
+    },
+    "osm-w1459605956": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior brick from public listing",
+      "finish": "brick"
+    },
+    "ms-bf889daf-7351": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior brick and metal roof from public listing",
+      "finish": "brick",
+      "roof": "#8a8f94"
+    },
+    "ms-b02f8b56-09ea": {
+      "source": "street photo",
+      "date": "2026-12",
+      "note": "exterior vinyl siding from public listing",
+      "finish": "siding"
     }
   },
   "clearTrees": [
