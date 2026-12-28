@@ -4,8 +4,6 @@
  * and floating dock grounded in exterior photos and OSM/lidar shoreline coordinates.
  * Inferred: post positions and thickness, tables, hoop positions, ramp/dock dimensions beyond photo scale.
  */
-// PHOTO: one shelter and the picnic hall: posts, tables, railings
-// PHOTO: both playgrounds: colours and shape of towers and slides
 import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
 import { S } from '../engine/surfaces';
@@ -97,7 +95,10 @@ export function buildShelter(...[m, b, ox, oz, base]: Args) {
     m.poly([[...P(q, s.eave - 0.12)], [...P(p, s.eave - 0.12)], [cx, y + s.ridge - 0.12, cz]], rgb(WOOD), S.plain);
     m.poly([[...P(p, s.eave - 0.14)], [...P(q, s.eave - 0.14)], [...P(q, s.eave)], [...P(p, s.eave)]], c, S.plain);
     const [px, , pz] = P(p, 0, 0.82);
-    Frame.at(m, px, y, pz, 0).post(0, 0, -0.3, s.eave + 0.05, 0.08, 0.08, WOOD, S.plain, 4, false);
+    const pf = Frame.at(m, px, y, pz, 0);
+    pf.post(0, 0, -0.3, s.eave + 0.05, 0.08, 0.08, WOOD, S.plain, 4, false);
+    pf.box(-0.12, 0.12, 0.04, 0.22, -0.12, 0.12, STEEL, S.plain, true, true);
+    m.poly([[...P(p, s.eave - 0.18)], [...P(q, s.eave - 0.18)], [...P(q, s.eave - 0.12)], [...P(p, s.eave - 0.12)]], rgb('#3c4046'), S.plain);
   });
   m.poly(r.map((p) => [...P(p, 0.05, 0.98), p[0] - ox, p[1] - oz]), [178, 174, 164], S.stucco);
   const f = Frame.at(m, cx, y + 0.05, cz, b.ang);
@@ -186,10 +187,25 @@ function skatePark(m: Mesher, ox: number, oz: number, base: number) {
 /** The big picnic hall in the middle of the park. */
 export function buildHall(m: Mesher, b: Building, ox: number, oz: number, base: number) {
   const f = Frame.at(m, -841.3 - ox, b.y - base, -1286.1 - oz, -0.37);
-  f.box(-6.4, 6.4, -0.5, 0.05, -12.8, 12.8, '#b3afa5', S.stucco, false, true);
+  f.box(-6.55, 6.55, -0.5, 0.09, -12.95, 12.95, '#9d9a92', S.stucco, false, true);
+  f.box(-6.35, 6.35, 0.04, 0.12, -12.75, 12.75, '#b8b4aa', S.stucco, false, true);
   f.gable(-12.9, 12.9, 6.8, 6.8, 5.7, 5.7, 0.33, BLUE, S.ribbed, '#c9c4b8');
-  for (let i = 0; i < 6; i++) { const o = -11.4 + i * 4.56; for (const x of [-5.9, 5.9]) f.box(x - 0.16, x + 0.16, 0, 3.6, o - 0.16, o + 0.16, '#cfcac0', S.plain, false, true); f.box(-5.9, 5.9, 3.25, 3.55, o - 0.08, o + 0.08, '#cfcac0', S.plain, true, true); }
+  for (let i = 0; i < 6; i++) {
+    const o = -11.4 + i * 4.56;
+    for (const x of [-5.9, 5.9]) {
+      f.box(x - 0.16, x + 0.16, 0.08, 3.6, o - 0.16, o + 0.16, '#cfcac0', S.plain, false, true);
+      f.box(x - 0.22, x + 0.22, 0.08, 0.28, o - 0.22, o + 0.22, STEEL, S.plain, true, true);
+      // Diagonal knee brace from column up to tie beam
+      const dir = x < 0 ? 1 : -1;
+      f.slab([[x, 2.55], [x + dir * 0.78, 3.28], [x + dir * 0.62, 3.38], [x, 2.75]], o - 0.07, o + 0.07, WOOD, S.plain, true);
+    }
+    f.box(-5.9, 5.9, 3.25, 3.55, o - 0.08, o + 0.08, '#cfcac0', S.plain, true, true);
+  }
   for (let i = 0; i < 5; i++) for (const x of [-3, 0, 3]) f.table(x, -9.1 + i * 4.56);
+  // Park charcoal picnic grill & green steel trash receptacle by the south-east entry
+  f.post(7.6, 9.4, -0.1, 0.92, 0.05, 0.05, '#323539', S.plain, 4);
+  f.box(7.32, 7.88, 0.88, 1.12, 9.15, 9.65, '#2b2d30', S.plain, true, true);
+  f.box(7.35, 7.85, 0.08, 0.96, 11.1, 11.6, '#365842', S.plain, true, true);
   playWest(m, ox, oz, base);
 }
 
@@ -209,13 +225,22 @@ const slide = (f: Frame, x0: number, o0: number, h: number, x1: number, o1: numb
 /** Playground by the pavilion. Two linked platforms with four chutes, as the lidar and aerial show. */
 function playEast(m: Mesher, ox: number, oz: number, base: number) {
   const f = Frame.at(m, -603 - ox, 1366.53 - base, -1310 - oz, 0);
+  // Raised timber safety curb & wood-fiber mulch play surface
+  f.box(-4.2, 6.8, -0.15, 0.14, -4.4, 7.8, WOOD, S.plain, false, true);
+  f.box(-3.95, 6.55, 0.05, 0.16, -4.15, 7.55, '#927352', S.stucco, false, true);
   deck(f, -0.4, 1.4, -3.4, -1.4, 1.45, 2.6, null); deck(f, -0.2, 3.4, 2.9, 4.9, 1.9, 3.1, null); deck(f, 1, 2.2, -1.4, 0.8, 1.45, 2.5, null); deck(f, 1.2, 2.4, 0.8, 2.9, 1.65, 2.6, null);
+  // Steel access ladder rungs up to the north platform
+  for (const ly of [0.35, 0.72, 1.08, 1.40]) f.box(-0.2, 0.5, ly, ly + 0.05, -3.52, -3.44, YELLOW, S.plain, true, true);
   slide(f, 1.4, -2.6, 1.45, 4, -3, BLUE); slide(f, -0.2, 4, 1.9, -3, 4.4, BLUE); slide(f, 3.4, 3.4, 1.9, 6, 2.2, BLUE); slide(f, 0.5, 4.9, 1.8, -0.4, 7, BLUE);
 }
 /** Western playground: a tall roofed tower with three lower roofs around it, a chute to the east, and the swings. */
 function playWest(m: Mesher, ox: number, oz: number, base: number) {
   const f = Frame.at(m, -931 - ox, 1365.8 - base, -1261.3 - oz, 0);
-  deck(f, -1.4, 1.4, -1.5, 1.4, 1.8, 4.9, YELLOW, RED); deck(f, -4.5, -3, -1.2, 0.2, 1.4, 3.5, YELLOW, RED); deck(f, -2.6, -1, -5.6, -4.1, 1.4, 2.6, YELLOW, RED); deck(f, 3, 4.5, -4.9, -3.6, 1.4, 2.7, YELLOW, RED); deck(f, 0.2, 1.6, -4.9, -3.4, 1.4, 2.5, YELLOW, RED);
+  // Raised timber safety curb & wood-fiber mulch play surface
+  f.box(-5.6, 5.6, -0.15, 0.14, -6.6, 5.4, WOOD, S.plain, false, true);
+  f.box(-5.35, 5.35, 0.05, 0.16, -6.35, 5.15, '#927352', S.stucco, false, true);
+  deck(f, -1.4, 1.4, -1.5, 1.4, 1.8, 4.9, YELLOW, RED);
+  f.post(0, -0.05, 5.55, 6.05, 0.06, 0.06, RED, S.plain, 4); deck(f, -4.5, -3, -1.2, 0.2, 1.4, 3.5, YELLOW, RED); deck(f, -2.6, -1, -5.6, -4.1, 1.4, 2.6, YELLOW, RED); deck(f, 3, 4.5, -4.9, -3.6, 1.4, 2.7, YELLOW, RED); deck(f, 0.2, 1.6, -4.9, -3.4, 1.4, 2.5, YELLOW, RED);
   deck(f, -0.6, 0.6, -3.4, -1.5, 1.6, 2.6, null, RED); deck(f, -3, -1.4, -0.9, 0.1, 1.6, 2.6, null, RED);
   slide(f, 0.8, 1.4, 1.8, 3.9, 4.6, YELLOW); slide(f, 1.6, -4.1, 1.4, 1.8, -1.8, RED);
   const s = Frame.at(m, -899.8 - ox, 1365.6 - base, -1281.5 - oz, 0.08);

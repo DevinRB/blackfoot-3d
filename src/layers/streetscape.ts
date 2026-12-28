@@ -27,6 +27,19 @@ const SHRUB_COLORS: RGB[] = [
   [108, 132, 68],
 ];
 
+/** Flat upward-facing oriented quad (2 tris vs 10 tris for obox) for painted markings & flush caps. */
+function flatQuad(
+  m: Mesher,
+  cx: number, y: number, cz: number,
+  ux: number, uz: number,
+  hl: number, hw: number,
+  c: RGB, layer: number = S.plain,
+) {
+  const vx = -uz, vz = ux;
+  const P = (l: number, w: number) => [cx + ux * l + vx * w, y, cz + uz * l + vz * w];
+  m.poly([P(-hl, hw), P(hl, hw), P(hl, -hw), P(-hl, -hw)], c, layer);
+}
+
 /** Oriented box helper in local tile coordinates. */
 function obox(
   m: Mesher,
@@ -179,12 +192,12 @@ function addCommercialParkingLot(
 
     // Header stripe along the front of the stall row
     const headOff = ri === 0 ? -stallL * 0.5 : stallL * 0.5;
-    obox(m, rlx + fx * headOff, ry + 0.044, rlz + fz * headOff, fx, fz, 0.07, 0.014, totalStallW * 0.5, STRIPE, S.plain);
+    flatQuad(m, rlx + fx * headOff, ry + 0.056, rlz + fz * headOff, fx, fz, 0.07, totalStallW * 0.5, STRIPE, S.plain);
 
     // Individual stall divider stripes
     for (let i = 0; i <= nStalls; i++) {
       const lat = -totalStallW * 0.5 + i * stallW;
-      obox(m, rlx + rx * lat, ry + 0.044, rlz + rz * lat, fx, fz, stallL * 0.5, 0.014, 0.065, STRIPE, S.plain);
+      flatQuad(m, rlx + rx * lat, ry + 0.056, rlz + rz * lat, fx, fz, stallL * 0.5, 0.065, STRIPE, S.plain);
     }
 
     // Per-stall details: ADA blue marking (row 0), concrete wheel stops, and sparse parked cars
@@ -193,10 +206,10 @@ function addCommercialParkingLot(
       const sx = rlx + rx * lat, sz = rlz + rz * lat;
       if (ri === 0 && i === adaIdx) {
         // ADA accessible stall: blue side stripes + crisp centered blue badge with white icon mark
-        obox(m, sx - rx * (stallW * 0.44), ry + 0.046, sz - rz * (stallW * 0.44), fx, fz, stallL * 0.46, 0.014, 0.08, ADA_BLUE, S.plain);
-        obox(m, sx + rx * (stallW * 0.44), ry + 0.046, sz + rz * (stallW * 0.44), fx, fz, stallL * 0.46, 0.014, 0.08, ADA_BLUE, S.plain);
-        obox(m, sx, ry + 0.046, sz, fx, fz, 0.64, 0.012, 0.64, ADA_BLUE, S.plain);
-        obox(m, sx, ry + 0.059, sz, fx, fz, 0.34, 0.010, 0.30, STRIPE, S.plain);
+        flatQuad(m, sx - rx * (stallW * 0.44), ry + 0.058, sz - rz * (stallW * 0.44), fx, fz, stallL * 0.46, 0.08, ADA_BLUE, S.plain);
+        flatQuad(m, sx + rx * (stallW * 0.44), ry + 0.058, sz + rz * (stallW * 0.44), fx, fz, stallL * 0.46, 0.08, ADA_BLUE, S.plain);
+        flatQuad(m, sx, ry + 0.058, sz, fx, fz, 0.64, 0.64, ADA_BLUE, S.plain);
+        flatQuad(m, sx, ry + 0.068, sz, fx, fz, 0.34, 0.30, STRIPE, S.plain);
       } else {
         // Concrete wheel stop near the front of the stall
         const stopOff = ri === 0 ? -stallL * 0.36 : stallL * 0.36;
@@ -272,7 +285,7 @@ function addRailroadCorridor(m: Mesher, world: World, ox: number, oz: number, ba
     const lx = wx - ox, lz = wz - oz;
     const crossing = isCrossing(s, 9.2);
     if (crossing) {
-      obox(m, lx, wy - 0.02, lz, tx, tz, segLen * 0.5, 0.08, 1.55, DECK, S.stucco);
+      flatQuad(m, lx, wy + 0.055, lz, tx, tz, segLen * 0.5, 1.55, DECK, S.stucco);
     } else {
       obox(m, lx, wy - 0.04, lz, tx, tz, segLen * 0.5, 0.14, 2.25, BALLAST, S.stucco);
       obox(m, lx, wy + 0.09, lz, tx, tz, segLen * 0.5, 0.06, 1.48, BALLAST_TOP, S.stucco);
@@ -281,14 +294,14 @@ function addRailroadCorridor(m: Mesher, world: World, ox: number, oz: number, ba
     for (const side of [-0.72, 0.72]) {
       const rlx = lx + nx * side, rlz = lz + nz * side;
       obox(m, rlx, railY, rlz, tx, tz, segLen * 0.5, 0.09, 0.05, RAIL_WEB, S.plain);
-      obox(m, rlx, railY + 0.09, rlz, tx, tz, segLen * 0.5, 0.035, 0.045, RAIL_TOP, S.plain);
+      flatQuad(m, rlx, railY + 0.098, rlz, tx, tz, segLen * 0.5, 0.048, RAIL_TOP, S.plain);
     }
   }
 
   // 2. Creosote timber crossties (dense behind Depot, leaner along outer blocks, skipped on paved crossings)
   let s = -278;
   while (s <= 246) {
-    const step = Math.abs(s) < 54 ? 1.15 : 2.1;
+    const step = Math.abs(s) < 54 ? 1.15 : 2.4;
     if (!isCrossing(s, 8.5)) {
       const wx = rx0 + tx * s, wz = rz0 + tz * s;
       if (inTile(wx, wz)) {
@@ -392,8 +405,8 @@ export class StreetscapeLayer implements Layer {
       // Pale concrete ADA corner ramp pad & subtle ochre tactile strip at intersection corners
       const rx = lx - u.ox + uz * 0.55, rz = lz - u.oz - ux * 0.55;
       const ry = this.world.ground(u.ox + rx, u.oz + rz) - base;
-      obox(k, rx, ry + 0.01, rz, ux, uz, 0.7, 0.045, 0.7, [212, 207, 196], S.stucco);
-      obox(k, rx, ry + 0.055, rz, ux, uz, 0.44, 0.014, 0.18, [208, 174, 72], S.plain);
+      flatQuad(k, rx, ry + 0.05, rz, ux, uz, 0.7, 0.7, [212, 207, 196], S.stucco);
+      flatQuad(k, rx, ry + 0.066, rz, ux, uz, 0.44, 0.18, [208, 174, 72], S.plain);
       addPool(lx + uz * 1.8, lz - ux * 1.8, 8.5);
       // streetlight stays separate from 9.4m timber utility poles
     }
