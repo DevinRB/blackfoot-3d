@@ -27,6 +27,47 @@ const SHRUB_COLORS: RGB[] = [
   [108, 132, 68],
 ];
 
+/** Verified OSM downtown intersection centers & active crosswalk leg masks ([+A, -A, +B, -B] along Main/Broadway and Bridge/Pacific axes). */
+const DT_AXIS_A: [number, number] = [0.64, -0.77]; // NE along Main / Broadway / Ash / Shilling
+const DT_AXIS_B: [number, number] = [0.78, 0.63];  // SE along Bridge / Pacific / Idaho / Judicial
+const DOWNTOWN_CROSSWALKS: [number, number, [number, number, number, number]][] = [
+  [277.4, 146.9, [8.6, 13.8, 0, 12.2]],   // NW/SW Main St & W Bridge St
+  [344.9, 201.0, [10.8, 10.8, 11.4, 0]],  // NE/SE Main St & E Bridge St
+  [185.9,  72.0, [11.2, 11.2, 11.2, 11.2]], // N/S Broadway St & W Bridge St
+  [338.6,  68.4, [10.6, 10.6, 0, 10.6]],  // NW Main St & W Pacific St
+  [411.8, 119.6, [10.6, 10.6, 10.6, 0]],  // NE Main St & E Pacific St
+  [249.7,  -5.7, [10.6, 10.6, 10.6, 10.6]], // N Broadway St & W Pacific St
+  [213.2, 222.4, [10.6, 10.6, 0, 10.6]],  // SW Main St & W Judicial St
+  [280.8, 278.8, [10.6, 10.6, 10.6, 0]],  // SE Main St & E Judicial St
+  [124.0, 148.6, [10.6, 10.6, 10.6, 10.6]], // S Broadway St & W Judicial St
+  [403.1,  -8.1, [10.6, 10.6, 0, 10.6]],  // NW Main St & W Idaho St
+  [472.2,  45.4, [10.6, 10.6, 10.6, 0]],  // NE Main St & E Idaho St
+  [116.2,  13.0, [10.6, 10.6, 10.6, 10.6]], // N/S Ash St & W Bridge St
+  [441.1, 279.5, [11.0, 11.0, 11.0, 11.0]], // E Bridge St & N/S Shilling Ave
+];
+
+/** Painted white thermoplastic continental crosswalk bars on a single intersection leg (10 tris). */
+function addCrosswalkLeg(
+  m: Mesher, world: World, ox: number, oz: number, base: number,
+  ix: number, iz: number, dx: number, dz: number,
+  cwDist: number,
+) {
+  const rx = -dz, rz = dx; // perpendicular across roadway
+  const paint: RGB = [244, 242, 236];
+  // 5 crisp white continental ladder bars across the roadway; sample max corner ground + 0.24 to cleanly clear decalMaterial polygonOffset on slopes
+  const hl = 1.05, hw = 0.28;
+  for (const lat of [-3.2, -1.6, 0, 1.6, 3.2]) {
+    const wx = ix + dx * cwDist + rx * lat;
+    const wz = iz + dz * cwDist + rz * lat;
+    const gMax = Math.max(
+      world.ground(wx - dx * hl, wz - dz * hl),
+      world.ground(wx + dx * hl, wz + dz * hl),
+      world.ground(wx, wz),
+    );
+    flatQuad(m, wx - ox, gMax - base + 0.24, wz - oz, dx, dz, hl, hw, paint, S.plain);
+  }
+}
+
 /** Flat upward-facing oriented quad (2 tris vs 10 tris for obox) for painted markings & flush caps. */
 function flatQuad(
   m: Mesher,
@@ -407,6 +448,20 @@ export class StreetscapeLayer implements Layer {
       flatQuad(k, rx, ry + 0.066, rz, ux, uz, 0.44, 0.18, [208, 174, 72], S.plain);
       addPool(lx + uz * 1.8, lz - ux * 1.8, 8.5);
       // streetlight stays separate from 9.4m timber utility poles
+    }
+
+    // 1b. Painted white pedestrian crosswalks & stop lines at major downtown intersections
+    const dirs: [number, number][] = [
+      [DT_AXIS_A[0], DT_AXIS_A[1]],
+      [-DT_AXIS_A[0], -DT_AXIS_A[1]],
+      [DT_AXIS_B[0], DT_AXIS_B[1]],
+      [-DT_AXIS_B[0], -DT_AXIS_B[1]],
+    ];
+    for (const [ix, iz, mask] of DOWNTOWN_CROSSWALKS) {
+      if (ix < u.ox || ix >= u.ox + TILE || iz < u.oz || iz >= u.oz + TILE) continue;
+      for (let i = 0; i < 4; i++) {
+        if (mask[i] > 0) addCrosswalkLeg(k, this.world, u.ox, u.oz, base, ix, iz, dirs[i][0], dirs[i][1], mask[i]);
+      }
     }
 
     // 2. Per-house streetscape + sparse commercial parking-lot light poles (clear of handmade landmark fronts)

@@ -266,9 +266,44 @@ function addAlleyProps(d: Front, m: Mesher, b: Building, ox: number, oz: number,
   }
 }
 
+/** Downtown sidewalk street furniture (dark-steel slat bench, iron trash can & brick planter box) along wide Main/Bridge storefronts. */
+function addSidewalkFurniture(d: Front, m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  if (!d.fronts.length || !b.ring.length) return;
+  const [n] = d.fronts[0];
+  const f = Facade.on(m, b, n, ox, oz, base);
+  if (!f) return;
+  const L = Math.max(0, ...edges(b).filter((q) => q.n[0] * f.f.n[0] + q.n[1] * f.f.n[1] > 0.99).map((q) => q.L));
+  if (L < 12) return;
+  // Place curb-zone furniture stations every ~24 m along long blocks, kept clear of corners and recessed shop entries
+  const stations: number[] = L >= 55 ? [10.5, 34.5, 58.5, 79.5] : L >= 30 ? [5.2, L - 6.2] : [L * 0.28];
+  for (let i = 0; i < stations.length; i++) {
+    const sx = stations[i];
+    if (sx < 2.2 || sx > L - 2.6) continue;
+    // Brick & precast-concrete downtown sidewalk planter box with greenery (z = 1.75..2.55 m)
+    const px = sx - 1.55;
+    if (px >= 1.2) {
+      f.f.box(px - 0.44, px + 0.44, 0, 0.58, 1.78, 2.52, '#8d5b47', S.brick, false, true);
+      f.f.box(px - 0.49, px + 0.49, 0.58, 0.67, 1.73, 2.57, '#d2cbc0', S.stucco, true, true);
+      f.f.box(px - 0.34, px + 0.34, 0.67, 1.24, 1.86, 2.44, '#4e7844', S.stucco, true, true);
+    }
+    // Dark-steel slat park bench along the outer sidewalk edge (z = 1.92..2.48 m)
+    f.f.box(sx - 0.72, sx + 0.72, 0.42, 0.48, 1.94, 2.44, '#4c3e34', S.plain, true, true);
+    f.f.box(sx - 0.72, sx + 0.72, 0.52, 0.86, 2.38, 2.46, '#4c3e34', S.plain, true, true);
+    f.f.box(sx - 0.74, sx - 0.64, 0, 0.62, 1.92, 2.48, '#2b3036', S.plain, true, true);
+    f.f.box(sx + 0.64, sx + 0.74, 0, 0.62, 1.92, 2.48, '#2b3036', S.plain, true, true);
+    // Dark-iron sidewalk trash receptacle beside the bench
+    const tx = sx + 1.38;
+    if (tx <= L - 1.2) {
+      f.f.box(tx - 0.24, tx + 0.24, 0, 0.82, 1.96, 2.44, '#2d3238', S.plain, false, true);
+      f.f.box(tx - 0.26, tx + 0.26, 0.82, 0.94, 1.94, 2.46, '#22262b', S.plain, true, true);
+    }
+  }
+}
+
 export function buildFront(d: Front, m: Mesher, b: Building, ox: number, oz: number, base: number) {
   buildHouse(m, b, ox, oz, base, { ...d.base, front: d.fronts.map(([n]) => n) });
   for (const [n, draw] of d.fronts) { const f = Facade.on(m, b, n, ox, oz, base); if (f) draw(f); }
   addRooftopEquipment(m, b, ox, oz, base);
   addAlleyProps(d, m, b, ox, oz, base);
+  addSidewalkFurniture(d, m, b, ox, oz, base);
 }

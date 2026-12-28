@@ -2531,6 +2531,168 @@
       "date": "2026-12",
       "finish": "brick",
       "note": "Brick exterior"
+    },
+    "ms-f32d361c-b526": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick home"
+    },
+    "ms-10dbb4eb-de85": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick and concrete-trim home"
+    },
+    "ms-569a7540-bde6": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Residential vinyl siding home"
+    },
+    "ms-d403ad96-899f": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Residential vinyl siding home"
+    },
+    "ms-6f529bbb-64fc": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Residential vinyl siding home"
+    },
+    "ms-60c2d029-fed8": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "stucco",
+      "note": "Residential stucco home"
+    },
+    "ms-445fdf65-2c90": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "stucco",
+      "note": "Residential stucco home"
+    },
+    "ms-27ed548a-a375": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "metal",
+      "note": "Residential metal-sided home"
+    },
+    "ms-07a4dc9b-fd4e": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "metal",
+      "note": "Residential metal-sided home"
+    },
+    "ms-5b03318d-045b": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Two-story residential vinyl siding home"
+    },
+    "ms-3216f56a-38f5": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "metal",
+      "note": "Residential metal-sided home"
+    },
+    "ms-6bc5ee7b-9396": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "stucco",
+      "note": "Residential stucco and vinyl home"
+    },
+    "ms-23ad77b9-d9af": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Residential vinyl siding home"
+    },
+    "ms-73b1b5db-7e31": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Residential vinyl and brick home"
+    },
+    "osm-w1459598084": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick home with metal roof"
+    },
+    "ms-e9ccc46f-eba5": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick and lap siding home"
+    },
+    "osm-w1459598281": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Ranch-style residential brick home"
+    },
+    "ms-fdd8874b-aa44": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick home"
+    },
+    "osm-w1594654920": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick home"
+    },
+    "ms-9356f9ea-0d1a": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "stucco",
+      "note": "Residential stucco home"
+    },
+    "ms-fb96fa81-7066": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick home"
+    },
+    "ms-25ba69dc-12e2": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick home"
+    },
+    "ms-6b89fc32-87cb": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Residential brick home"
+    },
+    "ms-ad53fe02-029f": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Residential vinyl and brick home"
+    },
+    "ms-de39379a-74e5": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Residential vinyl siding home"
+    },
+    "ms-331ea710-eda1": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "stucco",
+      "note": "Residential stucco and brick home"
+    },
+    "osm-w448205177": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "metal",
+      "note": "Residential metal-sided home"
     }
   },
   "clearTrees": [
