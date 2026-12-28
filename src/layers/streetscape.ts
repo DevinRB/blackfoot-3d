@@ -498,10 +498,17 @@ export class StreetscapeLayer implements Layer {
       // Driveway & front walkway items (when measured door point exists)
       if (b.door) {
         const [dx, dz] = b.door;
-        // Pale concrete front walkway (2 tris) leading from the house front out toward the sidewalk/drive
-        const wxWalk = dx + fx * 2.2, wzWalk = dz + fz * 2.2;
+        // Concrete front entry stoop at door + pale concrete front walkway & driveway apron
+        const sxStoop = dx + fx * 0.45, szStoop = dz + fz * 0.45;
+        const syStoop = this.world.ground(sxStoop, szStoop) - base;
+        obox(k, sxStoop - u.ox, syStoop - 0.02, szStoop - u.oz, fx, fz, 0.58, 0.16, 0.82, [212, 208, 200], S.stucco);
+        const wxWalk = dx + fx * 2.45, wzWalk = dz + fz * 2.45;
         const wyWalk = this.world.ground(wxWalk, wzWalk) - base + 0.045;
-        flatQuad(k, wxWalk - u.ox, wyWalk, wzWalk - u.oz, fx, fz, 1.95, 0.54, [206, 202, 194], S.stucco);
+        flatQuad(k, wxWalk - u.ox, wyWalk, wzWalk - u.oz, fx, fz, 1.75, 0.54, [206, 202, 194], S.stucco);
+        const dSide = r() > 0.5 ? 1 : -1;
+        const axDrv = dx + fx * 4.4 + rx * (dSide * 2.5), azDrv = dz + fz * 4.4 + rz * (dSide * 2.5);
+        const ayDrv = this.world.ground(axDrv, azDrv) - base + 0.042;
+        flatQuad(k, axDrv - u.ox, ayDrv, azDrv - u.oz, fx, fz, 2.35, 1.55, [196, 193, 187], S.stucco);
         // Roadside mailbox near driveway apron (~62% of houses)
         if (r() < 0.62) {
           const side = r() > 0.5 ? 1 : -1;

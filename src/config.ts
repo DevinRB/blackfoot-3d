@@ -23,7 +23,7 @@ export interface TierSpec {
 }
 export const TIERS: Record<Tier, TierSpec> = {
   low: { pixelRatio: 1, nearRadius: 260, treeFull: 28, treeMid: 170, maxFull: 24, maxMid: 700, shadow: 0, shadowRange: 0, anisotropy: 1, farTreeShare: 0.6, signRange: 180, farSheds: 0 },
-  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 50, treeMid: 230, maxFull: 46, maxMid: 600, shadow: 1024, shadowRange: 75, anisotropy: 4, farTreeShare: 1, signRange: 280, farSheds: 220 },
+  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 50, treeMid: 230, maxFull: 46, maxMid: 550, shadow: 1024, shadowRange: 75, anisotropy: 4, farTreeShare: 1, signRange: 280, farSheds: 220 },
   high: { pixelRatio: 2, nearRadius: 380, treeFull: 62, treeMid: 260, maxFull: 48, maxMid: 650, shadow: 2048, shadowRange: 90, anisotropy: 8, farTreeShare: 1, signRange: 380, farSheds: 240 },
 };
 

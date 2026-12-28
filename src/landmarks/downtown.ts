@@ -256,6 +256,14 @@ function addAlleyProps(d: Front, m: Mesher, b: Building, ox: number, oz: number,
   // Galvanized utility meter box & conduit mounted on the rear wall beside the dumpster
   f.f.box(cx + 1.15, cx + 1.65, 1.15, 1.85, 0.02, 0.22, '#9ca2a8', S.plain, true, true);
   f.f.box(cx + 1.36, cx + 1.44, 0, 2.8, 0.02, 0.10, '#787e84', S.plain, false, true);
+  // Steel rear service door, concrete landing pad & galvanized weather hood on wider rear walls
+  if (L >= 11) {
+    const dx = cx + 2.75;
+    f.f.box(dx - 0.62, dx + 0.62, 0, 2.18, 0.02, 0.12, '#62686e', S.plain, false, true);
+    f.f.box(dx - 0.50, dx + 0.50, 0.02, 2.10, 0.08, 0.16, '#3a3f46', S.plain, false, true);
+    f.f.box(dx - 0.72, dx + 0.72, 2.22, 2.34, 0.04, 0.68, '#9aa2aa', S.plain, true, true);
+    f.f.box(dx - 0.85, dx + 0.85, -0.02, 0.08, 0.04, 1.15, '#c2beb6', S.stucco, false, true);
+  }
 }
 
 export function buildFront(d: Front, m: Mesher, b: Building, ox: number, oz: number, base: number) {
