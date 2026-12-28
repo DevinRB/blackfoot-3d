@@ -272,3 +272,10 @@ async function start() {
   };
 }
 start().catch((e) => { note(e.message); console.error(e); });
+
+// Register offline cache service worker so a second visit in flight mode opens cached areas
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
+}

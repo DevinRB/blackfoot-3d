@@ -1,5 +1,12 @@
 # Progress
 
+## 27 December 2026: Downtown rooftop HVAC & mechanicals, offline flight-mode cache (Backlog #12) & 24 more verified homes (250 milestone!)
+
+- **Downtown rooftop HVAC units & exhaust vents (`src/landmarks/downtown.ts`)**: Added `addRooftopEquipment` across all 18 flat-roofed downtown commercial blocks (**0 extra draw calls**): inset steel roof curbs, galvanized ribbed HVAC cabinets, dark top fan grilles, and exhaust hoods sized to each building's footprint and aligned to its principal roof axis.
+- **Offline cache for airplane mode (`public/sw.js`, `src/main.ts` — Backlog #12 done)**: Added a lightweight versioned service worker (`blackfoot-3d-v1`) using network-first for HTML navigation and cache-first for visited tiles and static assets, verified in Playwright offline flight mode (`setOffline(true)` reloads the cached area cleanly with 241.8k triangles and 0 console errors).
+- **24 more verified homes (`data/photo-details.json`) — 250 milestone reached**: Added 24 verified brick, stucco, vinyl/wood siding, metal-siding, and metal-roof exterior records across Opal St, Grant St, Curtis St, N University Ave, S Fisher Ave, Benton Dr, Sage Cir, Henderson Dr, Robertson St, Rice St, Robert St, Rodgers Ave, Roy Ave, Sonny St, Shirley St, Sparling St, Teeples Dr, S Adams Ave, Tana Dr, Sumac St, and Coopers Way, reaching **250 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 322.7k tris / 93 MB; `medium` 112 draws / 497.3k tris / 109 MB; `high` 116 draws / 485.3k tris / 134 MB; `4.58 MB` first download; `1.12 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 27 December 2026: Zero PHOTO: marks left — Jensen Grove & Downtown side walls, streetscape triangle optimization & 23 more verified homes (226 total)
 
 - **Streetscape triangle optimization (`src/layers/streetscape.ts`)**: Added a 2-triangle `flatQuad` helper (replacing 10-triangle boxes on flat painted commercial parking stripes, ADA blue markings/icons, intersection corner ramp pads/tactile strips, grade-crossing decks, and steel railhead caps) and relaxed outer-block crosstie spacing from `2.1 m` to `2.4 m` (keeping dense `1.15 m` behind the Depot), cutting `medium` triangles from `495.6k → 494.0k` and `high` from `484.1k → 481.7k` even after adding all new Jensen Grove & Downtown geometry (**0 extra draw calls**).
