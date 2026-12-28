@@ -1,5 +1,12 @@
 # Progress
 
+## 28 December 2026: Downtown sidewalk furniture, painted continental crosswalks & 27 more verified homes (327 total)
+
+- **Downtown sidewalk street furniture (`src/landmarks/downtown.ts`)**: Added `addSidewalkFurniture` along primary Main St & Bridge St storefronts (`L >= 12 m`) placing curb-zone brick & precast-concrete planter boxes with greenery, dark-steel slat park benches, and dark-iron sidewalk trash receptacles cleanly clear of shop doors, windows, and road lanes (**0 extra draw calls**).
+- **Painted white continental pedestrian crosswalks (`src/layers/streetscape.ts`, `src/config.ts`)**: Added 2-tri `flatQuad` white thermoplastic ladder crosswalk bars across 13 verified OSM downtown & corridor intersections (Main/Bridge, Main/Pacific, Main/Idaho, Main/Judicial, Broadway/Bridge, Broadway/Pacific, Broadway/Judicial, Ash/Bridge, and Bridge/Shilling) raised cleanly above `decalMaterial` polygon offset on slopes, paired with a `medium` tier `maxMid: 520` tune (**0 extra draw calls**, `medium` dropped 2 draw calls `113 -> 111`).
+- **27 more verified homes (`data/photo-details.json`) — 327 total**: Added 27 verified brick, stucco, vinyl/lap siding, and metal-siding exterior records across S Shilling Ave, S/N Fisher Ave, S Broadway St, S University Ave, S Meridian St, Lilac St, Pendlebury Ln, Jefferson St, E Harmony Dr, Elaine St, Rich Ln, N Spruce St, Opal St, W Sexton St, W Center St, South St, and NE Main St, bringing `data/photo-details.json` to **327 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 322.2k tris / 94 MB; `medium` 111 draws / 498.5k tris / 109 MB; `high` 116 draws / 490.9k tris / 134 MB; `4.59 MB` first download; `1.13 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 28 December 2026: Downtown rear service doors & hoods, residential front stoops & driveway aprons & 28 more verified homes (300 milestone!)
 
 - **Downtown rear-alley service doors & weather hoods (`src/landmarks/downtown.ts`)**: Extended `addAlleyProps` on wider plain rear downtown walls (`L >= 11 m`, skipping storefront/mural walls) with a recessed dark-steel commercial service door, pale-concrete landing threshold pad, and projecting galvanized rain hood beside the dumpster and electric meter box (**0 extra draw calls**).
