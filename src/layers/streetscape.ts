@@ -71,8 +71,8 @@ function addVehicle(m: Mesher, x: number, y: number, z: number, ux: number, uz: 
   // Cabin (set back on pickup, centered on sedan)
   const cabOff = pickup ? 0.22 : -0.10, cabL = pickup ? 0.85 : 1.05, cabH = pickup ? 0.62 : 0.52;
   obox(m, x + ux * cabOff, y + 0.82, z + uz * cabOff, ux, uz, cabL, cabH, W * 0.86, glass, S.plain);
-  // Roof cap
-  obox(m, x + ux * cabOff, y + 0.82 + cabH, z + uz * cabOff, ux, uz, cabL * 0.96, 0.06, W * 0.84, paint, S.plain);
+  // Roof cap (2-tri flatQuad)
+  flatQuad(m, x + ux * cabOff, y + 0.83 + cabH, z + uz * cabOff, ux, uz, cabL * 0.96, W * 0.84, paint, S.plain);
   // Single low-poly undercarriage/wheel shadow skirt
   obox(m, x, y, z, ux, uz, L * 0.86, 0.24, W * 0.94, tire, S.plain);
 }
@@ -107,9 +107,7 @@ function addUtilityPole(m: Mesher, x: number, y: number, z: number, ux: number, 
   const wood: RGB = [122, 102, 84], ins: RGB = [214, 220, 224], xfm: RGB = [138, 144, 150];
   obox(m, x, y, z, ux, uz, 0.12, 9.4, 0.12, wood, S.plain);
   obox(m, x, y + 8.65, z, ux, uz, 0.08, 0.14, 1.15, wood, S.plain);
-  for (const s of [-0.95, 0, 0.95]) {
-    obox(m, x - uz * s, y + 8.79, z + ux * s, ux, uz, 0.05, 0.15, 0.05, ins, S.plain);
-  }
+  obox(m, x, y + 8.79, z, ux, uz, 0.045, 0.13, 0.98, ins, S.plain);
   if (hasTransformer) {
     obox(m, x + ux * 0.34, y + 7.25, z + uz * 0.34, ux, uz, 0.22, 0.82, 0.22, xfm, S.plain);
   }
@@ -118,7 +116,7 @@ function addUtilityPole(m: Mesher, x: number, y: number, z: number, ux: number, 
 /** Thin sagging wire ribbon between two pole-top endpoints. */
 function addWire(m: Mesher, ax: number, ay: number, az: number, bx: number, by: number, bz: number) {
   const c: RGB = [52, 54, 58];
-  const segs = 4, w = 0.028;
+  const segs = 3, w = 0.028;
   for (let i = 0; i < segs; i++) {
     const t0 = i / segs, t1 = (i + 1) / segs;
     const sag0 = -0.65 * 4 * t0 * (1 - t0), sag1 = -0.65 * 4 * t1 * (1 - t1);
@@ -483,9 +481,9 @@ export class StreetscapeLayer implements Layer {
         if (d > maxDot) maxDot = d;
       }
 
-      // Foundation shrubs tucked along the front edge (~70% of houses)
-      if (r() < 0.72) {
-        const count = 2 + ((r() * 3) | 0);
+      // Foundation shrubs tucked along the front edge (~64% of houses, 1-2 tidy shrubs)
+      if (r() < 0.64) {
+        const count = 1 + ((r() * 2) | 0);
         for (let i = 0; i < count; i++) {
           const lat = (r() - 0.5) * Math.min(8.5, Math.sqrt(b.area) * 0.55);
           const wx = cx + fx * (maxDot + 0.55) + rx * lat;
@@ -497,9 +495,13 @@ export class StreetscapeLayer implements Layer {
         }
       }
 
-      // Driveway items (when measured driveway-door point exists)
+      // Driveway & front walkway items (when measured door point exists)
       if (b.door) {
         const [dx, dz] = b.door;
+        // Pale concrete front walkway (2 tris) leading from the house front out toward the sidewalk/drive
+        const wxWalk = dx + fx * 2.2, wzWalk = dz + fz * 2.2;
+        const wyWalk = this.world.ground(wxWalk, wzWalk) - base + 0.045;
+        flatQuad(k, wxWalk - u.ox, wyWalk, wzWalk - u.oz, fx, fz, 1.95, 0.54, [206, 202, 194], S.stucco);
         // Roadside mailbox near driveway apron (~62% of houses)
         if (r() < 0.62) {
           const side = r() > 0.5 ? 1 : -1;
