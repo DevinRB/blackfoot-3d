@@ -14,9 +14,6 @@ type Dir = [number, number];
 const MAIN: Dir = [0.78, 0.63], BRIDGE: Dir = [-0.62, 0.78], NORTH: Dir = [0.63, -0.78], WEST: Dir = [-0.78, -0.62];
 interface Front { note: string; base?: HouseOpts; fronts: [Dir, (f: Facade) => void][] }
 const { brick, stucco, ribbed, ashlar, cobble, siding, block, plain, shingle } = S;
-// PHOTO: each real mural: which wall, left edge, width, height and main colours. Keep our own original art, do not copy the real one
-// PHOTO: 105 NW Main side wall and the wall across the street (pharmacy and saloon murals)
-// PHOTO: Judicial Ave mural by the salon: the place used here is a guess
 // City Hall & Public Library (157 N Broadway, osm-w448205395) is now handmade in eastside.ts.
 
 export const DOWNTOWN: Record<string, Front> = {
@@ -85,11 +82,23 @@ export const DOWNTOWN: Record<string, Front> = {
     }],
   ] },
   // ---- the block opposite the depot ----
-  'osm-w1291806587': { note: 'Corner shop with a striped awning (Candy Jar)', base: { wall: stucco, colour: '#ddd3c0' }, fronts: [[MAIN, (f) => {
-    f.seg(0.9, 7.2, 9.1, stucco, '#e9e1cf', '#d6ccb6');
-    for (let x = 1.4; x < 7; x += 0.62) f.band(x, x + 0.22, 8.15, 8.75, 0.12, '#d6ccb6');
-    f.win([[2.4, 4], [5.5, 6.9]], 5.3, 6.6, '#5a5550', '#d6ccb6'); f.shop(1.8, 7.1, 0.6, 3.7, '#3a3837'); f.panel(1.8, 7.1, 0, 0.6, '#8d857b', cobble); f.door(3.7, 5.2, 2.5, '#2f2d2c'); f.awning(1.6, 7.15, 3.7, 4.9, 1.1, 'candy');
-  }]] },
+  'osm-w1291806587': { note: 'Corner shop with a striped awning and stylized Bridge St side-wall art', base: { wall: stucco, colour: '#ddd3c0' }, fronts: [
+    [MAIN, (f) => {
+      f.seg(0.9, 7.2, 9.1, stucco, '#e9e1cf', '#d6ccb6');
+      for (let x = 1.4; x < 7; x += 0.62) f.band(x, x + 0.22, 8.15, 8.75, 0.12, '#d6ccb6');
+      f.win([[2.4, 4], [5.5, 6.9]], 5.3, 6.6, '#5a5550', '#d6ccb6'); f.shop(1.8, 7.1, 0.6, 3.7, '#3a3837'); f.panel(1.8, 7.1, 0, 0.6, '#8d857b', cobble); f.door(3.7, 5.2, 2.5, '#2f2d2c'); f.awning(1.6, 7.15, 3.7, 4.9, 1.1, 'candy');
+    }],
+    [BRIDGE, (f) => {
+      f.seg(0.2, 36.8, 9.1, stucco, '#e3dac6', '#cfc5ae');
+      f.band(0.2, 36.8, 8.5, 9.15, 0.18, '#cfc5ae');
+      for (const x of [3.2, 13.0, 23.6, 33.4]) f.band(x, x + 0.55, 0, 8.5, 0.14, '#d2c7b0', stucco);
+      // Framed original stylized geometric wall-art panels along the Bridge St side elevation
+      f.panel(4.3, 12.1, 0.85, 5.05, '#c4b89f'); f.mural(4.55, 11.85, 1.05, 4.85, 0);
+      f.panel(14.2, 22.4, 0.85, 5.05, '#c4b89f'); f.mural(14.45, 22.15, 1.05, 4.85, 2);
+      f.win([[5.8, 7.2], [9.4, 10.8], [16.0, 17.4], [19.6, 21.0], [26.2, 27.6], [30.0, 31.4]], 5.6, 7.1, '#5a5550', '#d6ccb6');
+      f.door(27.8, 29.0, 2.4, '#5a5046');
+    }],
+  ] },
   'osm-w1291806588': { note: 'Yellow shopfront', base: { wall: stucco, colour: '#ddd3c0' }, fronts: [[[0.73, 0.68], (f) => {
     f.seg(0, 3.6, 9.1, stucco, '#e9e1cf', '#d6ccb6'); for (let x = 0.3; x < 3.4; x += 0.62) f.band(x, x + 0.22, 8.15, 8.75, 0.12, '#d6ccb6');
     f.win([[1.1, 2.5]], 5.3, 6.6, '#5a5550', '#d6ccb6'); f.shop(0.1, 2.2, 0.6, 3.6, '#3a3837'); f.door(2.3, 3.1, 2.3, '#8a7c68'); f.awning(0, 3.1, 3.7, 4.9, 1.1, 'candy');
@@ -112,8 +121,19 @@ export const DOWNTOWN: Record<string, Front> = {
   // ---- Bridge Street side, seen from the north-east ----
   'osm-w1158085920': { note: 'Shopfront', base: { wall: stucco, colour: '#a59a8a' }, fronts: [[NORTH, (f) => { f.seg(0, 13.8, 4.5, stucco, '#a59a8a', '#7a7167'); f.band(5, 5.6, 0, 4.4, 0.15, '#8d8275', stucco); f.awning(0.4, 5, 2.8, 3.6, 0.5, '#8d8478'); f.awning(5.7, 12.8, 2.8, 3.6, 0.5, '#8d8478'); f.shop(0.5, 4.9, 0.9, 2.7); f.shop(5.8, 12.7, 0.9, 2.7); }]] },
   'osm-w1158085921': { note: 'Shopfront', base: { wall: stucco, colour: '#a59a8a' }, fronts: [[NORTH, (f) => { f.seg(2.8, 12.7, 5.9, stucco, '#a1968a', '#7a7167'); f.seg(0, 2.8, 6.6, cobble, '#a08f7c', '#7a7167'); f.recess(0.4, 1.9, 2.6); f.awning(3, 10.8, 2.9, 3.7, 0.5, '#8d8478'); f.shop(3, 10.6, 0.6, 2.8); f.band(11, 11.6, 0, 5.8, 0.15, '#8d8275', stucco); }]] },
-  'osm-w1158085922': { note: 'Brick saloon with a white awning', base: { wall: brick, colour: '#ac9883' }, fronts: [[NORTH, (f) => { f.seg(0, 8.5, 8.8, brick, '#ac9883', '#8f7d6a'); f.band(0.2, 8.3, 7.3, 7.6, 0.14, '#99866f', brick); f.win([[1.2, 2], [3.5, 5.2], [6.6, 7.4]], 5, 6.6, '#5f86a8', '#c4b49e'); f.panel(0, 8.5, 4.25, 5, '#35597c'); f.panel(0.3, 8.2, 0, 3.1, '#35597c'); f.shop(0.6, 3, 0.5, 2.8, '#7d97ad'); f.shop(4.9, 7.6, 0.5, 2.8, '#7d97ad'); f.door(3.6, 4.6, 2.5, '#d8d5cc');
-    f.awning(0.7, 8, 3.1, 4.25, 0.95, '#f1efe8'); f.f.m.poly([f.f.p(0.9, 3.15, 1.09, 0, 0.4688), f.f.p(7.8, 3.15, 1.09, 1, 0.4688), f.f.p(7.8, 3.95, 0.46, 1, 0.5625), f.f.p(0.9, 3.95, 0.46, 0, 0.5625)], [255, 255, 255], S.signs); }]] },
+  'osm-w1158085922': { note: 'Brick saloon with a white awning and stylized Main St side-wall art', base: { wall: brick, colour: '#ac9883' }, fronts: [
+    [NORTH, (f) => { f.seg(0, 8.5, 8.8, brick, '#ac9883', '#8f7d6a'); f.band(0.2, 8.3, 7.3, 7.6, 0.14, '#99866f', brick); f.win([[1.2, 2], [3.5, 5.2], [6.6, 7.4]], 5, 6.6, '#5f86a8', '#c4b49e'); f.panel(0, 8.5, 4.25, 5, '#35597c'); f.panel(0.3, 8.2, 0, 3.1, '#35597c'); f.shop(0.6, 3, 0.5, 2.8, '#7d97ad'); f.shop(4.9, 7.6, 0.5, 2.8, '#7d97ad'); f.door(3.6, 4.6, 2.5, '#d8d5cc');
+      f.awning(0.7, 8, 3.1, 4.25, 0.95, '#f1efe8'); f.f.m.poly([f.f.p(0.9, 3.15, 1.09, 0, 0.4688), f.f.p(7.8, 3.15, 1.09, 1, 0.4688), f.f.p(7.8, 3.95, 0.46, 1, 0.5625), f.f.p(0.9, 3.95, 0.46, 0, 0.5625)], [255, 255, 255], S.signs); }],
+    [MAIN, (f) => {
+      f.seg(0.2, 32.8, 8.8, brick, '#ac9883', '#8f7d6a');
+      f.band(0.2, 32.8, 7.5, 7.8, 0.14, '#99866f', brick);
+      for (const x of [2.4, 12.6, 22.8, 31.8]) f.band(x, x + 0.55, 0, 7.6, 0.16, '#99866f', brick);
+      // Framed original stylized geometric wall-art panel on the brick side wall
+      f.panel(3.6, 11.8, 0.85, 4.95, '#8f7d6a'); f.mural(3.85, 11.55, 1.05, 4.75, 1);
+      f.win([[4.8, 6.0], [9.2, 10.4], [15.4, 16.6], [19.4, 20.6], [25.6, 26.8]], 5.2, 6.7, '#5f86a8', '#c4b49e');
+      f.door(16.8, 18.0, 2.45, '#35597c');
+    }],
+  ] },
   'osm-w1158085928': { note: 'Panelled front', base: { wall: stucco, colour: '#cdb997' }, fronts: [[NORTH, (f) => { f.seg(0, 5.5, 7.4, stucco, '#cdb997', '#a99676'); for (const x of [0.6, 1.8, 3, 4.2, 5]) f.band(x, x + 0.14, 2.8, 7.2, 0.18, '#b7a380'); f.shop(0.2, 5.3, 0.3, 2.6, '#5a5550'); }]] },
   'osm-w1158085929': { note: 'Dark brick two-storey front', base: { wall: brick, colour: '#8d574a' }, fronts: [[NORTH, (f) => { f.seg(0, 13.5, 7.2, brick, '#8d574a', '#6a4238'); f.seg(13.5, 15.1, 7.9, stucco, '#d3bf9d', '#a99676'); f.win([[0.2, 1.3], [2.3, 3.6], [5.7, 6.9], [9.1, 10.4], [11.2, 12.4]], 4.8, 5.7, '#4a4644'); for (const x of [0.1, 2.2, 5.6, 9, 11.1]) f.awning(x, x + 1.4, 5.6, 6.1, 0.5, '#3a3634'); f.shop(0.8, 4.8, 0.3, 2.8, '#4a4644'); f.shop(7.4, 12.6, 0.3, 2.8, '#4a4644'); f.recess(5.2, 7.2, 2.8); f.awning(4.9, 7.4, 2.8, 3.3, 0.8, '#3a3634'); }]] },
   'osm-w1158085930': { note: 'Low brick shop with a corner tower', base: { wall: brick, colour: '#a05a47' }, fronts: [
