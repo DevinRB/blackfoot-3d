@@ -1,5 +1,12 @@
 # Progress
 
+## 28 December 2026: Downtown rear service doors & hoods, residential front stoops & driveway aprons & 28 more verified homes (300 milestone!)
+
+- **Downtown rear-alley service doors & weather hoods (`src/landmarks/downtown.ts`)**: Extended `addAlleyProps` on wider plain rear downtown walls (`L >= 11 m`, skipping storefront/mural walls) with a recessed dark-steel commercial service door, pale-concrete landing threshold pad, and projecting galvanized rain hood beside the dumpster and electric meter box (**0 extra draw calls**).
+- **Residential front concrete stoops & driveway aprons (`src/layers/streetscape.ts`, `src/config.ts`)**: Added a raised pale-concrete entry stoop at measured house `b.door` positions connecting into the front walkway plus a 2-tri `flatQuad` concrete driveway apron leading toward the street edge, balanced with a minor `medium` tree cap tune (`maxMid: 550`) to keep `medium` comfortably at `493.6k` tris (**0 extra draw calls**).
+- **28 more verified homes (`data/photo-details.json`) — 300 milestone reached**: Added 28 verified brick, stucco, vinyl/wood siding, and metal-siding exterior records across Amaya Cir, Casandra Way, Charlynn Way, Cunningham Ln, Hepworth Ln, Apple St, Sparling St, Blueberry Trl, Gardner Dr, Meggan St, Elaine St, S/N Stout Ave, Dennis St, Lawrence Ln, N Shilling Ave, E Idaho St, E Judicial St, W Center St, Nicole Dr, Seefried Ln, W Sexton St, E Alice St, and W Pacific St, reaching **300 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 321.2k tris / 93 MB; `medium` 113 draws / 493.6k tris / 109 MB; `high` 116 draws / 485.2k tris / 134 MB; `4.32 MB` first download; `1.13 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 27 December 2026: Triangle headroom optimization, residential front walkways, downtown rear-alley props & 23 more verified homes (272 total)
 
 - **Triangle headroom optimization (`src/layers/streetscape.ts`, `src/config.ts`)**: Replaced vehicle roof boxes with 2-tri `flatQuad` caps, merged 3-insulator utility pole crossarms into 1 clean bar, trimmed wire sag from 4 to 3 segments, tightened residential foundation shrubs to 1–2 tidy shrubs, and tuned `medium` tier (`maxMid: 600`, `farSheds: 220`), dropping `medium` triangles from `497.3k → 493.5k` and `high` from `485.3k → 483.8k` even after adding walkways and alley props (**0 extra draw calls**).
