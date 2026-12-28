@@ -2225,6 +2225,144 @@
       "date": "2026-12",
       "finish": "siding",
       "note": "Wood siding exterior"
+    },
+    "ms-e0f9298b-e56a": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "All brick exterior"
+    },
+    "ms-f33a0e94-12df": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Wood, brick, and metal exterior"
+    },
+    "ms-e0a09727-2e3f": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "metal",
+      "note": "Metal siding exterior"
+    },
+    "osm-w1459598232": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Stone and vinyl siding exterior"
+    },
+    "osm-w1459598297": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Vinyl and brick exterior"
+    },
+    "ms-5fde712e-a728": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Vinyl and brick exterior"
+    },
+    "ms-30a90a2a-aab6": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Stone and wood exterior"
+    },
+    "ms-f0a9fb5d-53a5": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "metal",
+      "note": "Stone and metal exterior"
+    },
+    "ms-72775e55-90d6": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Vinyl siding exterior"
+    },
+    "ms-2065a28c-1b01": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Wood siding exterior"
+    },
+    "ms-46610fd7-c3e9": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Vinyl siding exterior"
+    },
+    "ms-6814fb8e-2575": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Stone and vinyl exterior"
+    },
+    "ms-0eee73e9-0989": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Wood siding exterior"
+    },
+    "ms-1543e5b9-0e0c": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Brick, concrete, and metal exterior"
+    },
+    "ms-04948cf7-70ba": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Shingle, vinyl, and brick exterior"
+    },
+    "osm-w1459598100": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "stucco",
+      "note": "Stucco exterior"
+    },
+    "osm-w1459598246": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Stone and vinyl exterior"
+    },
+    "osm-w1459598193": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Vinyl and brick exterior"
+    },
+    "ms-74868b8e-7106": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "siding",
+      "note": "Vinyl siding exterior"
+    },
+    "ms-879ef8da-c356": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "metal",
+      "note": "Metal siding exterior"
+    },
+    "ms-b7926f8a-ce30": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Brick and metal exterior"
+    },
+    "osm-w1459606059": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "brick",
+      "note": "Brick exterior"
+    },
+    "ms-04b6d6bc-850d": {
+      "source": "street photo",
+      "date": "2026-12",
+      "finish": "stucco",
+      "note": "Stucco and brick exterior"
     }
   },
   "clearTrees": [

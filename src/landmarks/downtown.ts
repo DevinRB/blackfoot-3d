@@ -7,7 +7,7 @@ import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
 import { buildHouse, type HouseOpts } from '../engine/house';
 import { S } from '../engine/surfaces';
-import { Facade, Frame } from './kit';
+import { edges, Facade, Frame } from './kit';
 
 type Dir = [number, number];
 /** The four directions walls face on the downtown grid. */
@@ -238,8 +238,29 @@ function addRooftopEquipment(m: Mesher, b: Building, ox: number, oz: number, bas
   }
 }
 
+/** Compact rear-alley commercial dumpster & electric meter box tucked against the back wall of downtown blocks. */
+function addAlleyProps(d: Front, m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  if (!d.fronts.length || !b.ring.length || b.area < 220) return;
+  const [fnx, fnz] = d.fronts[0][0];
+  // Rear alley faces opposite the primary street front; never place on a wall that already has a storefront or mural
+  const back: Dir = [-fnx, -fnz];
+  if (d.fronts.some(([[nx, nz]]) => nx * back[0] + nz * back[1] > 0.7)) return;
+  const f = Facade.on(m, b, back, ox, oz, base);
+  if (!f) return;
+  const L = Math.max(0, ...edges(b).filter((q) => q.n[0] * f.f.n[0] + q.n[1] * f.f.n[1] > 0.99).map((q) => q.L));
+  if (L < 6) return;
+  const cx = L * 0.5;
+  // Dark-green steel commercial alley dumpster with black sloped lid
+  f.f.box(cx - 1.15, cx + 0.55, 0, 1.18, 0.12, 1.25, '#2e4c3a', S.plain, true, true);
+  f.f.box(cx - 1.18, cx + 0.58, 1.18, 1.28, 0.10, 1.28, '#282a2e', S.plain, true, true);
+  // Galvanized utility meter box & conduit mounted on the rear wall beside the dumpster
+  f.f.box(cx + 1.15, cx + 1.65, 1.15, 1.85, 0.02, 0.22, '#9ca2a8', S.plain, true, true);
+  f.f.box(cx + 1.36, cx + 1.44, 0, 2.8, 0.02, 0.10, '#787e84', S.plain, false, true);
+}
+
 export function buildFront(d: Front, m: Mesher, b: Building, ox: number, oz: number, base: number) {
   buildHouse(m, b, ox, oz, base, { ...d.base, front: d.fronts.map(([n]) => n) });
   for (const [n, draw] of d.fronts) { const f = Facade.on(m, b, n, ox, oz, base); if (f) draw(f); }
   addRooftopEquipment(m, b, ox, oz, base);
+  addAlleyProps(d, m, b, ox, oz, base);
 }

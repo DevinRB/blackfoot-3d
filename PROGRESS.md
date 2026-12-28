@@ -1,5 +1,13 @@
 # Progress
 
+## 27 December 2026: Triangle headroom optimization, residential front walkways, downtown rear-alley props & 23 more verified homes (272 total)
+
+- **Triangle headroom optimization (`src/layers/streetscape.ts`, `src/config.ts`)**: Replaced vehicle roof boxes with 2-tri `flatQuad` caps, merged 3-insulator utility pole crossarms into 1 clean bar, trimmed wire sag from 4 to 3 segments, tightened residential foundation shrubs to 1–2 tidy shrubs, and tuned `medium` tier (`maxMid: 600`, `farSheds: 220`), dropping `medium` triangles from `497.3k → 493.5k` and `high` from `485.3k → 483.8k` even after adding walkways and alley props (**0 extra draw calls**).
+- **Residential front concrete walkways (`src/layers/streetscape.ts`)**: Added a 2-tri `flatQuad` pale-concrete walkway extending from each measured house `door` out toward the sidewalk/driveway, visually verified aligned to front doors and yards with zero floating or street clipping.
+- **Downtown rear-alley details (`src/landmarks/downtown.ts`)**: Added `addAlleyProps` placing dark-green steel commercial dumpsters with sloped black lids and galvanized electric meter boxes + vertical conduit flush against plain rear alley walls of downtown blocks (automatically skipping any side/back wall that already carries a storefront or stylized mural).
+- **23 more verified homes (`data/photo-details.json`) — 272 total**: Added 23 verified brick, stucco, vinyl/wood siding, and metal-siding exterior records across Blackfoot residential streets including Bingham St, NW Main St, Hall St, Lansing St, Cromwell Ln, Lena Ln, E Walker St, N University Ave, Minor St, Collins St, and Blueberry Trl, reaching **272 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 320.8k tris / 93 MB; `medium` 113 draws / 493.5k tris / 109 MB; `high` 116 draws / 483.8k tris / 134 MB; `4.32 MB` first download; `1.13 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 27 December 2026: Downtown rooftop HVAC & mechanicals, offline flight-mode cache (Backlog #12) & 24 more verified homes (250 milestone!)
 
 - **Downtown rooftop HVAC units & exhaust vents (`src/landmarks/downtown.ts`)**: Added `addRooftopEquipment` across all 18 flat-roofed downtown commercial blocks (**0 extra draw calls**): inset steel roof curbs, galvanized ribbed HVAC cabinets, dark top fan grilles, and exhaust hoods sized to each building's footprint and aligned to its principal roof axis.
