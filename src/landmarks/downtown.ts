@@ -7,7 +7,7 @@ import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
 import { buildHouse, type HouseOpts } from '../engine/house';
 import { S } from '../engine/surfaces';
-import { Facade } from './kit';
+import { Facade, Frame } from './kit';
 
 type Dir = [number, number];
 /** The four directions walls face on the downtown grid. */
@@ -205,7 +205,41 @@ export const DOWNTOWN: Record<string, Front> = {
   }]] },
 };
 
+/** Lightweight rooftop HVAC package units, fan grilles & exhaust vents for flat-roofed downtown commercial blocks. */
+function addRooftopEquipment(m: Mesher, b: Building, ox: number, oz: number, base: number) {
+  if (!b.ring.length || b.area < 140) return;
+  let cx = 0, cz = 0;
+  for (const [px, pz] of b.ring) { cx += px; cz += pz; }
+  cx /= b.ring.length; cz /= b.ring.length;
+  // Determine principal axis from longest footprint edge
+  let bestL = 0, ux = 1, uz = 0;
+  for (let i = 0; i < b.ring.length; i++) {
+    const a = b.ring[i], c = b.ring[(i + 1) % b.ring.length];
+    const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz);
+    if (L > bestL) { bestL = L; ux = dx / L; uz = dz / L; }
+  }
+  const ang = Math.atan2(ux, -uz);
+  // Roof deck sits at b.y + b.h (flat commercial roof); inset units well inside footprint
+  const ry = b.y + b.h - base;
+  const f = Frame.at(m, cx - ox, ry, cz - oz, ang);
+  const count = b.area > 1400 ? 4 : b.area > 600 ? 3 : b.area > 280 ? 2 : 1;
+  const span = Math.min(bestL * 0.30, count * 4.8);
+  for (let i = 0; i < count; i++) {
+    const o = count === 1 ? 0 : -span * 0.5 + (i / (count - 1)) * span;
+    const x = (i % 2 === 0 ? -0.55 : 0.55);
+    // Steel roof curb + galvanized HVAC cabinet + recessed dark fan grille on top
+    f.box(x - 0.95, x + 0.95, -0.15, 0.22, o - 0.72, o + 0.72, '#7d8288', S.plain, false, true);
+    f.box(x - 0.88, x + 0.88, 0.22, 1.05, o - 0.65, o + 0.65, '#b6bcc2', S.ribbed, true, true);
+    f.box(x - 0.52, x + 0.52, 1.05, 1.11, o - 0.42, o + 0.42, '#34383e', S.plain, true, true);
+    // Small exhaust hood beside every other unit
+    if (i % 2 === 0) {
+      f.box(x + 1.25, x + 1.75, -0.1, 0.52, o - 0.25, o + 0.25, '#9ea4aa', S.plain, true, true);
+    }
+  }
+}
+
 export function buildFront(d: Front, m: Mesher, b: Building, ox: number, oz: number, base: number) {
   buildHouse(m, b, ox, oz, base, { ...d.base, front: d.fronts.map(([n]) => n) });
   for (const [n, draw] of d.fronts) { const f = Facade.on(m, b, n, ox, oz, base); if (f) draw(f); }
+  addRooftopEquipment(m, b, ox, oz, base);
 }
