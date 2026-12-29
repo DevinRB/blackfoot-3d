@@ -297,6 +297,21 @@ function addSidewalkFurniture(d: Front, m: Mesher, b: Building, ox: number, oz: 
       f.f.box(tx - 0.24, tx + 0.24, 0, 0.82, 1.96, 2.44, '#2d3238', S.plain, false, true);
       f.f.box(tx - 0.26, tx + 0.26, 0.82, 0.94, 1.94, 2.46, '#22262b', S.plain, true, true);
     }
+    // Pedestrian-scale dark-iron decorative downtown lamp with warm dusk-glowing lantern globe (odd blue bit #fed683)
+    const lx = sx + 2.45;
+    if (lx <= L - 1.0) {
+      f.f.box(lx - 0.14, lx + 0.14, 0, 0.55, 2.04, 2.32, '#24292e', S.plain, false, true);
+      f.f.box(lx - 0.06, lx + 0.06, 0.55, 3.15, 2.12, 2.24, '#2b3036', S.plain, false, true);
+      f.f.box(lx - 0.17, lx + 0.17, 3.15, 3.52, 2.01, 2.35, '#fed683', S.plain, true, true);
+      f.f.box(lx - 0.21, lx + 0.21, 3.52, 3.64, 1.97, 2.39, '#22262b', S.plain, true, true);
+    }
+  }
+  // Classic red cast-iron corner fire hydrant on longer downtown blocks
+  if (L >= 20) {
+    const hx = 1.65;
+    f.f.box(hx - 0.15, hx + 0.15, 0, 0.66, 2.06, 2.36, '#b82e24', S.plain, false, true);
+    f.f.box(hx - 0.22, hx + 0.22, 0.36, 0.50, 2.14, 2.28, '#c2c6ca', S.plain, true, true);
+    f.f.box(hx - 0.18, hx + 0.18, 0.66, 0.78, 2.03, 2.39, '#9e261e', S.plain, true, true);
   }
 }
 
