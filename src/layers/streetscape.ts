@@ -95,16 +95,16 @@ function addTrafficSignalCorner(
   for (const dist of [3.0, 5.4]) {
     const hx = lx + armX * dist, hz = lz + armZ * dist;
     obox(m, hx, y + 4.78, hz, faceX, faceZ, 0.15, 0.94, 0.17, housing, S.plain);
-    obox(m, hx + faceX * 0.16, y + 5.42, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [218, 52, 42], S.plain);
+    obox(m, hx + faceX * 0.16, y + 5.42, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [218, 52, 43], S.plain);
     obox(m, hx + faceX * 0.16, y + 5.14, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [232, 168, 38], S.plain);
-    obox(m, hx + faceX * 0.16, y + 4.86, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [44, 178, 86], S.plain);
+    obox(m, hx + faceX * 0.16, y + 4.86, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [44, 178, 87], S.plain);
   }
   // Corner pedestrian signal post & crosswalk signal head
   const pdx = lx - faceX * 1.15, pdz = lz - faceZ * 1.15;
   const pdy = world.ground(px - faceX * 1.15, pz - faceZ * 1.15) - base;
   obox(m, pdx, pdy, pdz, armX, armZ, 0.055, 2.35, 0.055, steel, S.plain);
   obox(m, pdx, pdy + 2.15, pdz, armX, armZ, 0.14, 0.34, 0.13, housing, S.plain);
-  obox(m, pdx + armX * 0.14, pdy + 2.22, pdz + armZ * 0.14, armX, armZ, 0.03, 0.18, 0.09, [238, 132, 48], S.plain);
+  obox(m, pdx + armX * 0.14, pdy + 2.22, pdz + armZ * 0.14, armX, armZ, 0.03, 0.18, 0.09, [238, 132, 49], S.plain);
 }
 
 /** Downtown curbside parked-car corridor specs: [startX, startZ, dirX, dirZ, lateralOffset, distances[], seedKey]. */
