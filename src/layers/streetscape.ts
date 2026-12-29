@@ -68,6 +68,57 @@ function addCrosswalkLeg(
   }
 }
 
+/** Signalized downtown intersections: [ix, iz, offA1, offB1, offA2, offB2] placing signal poles cleanly on sidewalk corners. */
+const DOWNTOWN_SIGNALS: [number, number, number, number, number, number][] = [
+  [277.4, 146.9,  9.6, 12.0, 16.5, 11.5], // NW/SW Main St & W Bridge St (wide 4-lane US-26/91)
+  [344.9, 201.0, 11.5, 11.5, 11.5, 11.5], // NE/SE Main St & E Bridge St
+  [185.9,  72.0, 11.6, 11.2, 11.6, 11.2], // N/S Broadway St & W Bridge St
+  [338.6,  68.4, 11.2, 11.2, 11.2, 11.2], // NW Main St & W Pacific St
+  [213.2, 222.4, 11.2, 11.2, 11.2, 11.2], // SW Main St & W Judicial St
+  [441.1, 279.5, 11.6, 11.6, 11.6, 11.6], // E Bridge St & N/S Shilling Ave
+];
+
+/** Cantilevered traffic signal mast arm, two hanging 3-aspect signal heads & corner pedestrian signal post. */
+function addTrafficSignalCorner(
+  m: Mesher, world: World, ox: number, oz: number, base: number,
+  px: number, pz: number, armX: number, armZ: number, faceX: number, faceZ: number,
+) {
+  const y = world.ground(px, pz) - base;
+  const lx = px - ox, lz = pz - oz;
+  const steel: RGB = [118, 124, 130], housing: RGB = [42, 46, 50], baseCol: RGB = [196, 192, 184];
+  // Concrete base + vertical galvanized mast pole + horizontal cantilever arm
+  obox(m, lx, y, lz, armX, armZ, 0.24, 0.42, 0.24, baseCol, S.stucco);
+  obox(m, lx, y + 0.42, lz, armX, armZ, 0.11, 5.95, 0.11, steel, S.plain);
+  const armL = 6.4;
+  obox(m, lx + armX * (armL * 0.5), y + 5.75, lz + armZ * (armL * 0.5), armX, armZ, armL * 0.5, 0.15, 0.09, steel, S.plain);
+  // Two hanging 3-aspect traffic signal heads with red / amber / green lenses
+  for (const dist of [3.0, 5.4]) {
+    const hx = lx + armX * dist, hz = lz + armZ * dist;
+    obox(m, hx, y + 4.78, hz, faceX, faceZ, 0.15, 0.94, 0.17, housing, S.plain);
+    obox(m, hx + faceX * 0.16, y + 5.42, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [218, 52, 42], S.plain);
+    obox(m, hx + faceX * 0.16, y + 5.14, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [232, 168, 38], S.plain);
+    obox(m, hx + faceX * 0.16, y + 4.86, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [44, 178, 86], S.plain);
+  }
+  // Corner pedestrian signal post & crosswalk signal head
+  const pdx = lx - faceX * 1.15, pdz = lz - faceZ * 1.15;
+  const pdy = world.ground(px - faceX * 1.15, pz - faceZ * 1.15) - base;
+  obox(m, pdx, pdy, pdz, armX, armZ, 0.055, 2.35, 0.055, steel, S.plain);
+  obox(m, pdx, pdy + 2.15, pdz, armX, armZ, 0.14, 0.34, 0.13, housing, S.plain);
+  obox(m, pdx + armX * 0.14, pdy + 2.22, pdz + armZ * 0.14, armX, armZ, 0.03, 0.18, 0.09, [238, 132, 48], S.plain);
+}
+
+/** Downtown curbside parked-car corridor specs: [startX, startZ, dirX, dirZ, lateralOffset, distances[], seedKey]. */
+const DOWNTOWN_CURB_CARS: [number, number, number, number, number, number[], string][] = [
+  // NW Main St storefront curb lanes (double yellow sits at lat=-4.9; outer curb lanes are at lat=-11.6 NW & +2.2 SE)
+  [277.4, 146.9,  0.64, -0.77, -11.6, [24, 38, 56, 72], 'nw-main-w'],
+  [277.4, 146.9,  0.64, -0.77,   2.2, [28, 48, 66],     'nw-main-e'],
+  // W Bridge St storefront curb lanes (between N Broadway & NW Main; cleanly on asphalt curb lanes)
+  [185.9,  72.0,  0.78,  0.63,  -2.6, [24, 46, 68, 86], 'w-bridge-n'],
+  [185.9,  72.0,  0.78,  0.63,   3.0, [32, 58, 80],     'w-bridge-s'],
+  // N Broadway St storefront curb lanes (between W Bridge & W Pacific)
+  [185.9,  72.0,  0.64, -0.77,   3.0, [36, 64],         'n-bway-e'],
+];
+
 /** Flat upward-facing oriented quad (2 tris vs 10 tris for obox) for painted markings & flush caps. */
 function flatQuad(
   m: Mesher,
@@ -461,6 +512,32 @@ export class StreetscapeLayer implements Layer {
       if (ix < u.ox || ix >= u.ox + TILE || iz < u.oz || iz >= u.oz + TILE) continue;
       for (let i = 0; i < 4; i++) {
         if (mask[i] > 0) addCrosswalkLeg(k, this.world, u.ox, u.oz, base, ix, iz, dirs[i][0], dirs[i][1], mask[i]);
+      }
+    }
+
+    // 1c. Downtown cantilevered traffic signal arms & pedestrian signal poles at major signalized intersections
+    for (const [ix, iz, a1, b1, a2, b2] of DOWNTOWN_SIGNALS) {
+      if (ix < u.ox || ix >= u.ox + TILE || iz < u.oz || iz >= u.oz + TILE) continue;
+      // Two opposing sidewalk corners per signalized intersection, arms reaching across the oncoming lanes
+      const c1x = ix + DT_AXIS_A[0] * a1 - DT_AXIS_B[0] * b1;
+      const c1z = iz + DT_AXIS_A[1] * a1 - DT_AXIS_B[1] * b1;
+      addTrafficSignalCorner(k, this.world, u.ox, u.oz, base, c1x, c1z, DT_AXIS_B[0], DT_AXIS_B[1], -DT_AXIS_A[0], -DT_AXIS_A[1]);
+      const c2x = ix - DT_AXIS_A[0] * a2 + DT_AXIS_B[0] * b2;
+      const c2z = iz - DT_AXIS_A[1] * a2 + DT_AXIS_B[1] * b2;
+      addTrafficSignalCorner(k, this.world, u.ox, u.oz, base, c2x, c2z, -DT_AXIS_B[0], -DT_AXIS_B[1], DT_AXIS_A[0], DT_AXIS_A[1]);
+    }
+
+    // 1d. Downtown curbside parallel-parked cars along Main St, Bridge St & Broadway storefronts
+    for (const [sx, sz, dx, dz, lat, dists, key] of DOWNTOWN_CURB_CARS) {
+      const rx = -dz, rz = dx;
+      const rCar = rng(hash('curb ' + key));
+      for (const dist of dists) {
+        const cx = sx + dx * dist + rx * lat;
+        const cz = sz + dz * dist + rz * lat;
+        if (cx < u.ox || cx >= u.ox + TILE || cz < u.oz || cz >= u.oz + TILE) continue;
+        const cy = this.world.ground(cx, cz) - base + 0.04;
+        const dirSign = lat > 0 ? 1 : -1;
+        addVehicle(k, cx - u.ox, cy, cz - u.oz, dx * dirSign, dz * dirSign, rCar);
       }
     }
 
