@@ -1,5 +1,12 @@
 # Progress
 
+## 28 December 2026: Downtown traffic signals, curbside parked cars & 32 more verified homes (359 total — 350+ milestone!)
+
+- **Downtown traffic signals & pedestrian signal poles (`src/layers/streetscape.ts`)**: Added cantilevered galvanized steel traffic signal mast arms with dual hanging 3-aspect red/amber/green signal heads and corner pedestrian signal posts on opposing sidewalk corners at 6 major signalized downtown intersections (Main/Bridge west & east of tracks, Broadway/Bridge, Main/Pacific, Main/Judicial, and Bridge/Shilling), visually verified cleanly on sidewalk corners (**0 extra draw calls**).
+- **Downtown curbside parallel-parked cars (`src/layers/streetscape.ts`, `src/config.ts`)**: Added daytime curbside parked cars and pickups along Main St, W Bridge St, and N Broadway St storefront curb lanes using the 52-tri `addVehicle` helper, leaving all travel lanes, crosswalks, and sidewalks clear, paired with a `medium` tier tune (`maxMid: 420`, `farSheds: 140`) to stay cleanly under 500k tris (**0 extra draw calls**, `high` dropped 1 draw call `116 -> 115`).
+- **32 more verified homes (`data/photo-details.json`) — 359 total (350+ milestone)**: Added 32 verified brick, stucco, vinyl/lap siding, and metal-siding exterior records across Henderson Dr, Danielle Way, N Fisher Ave, N Ash St, W Francis St, E Walker St, E Judicial St, Hoff Dr, Lakeside Dr, Nicholas Dr, Conestoga Way, Jensen Grove Dr, NE Main St, Horrocks Dr, Cunningham Ln, W Sexton St, Parker Ave, Robertson St, Rodgers Ave, Sunset Ave, S Shilling Ave, N Stout Ave, S Meridian St, N Shilling Ave, and W Pacific St, bringing `data/photo-details.json` to **359 verified buildings** (strictly anonymous IDs).
+- **Budgets (`types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 323.2k tris / 94 MB; `medium` 111 draws / 499.2k tris / 109 MB; `high` 115 draws / 494.8k tris / 134 MB; `4.59 MB` first download; `1.14 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 28 December 2026: Downtown sidewalk furniture, painted continental crosswalks & 27 more verified homes (327 total)
 
 - **Downtown sidewalk street furniture (`src/landmarks/downtown.ts`)**: Added `addSidewalkFurniture` along primary Main St & Bridge St storefronts (`L >= 12 m`) placing curb-zone brick & precast-concrete planter boxes with greenery, dark-steel slat park benches, and dark-iron sidewalk trash receptacles cleanly clear of shop doors, windows, and road lanes (**0 extra draw calls**).
