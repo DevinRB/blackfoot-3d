@@ -1,5 +1,12 @@
 # Progress
 
+## 29 December 2026: Dusk-glowing Nuart marquee & lit storefronts, neighborhood STOP signs & 27 more verified homes (417 total — 400+ milestone!)
+
+- **Dusk-glowing Nuart Theater marquee & lit downtown storefronts (`src/landmarks/downtown.ts`, `src/landmarks/kit.ts`)**: Added warm dusk-glowing marquee bulb rim strips (`#fed683` odd-blue-channel shader flag), recessed under-canopy downlights, and vertical `NUART` blade-sign chase strips on Nuart Theater (`osm-w1408881500`), and raised ground-floor `shop()` dusk window lit rate from ~52% to ~82% so downtown Main St and Bridge St glow warmly at dusk/night (**0 extra draw calls**).
+- **Octagonal red neighborhood STOP signs (`src/layers/streetscape.ts`, `src/config.ts`)**: Added `addStopSign()` placing galvanized steel posts with red octagonal plates, crisp white borders, and grey backs facing oncoming traffic at non-signalized OSM neighborhood intersections (`!DOWNTOWN_SIGNALS`), cleanly offset from street-name poles (**0 extra draw calls**), paired with a `high`-tier headroom tune (`maxMid: 480`, `farSheds: 140`, dropping `high` draw calls `115 -> 113`).
+- **27 more verified homes (`data/photo-details.json`) — 417 total (400+ milestone!)**: Added 27 verified brick, stucco, vinyl/wood siding, and metal-siding exterior records across Blackfoot residential neighborhoods, crossing the **400+ verified buildings** milestone (**417 total**, strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 324.6k tris / 94 MB; `medium` 112 draws / 488.8k tris / 109 MB; `high` 113 draws / 499.2k tris / 134 MB; `4.59 MB` first download; `1.15 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 29 December 2026: Downtown decorative streetlamps, red corner hydrants, dusk signal glow & 31 more verified homes (390 total)
 
 - **Downtown decorative dark-iron sidewalk lamps & red corner fire hydrants (`src/landmarks/downtown.ts`)**: Extended `addSidewalkFurniture` along primary Main St & Bridge St storefronts (`L >= 12 m`) with pedestrian-scale dark-iron period streetlamps featuring warm dusk-glowing lantern globes (`#fed683`, odd blue bit triggers emissive night glow in `buildingMaterial`), plus classic red cast-iron corner fire hydrants with silver nozzle caps on longer downtown blocks (`L >= 20 m`) (**0 extra draw calls**).

@@ -149,7 +149,7 @@ export class Facade {
   }
   /** Large panes, one per 2.4 m or so. */
   shop(x0: number, x1: number, y0: number, y1: number, frame = '#d8d5cc') {
-    const n = Math.max(1, Math.round((x1 - x0) / 2.6)), w = (x1 - x0) / n, lit = this.lit();
+    const n = Math.max(1, Math.round((x1 - x0) / 2.6)), w = (x1 - x0) / n, lit = ((this.lamp = (this.lamp * 73 + 41) % 101) < 82);
     for (let i = 0; i < n; i++) this.f.quad(x0 + i * w, x0 + (i + 1) * w, y0, y1, 0.145, glass(rgb(frame), lit), S.shop);
   }
   /** Tall dark strip of glass without a pale frame. */

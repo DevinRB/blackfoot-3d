@@ -186,6 +186,32 @@ function addStreetLight(m: Mesher, x: number, y: number, z: number, ux: number, 
   obox(m, x + ux * armL, y + 6.90, z + uz * armL, ux, uz, 0.18, 0.07, 0.11, LAMP_WARM, S.plain);
 }
 
+/** Classic red octagonal STOP sign on a galvanized post for non-signalized neighborhood intersections. */
+function addStopSign(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
+  const rx = -uz, rz = ux;
+  const POST: RGB = [154, 158, 162];
+  const RED: RGB = [194, 34, 32];
+  const WHITE: RGB = [238, 236, 230];
+  const BACK: RGB = [166, 170, 174];
+  // Galvanized steel U-channel post
+  obox(m, x, y, z, ux, uz, 0.032, 2.38, 0.032, POST, S.plain);
+  // Octagonal sign plate facing oncoming traffic along [ux, uz]
+  const cy = y + 2.30;
+  const oct = (rad: number, off: number, col: RGB, flip: boolean) => {
+    const pts: number[][] = [];
+    for (let i = 0; i < 8; i++) {
+      const a = ((i + 0.5) * Math.PI) / 4;
+      const dr = Math.cos(a) * rad, dy = Math.sin(a) * rad;
+      pts.push([x + ux * off + rx * dr, cy + dy, z + uz * off + rz * dr]);
+    }
+    m.poly(flip ? pts.reverse() : pts, col, S.plain);
+  };
+  // Counter-clockwise when viewed from +u (oncoming traffic): rx x +Y = -u, so reverse for +u face
+  oct(0.38, 0.036, WHITE, true);
+  oct(0.34, 0.045, RED, true);
+  oct(0.38, -0.036, BACK, false);
+}
+
 /** Tall dual-head commercial parking-lot light pole with warm dusk LED lenses. */
 function addLotLight(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
   const pole: RGB = [76, 80, 86];
@@ -498,6 +524,12 @@ export class StreetscapeLayer implements Layer {
       flatQuad(k, rx, ry + 0.05, rz, ux, uz, 0.7, 0.7, [212, 207, 196], S.stucco);
       flatQuad(k, rx, ry + 0.066, rz, ux, uz, 0.44, 0.18, [208, 174, 72], S.plain);
       addPool(lx + uz * 1.8, lz - ux * 1.8, 8.5);
+      // Red octagonal STOP sign on non-signalized neighborhood intersection corners
+      if (!DOWNTOWN_SIGNALS.some(([ix, iz]) => Math.hypot(ix - sx, iz - sz) < 28)) {
+        const stx = sx + ux * 2.4 + uz * 0.4, stz = sz + uz * 2.4 - ux * 0.4;
+        const sty = this.world.ground(stx, stz);
+        addStopSign(k, stx - u.ox, sty - base, stz - u.oz, ux, uz);
+      }
       // streetlight stays separate from 9.4m timber utility poles
     }
 
