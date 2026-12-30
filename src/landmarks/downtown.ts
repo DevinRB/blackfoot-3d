@@ -200,7 +200,11 @@ export const DOWNTOWN: Record<string, Front> = {
     f.shop(0.8, 3.9, 0.45, 2.6, '#ece9e0'); f.shop(9.2, 12.4, 0.45, 2.6, '#ece9e0'); f.panel(0.8, 3.9, 2.65, 3.4, '#d8d5cc', block); f.panel(9.2, 12.4, 2.65, 3.4, '#d8d5cc', block);
     f.recess(4.6, 8.6, 3.0); f.door(4.9, 5.8, 2.35, '#8a6a4a'); f.door(7.4, 8.3, 2.35, '#8a6a4a'); f.f.box(c - 0.5, c + 0.5, 0, 2.45, 0.1, 0.72, '#c9a765'); f.f.quad(c - 0.4, c + 0.4, 1.0, 2.05, 0.74, [200, 196, 185], S.window);
     f.f.box(3.8, 9.4, 3.0, 4.05, 0.1, 2.35, '#ece6d6', S.plain, true); f.f.quad(4.0, 9.2, 3.12, 3.92, 2.37, [255, 255, 255], S.signs, [0.75, 0.29, 1, 0.42]);
+    // Dusk-glowing warm marquee bulb rims (#fed683 odd blue bit), under-canopy downlights & blade-sign accent strips
+    f.f.box(3.82, 9.38, 3.01, 3.09, 2.33, 2.40, '#fed683', S.plain, true); f.f.box(3.82, 9.38, 3.96, 4.04, 2.33, 2.40, '#fed683', S.plain, true);
+    for (const bx of [4.6, 6.6, 8.6]) f.f.box(bx - 0.35, bx + 0.35, 2.96, 3.01, 0.85, 1.75, '#fed683', S.plain, true);
     f.f.box(c - 0.45, c + 0.45, 4, 7.6, 0.1, 1.5, '#6e2e2c', S.plain, true);
+    f.f.box(c - 0.47, c - 0.39, 4.1, 7.5, 1.46, 1.53, '#fed683', S.plain, true); f.f.box(c + 0.39, c + 0.47, 4.1, 7.5, 1.46, 1.53, '#fed683', S.plain, true);
     for (const s of [-1, 1]) { const x = c + s * 0.47; const q = [f.f.p(x, 4.2, s > 0 ? 1.4 : 0.35, 0, 0), f.f.p(x, 4.2, s > 0 ? 0.35 : 1.4, 0.125, 0), f.f.p(x, 7.4, s > 0 ? 0.35 : 1.4, 0.125, 0.34375), f.f.p(x, 7.4, s > 0 ? 1.4 : 0.35, 0, 0.34375)]; f.f.m.poly(q, [255, 255, 255], S.signs); }
   }]] },
 };
