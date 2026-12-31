@@ -3233,6 +3233,112 @@
       "date": "2026-12",
       "finish": "metal",
       "note": "Residential metal siding home"
+    },
+    "ms-123a4c3a-bff7": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick exterior (public listing)"
+    },
+    "ms-f92e98e7-6f79": {
+      "source": "street photo",
+      "finish": "siding",
+      "roof": "#6a6e72",
+      "note": "vinyl siding & metal roof (public listing)"
+    },
+    "ms-360228fa-d776": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "frame & brick exterior (public listing)"
+    },
+    "osm-w1594654892": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick & vinyl siding exterior (public listing)"
+    },
+    "ms-8808149f-fff4": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood & metal siding exterior (public listing)"
+    },
+    "ms-d94ba8fb-d5c9": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood & metal exterior (public listing)"
+    },
+    "ms-ec41a008-1be2": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "vinyl siding & brick exterior (public listing)"
+    },
+    "ms-5c5e00c5-404b": {
+      "source": "street photo",
+      "finish": "metal",
+      "note": "metal siding exterior (public listing)"
+    },
+    "ms-d894a802-e814": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood & metal exterior (public listing)"
+    },
+    "ms-f33aebdb-cee4": {
+      "source": "street photo",
+      "finish": "stucco",
+      "note": "stucco exterior (public listing)"
+    },
+    "ms-1e77e6c8-7ea4": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick exterior (public listing)"
+    },
+    "ms-2726c353-e0de": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "composition siding exterior (public listing)"
+    },
+    "ms-d02f027a-b2cc": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick exterior (public listing)"
+    },
+    "ms-468c5e1d-c7ad": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior (public listing)"
+    },
+    "ms-a4a2a2c4-ad4f": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl & brick exterior (public listing)"
+    },
+    "ms-547e050c-bf19": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior (public listing)"
+    },
+    "ms-742d69b8-0501": {
+      "source": "street photo",
+      "finish": "stucco",
+      "note": "stone, stucco & vinyl exterior (public listing)"
+    },
+    "ms-4294cece-e1d0": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "all-brick exterior (public listing)"
+    },
+    "osm-w1459598308": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl & shingle exterior (public listing)"
+    },
+    "osm-w1459595846": {
+      "source": "street photo",
+      "finish": "metal",
+      "note": "metal siding exterior (public listing)"
+    },
+    "osm-w1005476986": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior (public listing)"
     }
   },
   "clearTrees": [
