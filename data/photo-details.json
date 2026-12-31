@@ -3467,6 +3467,86 @@
       "source": "street photo",
       "finish": "siding",
       "note": "vinyl siding exterior from public listing"
+    },
+    "ms-1d67db3e-5992": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior from public listing"
+    },
+    "ms-e9d002a7-c17b": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior from public listing"
+    },
+    "ms-4edab3b5-222e": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-ef8fd822-8304": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior from public listing"
+    },
+    "ms-0fe095d8-65c7": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-61737b1e-db23": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior from public listing"
+    },
+    "osm-w1459598268": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding and brick exterior from public listing"
+    },
+    "ms-3db4acac-da20": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding and brick exterior from public listing"
+    },
+    "ms-cb48c155-0608": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick exterior from public listing"
+    },
+    "ms-af8b81c1-4b82": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick exterior from public listing"
+    },
+    "ms-9dbb1d9f-9668": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-98767cb0-7bcb": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-5cb7fd98-98ab": {
+      "source": "street photo",
+      "finish": "metal",
+      "note": "metal siding exterior from public listing"
+    },
+    "lidar-25528_-7361": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding and stucco exterior from public listing"
+    },
+    "ms-be63063d-9898": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick exterior from public listing"
+    },
+    "ms-a276136c-79e9": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
     }
   },
   "clearTrees": [

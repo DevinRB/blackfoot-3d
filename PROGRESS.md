@@ -1,5 +1,13 @@
 # Progress
 
+## 31 December 2026: 3D residential front porches, downtown heritage blade signs, driveway hoops & backyard decks + 16 more verified homes (479 total)
+
+- **3D residential covered front porches & warm dusk porch lights (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added covered 3D front porch canopies with painted fascia, dark ribbed porch roofs, twin slim support columns resting on deeper concrete entry stoops, and warm dusk soffit lights (`LAMP_WARM`) on ~58% of detached residential homes.
+- **Residential driveway basketball hoops & backyard timber decks (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added seeded driveway basketball hoops (dark steel pole, white backboard with red shooter's square, orange rim) on ~15% of driveways and raised cedar/timber backyard patio decks with corner posts and railings behind ~24% of detached homes.
+- **Projecting heritage downtown storefront blade signs (`src/landmarks/downtown.ts`) — 0 extra draw calls**: Added wrought-iron bracketed double-sided enamel blade signs (heritage forest green, vintage burgundy, deep navy, and charcoal/brass palettes with warm dusk top downlights, zero corporate logos) along downtown Main St and Bridge St storefronts.
+- **16 more verified homes (`data/photo-details.json`) — 479 total**: Added 16 verified brick, stucco, vinyl/wood siding, and metal-siding exterior records across Shilling Ave, Judicial St, Pacific St, Idaho St, Fisher Ave, NW Main St, Meridian St, Stout Ave, Jefferson St, Centennial St, Hillridge Ave, Robertson St, Collins St, Tana Dr, Charlynn Way, and Dewey St, bringing `data/photo-details.json` to **479 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 326.7k tris / 94 MB; `medium` 114 draws / 513.6k tris / 110 MB; `high` 122 draws / 529.2k tris / 135 MB (`121k` headroom below `650k`); `4.33 MB` first download; `1.16 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 31 December 2026: 650k triangle budget & restored trees, textured STOP/Speed/Trail signs, civic/park landscaping & 17 more verified homes (463 total)
 
 - **650k triangle budget & restored tree/shed density (`src/config.ts`, `scripts/budgets.mjs`)**: Raised `BUDGET.triangles` from `500k → 650k` (approved by owner after Adreno 750 locked 60 fps / 17 ms p95 baseline) and restored fuller tree & mid-distance shed caps on `high` (`treeFull: 68`, `treeMid: 260`, `maxFull: 60`, `maxMid: 650`, `farSheds: 240`) and `medium` (`treeFull: 56`, `treeMid: 240`, `maxFull: 52`, `maxMid: 520`, `farSheds: 180`), while keeping `low` at `325.0k`.
