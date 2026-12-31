@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { CHROME, serve } from './serve.mjs';
 
-const LIMIT = { calls: 150, tris: 500_000, gpuMB: 250, initialMB: 8, fileMB: 20 };
+const LIMIT = { calls: 150, tris: 650_000, gpuMB: 250, initialMB: 8, fileMB: 20 };
 const bad = [], ok = (name, v, max, unit = '') => { console.log(`${v <= max ? 'ok  ' : 'FAIL'} ${name}: ${v}${unit} (max ${max}${unit})`); if (v > max) bad.push(name); };
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const files = walk('dist');

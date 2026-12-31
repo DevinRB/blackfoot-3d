@@ -174,6 +174,7 @@ export const SIGN = {
   potato: [0, 0, 256, 56], restaurant: [0, 56, 256, 28], mill: [0, 84, 256, 28], saloon: [0, 112, 256, 24],
   candy: [0, 136, 64, 32], redstripe: [64, 136, 64, 32], lodge: [128, 136, 64, 64], reader: [192, 136, 64, 48],
   nuart: [0, 168, 32, 88], depot: [32, 168, 96, 20], poster: [32, 188, 24, 36], blank: [128, 200, 64, 24],
+  stop: [56, 188, 64, 64], speed25: [192, 188, 48, 64], trail: [128, 224, 64, 32],
 } as const;
 DRAW[S.signs] = (c) => {
   const text = (t: string, x: number, y: number, w: number, px: number, col: string, font = 'bold', fam = 'Arial, Helvetica, sans-serif') => {
@@ -200,6 +201,26 @@ DRAW[S.signs] = (c) => {
   box('nuart', '#6e2e2c'); [...'NUART'].forEach((q, i) => text(q, 0, 178 + i * 17, 32, 17, '#f4e2b0'));
   box('depot', '#f2f0ea'); text('BLACKFOOT', 32, 179, 96, 14, '#26262a');
   box('poster', '#2c3038'); c.fillStyle = '#b98a4a'; c.fillRect(35, 192, 18, 16); c.fillStyle = '#d8d4c8'; c.fillRect(35, 212, 18, 3); c.fillRect(37, 217, 14, 2);
+  // Textured red octagonal STOP sign with crisp white border & highway lettering
+  box('stop', '#c22220');
+  c.strokeStyle = '#f4f2ec'; c.lineWidth = 3; c.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + 0.5) * Math.PI) / 4, px = 88 + Math.cos(a) * 27, py = 220 + Math.sin(a) * 27;
+    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+  }
+  c.closePath(); c.stroke();
+  text('STOP', 56, 221, 64, 19, '#ffffff');
+  // Textured MUTCD SPEED LIMIT 25 regulatory sign
+  box('speed25', '#f4f2ec');
+  c.strokeStyle = '#1f2226'; c.lineWidth = 2.5; c.strokeRect(195, 191, 42, 58);
+  text('SPEED', 192, 202, 48, 9, '#1f2226');
+  text('LIMIT', 192, 214, 48, 9, '#1f2226');
+  text('25', 192, 235, 48, 25, '#1f2226');
+  // Textured Jensen Grove Park trailhead & park info sign
+  box('trail', '#2f4936');
+  c.strokeStyle = '#e7dec6'; c.lineWidth = 1.5; c.strokeRect(130, 226, 60, 28);
+  text('JENSEN GROVE', 128, 235, 64, 8, '#f5efe0');
+  text('PARK & TRAIL', 128, 247, 64, 7, '#d9cfa8');
 };
 /** Four original placeholder murals, 128 px each. They stand in for the town's real ones and copy none of them. */
 DRAW[S.murals] = (c, r) => {
