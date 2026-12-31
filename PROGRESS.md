@@ -1,5 +1,11 @@
 # Progress
 
+## 30 December 2026: Downtown double-yellow centerlines, white intersection stop bars & 21 more verified homes (438 total)
+
+- **Downtown double-yellow centerlines & white intersection stop bars (`src/layers/streetscape.ts`, `src/config.ts`)**: Added painted thermoplastic double-yellow centerlines (`addDoubleYellowCenterline`) measured dead-center between facing storefronts along N/S Broadway St, W & E Bridge St, and NE/SE Main St (avoiding duplication on NW/SW Main St where double-yellow lanes are already baked into the ground decal), plus crisp white intersection stop bars across oncoming right-hand approach lanes behind every downtown crosswalk leg (**0 extra draw calls**), paired with a `high`-tier tree/shed headroom tune (`treeFull: 54`, `maxFull: 42`, `maxMid: 380`, `farSheds: 90`).
+- **21 more verified homes (`data/photo-details.json`) — 438 total**: Added 21 verified brick, stucco, vinyl/wood siding, metal-siding, and metal-roof exterior records across Johnson St, S Cleveland Ave, S Shilling Ave, Dennis Ave, W Sexton St, Alexander Blvd, E Bridge St, McAdoo St, Hillridge Ave, Gardner Dr, Wilson Ave, Teeples Dr, Charlynn Way, and Wildrose Ln, bringing `data/photo-details.json` to **438 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 324.8k tris / 94 MB; `medium` 112 draws / 488.9k tris / 109 MB; `high` 113 draws / 499.7k tris / 134 MB; `4.59 MB` first download; `1.15 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 29 December 2026: Dusk-glowing Nuart marquee & lit storefronts, neighborhood STOP signs & 27 more verified homes (417 total — 400+ milestone!)
 
 - **Dusk-glowing Nuart Theater marquee & lit downtown storefronts (`src/landmarks/downtown.ts`, `src/landmarks/kit.ts`)**: Added warm dusk-glowing marquee bulb rim strips (`#fed683` odd-blue-channel shader flag), recessed under-canopy downlights, and vertical `NUART` blade-sign chase strips on Nuart Theater (`osm-w1408881500`), and raised ground-floor `shop()` dusk window lit rate from ~52% to ~82% so downtown Main St and Bridge St glow warmly at dusk/night (**0 extra draw calls**).

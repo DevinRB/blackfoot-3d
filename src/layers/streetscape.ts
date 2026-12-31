@@ -66,6 +66,62 @@ function addCrosswalkLeg(
     );
     flatQuad(m, wx - ox, gMax - base + 0.24, wz - oz, dx, dz, hl, hw, paint, S.plain);
   }
+  // White thermoplastic stop bar across the oncoming right-hand approach lane behind the crosswalk (2 tris)
+  const sbDist = cwDist + 2.65;
+  const sbx = ix + dx * sbDist - rx * 2.05;
+  const sbz = iz + dz * sbDist - rz * 2.05;
+  const sbY = Math.max(
+    world.ground(sbx - rx * 1.8, sbz - rz * 1.8),
+    world.ground(sbx + rx * 1.8, sbz + rz * 1.8),
+    world.ground(sbx, sbz),
+  );
+  flatQuad(m, sbx - ox, sbY - base + 0.24, sbz - oz, dx, dz, 0.24, 1.85, paint, S.plain);
+}
+
+/** Downtown arterial corridor segments for double-yellow centerlines (measured dead-center between facing storefronts): [ax, az, bx, bz, padA, padB]. */
+const DOWNTOWN_CENTERLINES: [number, number, number, number, number, number][] = [
+  // NE/SE Main St (east of Union Pacific tracks)
+  [279.1, 277.4, 343.2, 199.6, 15.0, 15.5], // SE Judicial -> E Bridge
+  [343.2, 199.6, 410.1, 118.2, 15.5, 15.0], // NE E Bridge -> E Pacific
+  [410.1, 118.2, 470.5,  44.0, 15.0, 15.0], // NE E Pacific -> E Idaho
+  // W & E Bridge St (skipping railroad crossing span between NW Main and NE Main)
+  [113.3,  16.5, 183.0,  75.5, 15.0, 15.5], // W Bridge: Ash -> Broadway
+  [183.0,  75.5, 274.5, 150.4, 15.5, 17.5], // W Bridge: Broadway -> NW Main
+  [342.0, 204.5, 438.2, 283.0, 16.0, 15.5], // E Bridge: NE Main -> Shilling
+  // N & S Broadway St
+  [127.6, 151.5, 189.5,  74.9, 15.0, 15.5], // S Broadway: Judicial -> Bridge
+  [189.5,  74.9, 253.3,  -2.8, 15.5, 15.0], // N Broadway: Bridge -> Pacific
+];
+
+/** Painted double-yellow thermoplastic centerline along a straight downtown arterial segment. */
+function addDoubleYellowCenterline(
+  m: Mesher, world: World, ox: number, oz: number, base: number,
+  ax: number, az: number, bx: number, bz: number, padA: number, padB: number,
+) {
+  const fullL = Math.hypot(bx - ax, bz - az);
+  if (fullL <= padA + padB + 4) return;
+  const dx = (bx - ax) / fullL, dz = (bz - az) / fullL;
+  const rx = -dz, rz = dx;
+  const sx = ax + dx * padA, sz = az + dz * padA;
+  const span = fullL - padA - padB;
+  const segs = Math.max(2, Math.ceil(span / 14));
+  const segL = span / segs;
+  const yellow: RGB = [228, 178, 44];
+  for (let i = 0; i < segs; i++) {
+    const mid = (i + 0.5) * segL;
+    const mx = sx + dx * mid, mz = sz + dz * mid;
+    if (mx < ox || mx >= ox + TILE || mz < oz || mz >= oz + TILE) continue;
+    const hl = segL * 0.5 + 0.08;
+    const gMax = Math.max(
+      world.ground(mx - dx * hl, mz - dz * hl),
+      world.ground(mx + dx * hl, mz + dz * hl),
+      world.ground(mx, mz),
+    );
+    const y = gMax - base + 0.28;
+    for (const off of [-0.15, 0.15]) {
+      flatQuad(m, mx + rx * off - ox, y, mz + rz * off - oz, dx, dz, hl, 0.065, yellow, S.plain);
+    }
+  }
 }
 
 /** Signalized downtown intersections: [ix, iz, offA1, offB1, offA2, offB2] placing signal poles cleanly on sidewalk corners. */
@@ -545,6 +601,9 @@ export class StreetscapeLayer implements Layer {
       for (let i = 0; i < 4; i++) {
         if (mask[i] > 0) addCrosswalkLeg(k, this.world, u.ox, u.oz, base, ix, iz, dirs[i][0], dirs[i][1], mask[i]);
       }
+    }
+    for (const [ax, az, bx, bz, padA, padB] of DOWNTOWN_CENTERLINES) {
+      addDoubleYellowCenterline(k, this.world, u.ox, u.oz, base, ax, az, bx, bz, padA, padB);
     }
 
     // 1c. Downtown cantilevered traffic signal arms & pedestrian signal poles at major signalized intersections
