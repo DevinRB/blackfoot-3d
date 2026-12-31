@@ -310,6 +310,26 @@ function addSidewalkFurniture(d: Front, m: Mesher, b: Building, ox: number, oz: 
       f.f.box(lx - 0.21, lx + 0.21, 3.52, 3.64, 1.97, 2.39, '#22262b', S.plain, true, true);
     }
   }
+  // Projecting wrought-iron heritage downtown storefront blade signs (original enamel palettes, zero logos)
+  if (b.id !== 'osm-w1408881500') {
+    const palettes: [string, string][] = [
+      ['#264234', '#ece4cc'], // heritage forest green & cream
+      ['#6b282c', '#f0dfb4'], // vintage burgundy & warm gold
+      ['#24364a', '#ebe6d8'], // deep navy & parchment
+      ['#363332', '#e8c474'], // charcoal & brass
+    ];
+    const bladeXs = L >= 40 ? [8.2, 24.5, 42.0, L - 9.5].filter((x) => x > 3 && x < L - 3) : [L * 0.52];
+    bladeXs.forEach((bx, idx) => {
+      const [bg, trim] = palettes[(Math.round(L) + idx) % palettes.length];
+      // Wrought-iron wall bracket & upper scroll bar
+      f.f.box(bx - 0.04, bx + 0.04, 3.88, 3.96, 0.08, 1.08, '#23272c', S.plain, true, true);
+      f.f.box(bx - 0.03, bx + 0.03, 3.16, 3.22, 0.08, 0.98, '#23272c', S.plain, true, true);
+      // Double-sided projecting enamel sign plaque + crisp cream border frame + subtle dusk light bar
+      f.f.box(bx - 0.055, bx + 0.055, 3.22, 3.86, 0.18, 0.98, trim, S.plain, true, true);
+      f.f.box(bx - 0.065, bx + 0.065, 3.28, 3.80, 0.24, 0.92, bg, S.plain, true, true);
+      f.f.box(bx - 0.04, bx + 0.04, 3.84, 3.89, 0.28, 0.88, '#fed683', S.plain, true, true);
+    });
+  }
   // Classic red cast-iron corner fire hydrant on longer downtown blocks
   if (L >= 20) {
     const hx = 1.65;

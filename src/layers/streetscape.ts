@@ -755,10 +755,28 @@ export class StreetscapeLayer implements Layer {
       // Driveway & front walkway items (when measured door point exists)
       if (b.door) {
         const [dx, dz] = b.door;
-        // Concrete front entry stoop at door + pale concrete front walkway & driveway apron
-        const sxStoop = dx + fx * 0.45, szStoop = dz + fz * 0.45;
+        // Concrete front entry stoop at door + optional 3D covered front porch & columns (~58% of homes)
+        const hasPorch = b.h >= 3.2 && b.h <= 9.5 && r() < 0.44;
+        const stoopDepth = hasPorch ? 0.92 : 0.58;
+        const stoopHalfW = hasPorch ? 1.24 : 0.82;
+        const sxStoop = dx + fx * (hasPorch ? 0.82 : 0.45), szStoop = dz + fz * (hasPorch ? 0.82 : 0.45);
         const syStoop = this.world.ground(sxStoop, szStoop) - base;
-        obox(k, sxStoop - u.ox, syStoop - 0.02, szStoop - u.oz, fx, fz, 0.58, 0.16, 0.82, [212, 208, 200], S.stucco);
+        obox(k, sxStoop - u.ox, syStoop - 0.02, szStoop - u.oz, fx, fz, stoopDepth, 0.18, stoopHalfW, [212, 208, 200], S.stucco);
+        if (hasPorch) {
+          const trimC: RGB = r() < 0.7 ? [240, 238, 232] : [214, 205, 190];
+          const roofC: RGB = r() < 0.5 ? [96, 98, 102] : [118, 108, 96];
+          const pyTop = syStoop + 2.58;
+          // Two slim porch columns at outer stoop corners
+          for (const side of [-1, 1]) {
+            const pcx = dx + fx * 1.56 + rx * (side * 1.06);
+            const pcz = dz + fz * 1.56 + rz * (side * 1.06);
+            obox(k, pcx - u.ox, syStoop + 0.14, pcz - u.oz, fx, fz, 0.075, 2.46, 0.075, trimC, S.plain);
+          }
+          // Covered porch fascia + slightly overhanging dark porch roof cap + warm dusk porch soffit light
+          obox(k, sxStoop - u.ox, pyTop, szStoop - u.oz, fx, fz, 0.98, 0.16, 1.32, trimC, S.plain);
+          obox(k, sxStoop - u.ox, pyTop + 0.16, szStoop - u.oz, fx, fz, 1.06, 0.14, 1.40, roofC, S.ribbed);
+          obox(k, dx + fx * 0.65 - u.ox, pyTop - 0.06, dz + fz * 0.65 - u.oz, fx, fz, 0.11, 0.07, 0.11, LAMP_WARM, S.plain);
+        }
         const wxWalk = dx + fx * 2.45, wzWalk = dz + fz * 2.45;
         const wyWalk = this.world.ground(wxWalk, wzWalk) - base + 0.045;
         flatQuad(k, wxWalk - u.ox, wyWalk, wzWalk - u.oz, fx, fz, 1.75, 0.54, [206, 202, 194], S.stucco);
@@ -790,6 +808,35 @@ export class StreetscapeLayer implements Layer {
           const vx = dx + fx * 3.4, vz = dz + fz * 3.4;
           const vy = this.world.ground(vx, vz);
           addVehicle(k, vx - u.ox, vy - base, vz - u.oz, fx, fz, r);
+        }
+        // Driveway basketball hoop beside apron (~15% of residential driveways)
+        if (r() < 0.12) {
+          const bbx = dx + fx * 4.5 + rx * (dSide * 4.2), bbz = dz + fz * 4.5 + rz * (dSide * 4.2);
+          const bby = this.world.ground(bbx, bbz) - base;
+          const ix = -rx * dSide, iz = -rz * dSide; // backboard faces inward onto driveway
+          obox(k, bbx - u.ox, bby, bbz - u.oz, ix, iz, 0.06, 3.05, 0.06, [52, 56, 62], S.plain);
+          obox(k, bbx + ix * 0.28 - u.ox, bby + 2.86, bbz + iz * 0.28 - u.oz, ix, iz, 0.26, 0.06, 0.06, [52, 56, 62], S.plain);
+          obox(k, bbx + ix * 0.56 - u.ox, bby + 2.74, bbz + iz * 0.56 - u.oz, ix, iz, 0.03, 0.86, 0.62, [242, 240, 236], S.plain);
+          obox(k, bbx + ix * 0.60 - u.ox, bby + 2.94, bbz + iz * 0.60 - u.oz, ix, iz, 0.015, 0.30, 0.22, [202, 52, 44], S.plain);
+          obox(k, bbx + ix * 0.78 - u.ox, bby + 2.88, bbz + iz * 0.78 - u.oz, ix, iz, 0.20, 0.04, 0.20, [218, 86, 34], S.plain);
+        }
+        // Backyard timber patio deck opposite front door (~24% of detached homes)
+        if (b.h >= 3.2 && b.h <= 9.5 && r() < 0.18) {
+          let maxBack = 0;
+          for (const pt of b.ring) {
+            const proj = (pt[0] - dx) * (-fx) + (pt[1] - dz) * (-fz);
+            if (proj > maxBack) maxBack = proj;
+          }
+          if (maxBack > 5 && maxBack < 24) {
+            const dkx = dx - fx * (maxBack + 1.35), dkz = dz - fz * (maxBack + 1.35);
+            const dky = this.world.ground(dkx, dkz) - base;
+            const deckC: RGB = r() < 0.5 ? [144, 108, 78] : [126, 98, 76];
+            obox(k, dkx - u.ox, dky - 0.05, dkz - u.oz, -fx, -fz, 1.15, 0.32, 1.95, deckC, S.batten);
+            for (const s2 of [-1, 1]) {
+              obox(k, dkx - fx * 1.05 + rx * (s2 * 1.85) - u.ox, dky + 0.24, dkz - fz * 1.05 + rz * (s2 * 1.85) - u.oz, -fx, -fz, 0.05, 0.76, 0.05, deckC, S.plain);
+            }
+            obox(k, dkx - fx * 1.05 - u.ox, dky + 0.94, dkz - fz * 1.05 - u.oz, -fx, -fz, 0.06, 0.07, 1.92, deckC, S.plain);
+          }
         }
         // Systematic residential wooden utility poles behind curb (~30% of houses, 34m spacing, avoiding OSM poles)
         if (r() < 0.30) {
