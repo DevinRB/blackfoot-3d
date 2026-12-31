@@ -3339,6 +3339,47 @@
       "source": "street photo",
       "finish": "siding",
       "note": "vinyl siding exterior (public listing)"
+    },
+    "ms-4a367c37-711e": {
+      "source": "street photo",
+      "finish": "stucco",
+      "roof": "#6a6e72",
+      "note": "stucco exterior & metal roof (public listing)"
+    },
+    "ms-3708e07b-c8b2": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior (public listing)"
+    },
+    "ms-d50dc9f1-a296": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior (public listing)"
+    },
+    "ms-6e94e92e-53cd": {
+      "source": "street photo",
+      "finish": "stucco",
+      "note": "stucco & brick exterior (public listing)"
+    },
+    "ms-152a6c58-fa2b": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior (public listing)"
+    },
+    "ms-6a113d09-f886": {
+      "source": "street photo",
+      "finish": "metal",
+      "note": "metal siding exterior (public listing)"
+    },
+    "osm-w1459598241": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "stone & vinyl siding exterior (public listing)"
+    },
+    "osm-w1459598264": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior (public listing)"
     }
   },
   "clearTrees": [
