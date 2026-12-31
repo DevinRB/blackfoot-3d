@@ -75,6 +75,14 @@ export function buildFairEntrance(m: Mesher, b: Building, ox: number, oz: number
     for (let x = g0 + 0.9; x < g1 - 0.5; x += 1.6) {
       f.box(x - 0.06, x + 0.06, 6.25, 7.25, 0.48, 0.68, STEEL, S.plain);
     }
+    // Warm dusk-glowing marquee trim & twin flagpoles with gold finials flanking the Park St entrance
+    f.box(gateMid - 3.55, gateMid + 3.55, 5.95, 6.08, 0.55, 0.88, '#fed683', S.plain, true, true);
+    for (const fx2 of [g0 - 2.2, g1 + 2.2]) {
+      f.post(fx2, 2.2, 0, 10.6, 0.07, 0.04, '#e6e4de', S.plain, 6);
+      f.box(fx2 - 0.10, fx2 + 0.10, 10.58, 10.78, 2.10, 2.30, '#d4b256', S.plain, true, true);
+      f.box(fx2 + 0.04, fx2 + 1.55, 9.65, 10.50, 2.17, 2.23, '#b83c38', S.plain, true, true);
+      f.box(fx2 + 0.04, fx2 + 0.62, 10.05, 10.51, 2.16, 2.24, '#2f4b7c', S.plain, true, true);
+    }
   }
   const back = Frame.wall(m, b, NE, ox, oz, base);
   if (back) {
@@ -120,11 +128,18 @@ export function buildGrandstand(m: Mesher, b: Building, ox: number, oz: number, 
     f.box(px0, px1, h - 3.6, h - 1.15, 0.4, 2.15, CREAM, S.stucco, true, true);
     f.box(px0 + 0.7, px1 - 0.7, h - 3.0, h - 1.5, 2.14, 2.22, '#2b3440', S.plain); fac.slit(px0 + 0.9, px1 - 0.9, h - 2.9, h - 1.6);
 
-    // 4 arena floodlight standards above the roof edge (within +16 m test bound)
+    // 4 dusk-glowing arena floodlight standards above the roof edge (within +16 m test bound)
     for (const lx of [L * 0.16, L * 0.38, L * 0.62, L * 0.84]) {
       f.post(lx, 1.85, h, h + 2.3, 0.11, 0.07, STEEL, S.plain, 5);
-      f.box(lx - 1.0, lx + 1.0, h + 2.0, h + 2.6, 1.65, 2.1, '#e8e5dc', S.plain, true, true);
+      f.box(lx - 1.0, lx + 1.0, h + 2.0, h + 2.6, 1.65, 2.06, '#50565c', S.plain, true, true);
+      f.box(lx - 0.92, lx + 0.92, h + 2.06, h + 2.54, 2.04, 2.14, '#fed683', S.plain, true, true);
     }
+    // Classic white wooden arena perimeter rail fence along the grandstand track edge
+    for (let x = 1.5; x <= L - 1.5; x += 3.2) {
+      f.box(x - 0.06, x + 0.06, 0, 1.25, 3.8, 3.92, '#edeae2', S.plain, false, true);
+    }
+    f.box(1.4, L - 1.4, 1.05, 1.18, 3.82, 3.90, '#edeae2', S.plain, true, true);
+    f.box(1.4, L - 1.4, 0.56, 0.68, 3.82, 3.90, '#edeae2', S.plain, true, true);
   }
   const back = Frame.wall(m, b, BACK, ox, oz, base);
   if (back) {
