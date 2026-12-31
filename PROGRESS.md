@@ -1,5 +1,14 @@
 # Progress
 
+## 30 December 2026: Civic plaza & park dusk details (Courthouse, Depot, Jensen Grove) & 8 more verified homes (446 total)
+
+- **Civic & park outdoor details (`src/landmarks/courthouse.ts`, `src/landmarks/depot.ts`, `src/landmarks/park.ts`, `src/config.ts`) — 0 extra draw calls**:
+  - **Bingham County Courthouse (`osm-w1287391972`)**: Added gold finial ball and stylized US flag to the front plaza flagpole, plus 2 dark-bronze civic plaza benches and 2 warm dusk-glowing plaza bollard lights (`#fed683`).
+  - **Blackfoot Depot (`osm-w369590781`)**: Added 2 dark-iron railroad platform benches and 3 warm dusk-glowing bollard lamps (`#fed683`) along the SE trackside concrete platform apron.
+  - **Jensen Grove Park (`buildPavilion`, `beachAndKiosk`)**: Added timber-and-steel lakeside park benches and warm dusk-glowing trail bollard lights (`#fed683`) along the pavilion waterside deck and swimming beach promenade, paired with a minor `high`-tier headroom tune (`maxMid: 360`, `farSheds: 70`).
+- **8 more verified homes (`data/photo-details.json`) — 446 total**: Added 8 verified brick, stucco, vinyl/wood siding, and metal-roof exterior records (`ms-4a367c37-711e`, `ms-3708e07b-c8b2`, `ms-d50dc9f1-a296`, `ms-6e94e92e-53cd`, `ms-152a6c58-fa2b`, `ms-6a113d09-f886`, `osm-w1459598241`, `osm-w1459598264`), bringing `data/photo-details.json` to **446 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 325.0k tris / 94 MB; `medium` 112 draws / 489.1k tris / 109 MB; `high` 113 draws / 485.7k tris / 134 MB; `4.33 MB` first download; `1.16 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 30 December 2026: Downtown double-yellow centerlines, white intersection stop bars & 21 more verified homes (438 total)
 
 - **Downtown double-yellow centerlines & white intersection stop bars (`src/layers/streetscape.ts`, `src/config.ts`)**: Added painted thermoplastic double-yellow centerlines (`addDoubleYellowCenterline`) measured dead-center between facing storefronts along N/S Broadway St, W & E Bridge St, and NE/SE Main St (avoiding duplication on NW/SW Main St where double-yellow lanes are already baked into the ground decal), plus crisp white intersection stop bars across oncoming right-hand approach lanes behind every downtown crosswalk leg (**0 extra draw calls**), paired with a `high`-tier tree/shed headroom tune (`treeFull: 54`, `maxFull: 42`, `maxMid: 380`, `farSheds: 90`).

@@ -91,6 +91,18 @@ export function buildDepot(m: Mesher, b: Building, ox: number, oz: number, base:
     // Continuous white eave brackets flanking the operator's gable
     brackets(se, 1.4, 26.2);
     brackets(se, 33.4, 43.4);
+    // Classic dark-iron railroad platform benches & warm dusk bollard lamps along trackside apron
+    for (const bx of [11.6, 34.2]) {
+      se.box(bx, bx + 1.7, 0.48, 0.56, 2.15, 2.62, '#6d4c36', S.plain, true, true);
+      se.box(bx, bx + 1.7, 0.56, 0.90, 2.12, 2.20, '#6d4c36', S.plain, true, true);
+      se.box(bx + 0.12, bx + 0.24, 0.12, 0.48, 2.18, 2.58, '#2d3136', S.plain);
+      se.box(bx + 1.46, bx + 1.58, 0.12, 0.48, 2.18, 2.58, '#2d3136', S.plain);
+    }
+    for (const lx of [5.4, 24.4, 41.8]) {
+      se.box(lx - 0.10, lx + 0.10, 0.12, 0.98, 2.55, 2.75, '#2d3136', S.plain, false, true);
+      se.box(lx - 0.08, lx + 0.08, 0.88, 1.06, 2.57, 2.73, '#fed683', S.plain, true, true);
+      se.box(lx - 0.11, lx + 0.11, 1.06, 1.12, 2.54, 2.76, '#2d3136', S.plain, true, true);
+    }
   }
   // Ends, each with the old station name board on the hip
   const board = (f: Frame, x: number, dy = 0) => { f.box(x - 1.6, x + 1.6, 4.35 + dy, 4.95 + dy, -0.75, -0.65, EAVE, S.plain, true, true); f.quad(x - 1.5, x + 1.5, 4.4 + dy, 4.9 + dy, -0.64, [255, 255, 255], S.signs, signUv('depot')); };

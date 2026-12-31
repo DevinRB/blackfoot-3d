@@ -96,9 +96,24 @@ export function buildCourthouse(m: Mesher, b: Building, ox: number, oz: number, 
       f.quad(lobby1 + 1.0, pier1 - 1.0, 4.12, 4.26, 1.21, rgb(BRONZE), S.plain);
       f.quad(lobby1 + 1.0, pier1 - 1.0, 3.84, 3.98, 1.21, rgb(BRONZE), S.plain);
 
-      // Tall white flagpole in front of the entry plaza
+      // Tall white flagpole with gold finial & stylized flag in front of the entry plaza
       f.post(lobby0 - 0.9, 3.1, 0, 13.4, 0.08, 0.04, POLE, S.plain, 6);
+      f.box(lobby0 - 1.02, lobby0 - 0.78, 13.38, 13.62, 2.98, 3.22, '#d4b256', S.plain, true, true);
+      f.box(lobby0 - 0.85, lobby0 + 1.05, 12.15, 13.25, 3.07, 3.13, '#b83c38', S.plain, true, true);
+      f.box(lobby0 - 0.85, lobby0 - 0.12, 12.68, 13.26, 3.06, 3.14, '#2f4b7c', S.plain, true, true);
       f.box(lobby0 - 1.35, lobby0 - 0.45, -0.3, 0.25, 2.65, 3.55, '#b6afa2', S.stucco);
+      // Civic plaza benches & warm dusk-glowing bollard lights flanking the entry apron
+      for (const bx of [lobby0 + 1.1, lobby1 - 2.6]) {
+        f.box(bx, bx + 1.55, 0.46, 0.54, 2.72, 3.16, BRONZE, S.plain, true, true);
+        f.box(bx, bx + 1.55, 0.54, 0.86, 2.70, 2.78, BRONZE, S.plain, true, true);
+        f.box(bx + 0.12, bx + 0.24, 0.14, 0.46, 2.74, 3.12, '#4a4e54', S.plain);
+        f.box(bx + 1.31, bx + 1.43, 0.14, 0.46, 2.74, 3.12, '#4a4e54', S.plain);
+      }
+      for (const lx of [lobby0 - 1.55, pier1 + 0.15]) {
+        f.box(lx - 0.11, lx + 0.11, 0.14, 0.96, 3.15, 3.37, BRONZE, S.plain, false, true);
+        f.box(lx - 0.09, lx + 0.09, 0.86, 1.04, 3.17, 3.35, '#fed683', S.plain, true, true);
+        f.box(lx - 0.12, lx + 0.12, 1.04, 1.10, 3.14, 3.38, BRONZE, S.plain, true, true);
+      }
       // Remaining wall right of pier, if any
       if (L - pier1 > 4.5) {
         ribbonBand(f, fac, pier1 + 1.4, L - 2.0, 1.35, 3.1);

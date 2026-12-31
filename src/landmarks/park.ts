@@ -40,6 +40,18 @@ export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, ba
   }
   f.box(-6.9, 6.9, 0.96, 1.04, N + 0.41, N + 0.49, STEEL, S.plain, true, true);
   f.box(-6.9, 6.9, 0.52, 0.58, N + 0.41, N + 0.49, STEEL, S.plain, true, true);
+  // Lakeside park benches & warm dusk trail bollard lights along the pavilion deck edge
+  for (const bx of [-5.2, 3.6]) {
+    f.box(bx, bx + 1.6, 0.48, 0.56, N + 0.85, N + 1.32, WOOD, S.plain, true, true);
+    f.box(bx, bx + 1.6, 0.56, 0.88, N + 1.24, N + 1.32, WOOD, S.plain, true, true);
+    f.box(bx + 0.12, bx + 0.24, 0.06, 0.48, N + 0.88, N + 1.28, '#34383e', S.plain);
+    f.box(bx + 1.36, bx + 1.48, 0.06, 0.48, N + 0.88, N + 1.28, '#34383e', S.plain);
+  }
+  for (const lx of [-6.9, 0.0, 6.9]) {
+    f.box(lx - 0.10, lx + 0.10, 0.06, 0.92, SO + 0.25, SO + 0.45, '#34383e', S.plain, false, true);
+    f.box(lx - 0.08, lx + 0.08, 0.82, 1.00, SO + 0.27, SO + 0.43, '#fed683', S.plain, true, true);
+    f.box(lx - 0.11, lx + 0.11, 1.00, 1.06, SO + 0.24, SO + 0.46, '#34383e', S.plain, true, true);
+  }
   boatRampAndDock(m, ox, oz, base);
 }
 
@@ -128,6 +140,18 @@ function beachAndKiosk(m: Mesher, ox: number, oz: number, base: number) {
   // Small colorful hanging life-vest blocks on the loaner board
   const vests = [RED, YELLOW, BLUE, '#d97236', RED];
   vests.forEach((vc, i) => k.box(-0.68 + i * 0.31, -0.44 + i * 0.31, 0.95, 1.38, -0.14, 0.14, vc, S.plain, true, true));
+  // Lakeside benches & warm dusk bollards overlooking the swimming beach
+  for (const bx of [-4.8, 3.2]) {
+    k.box(bx, bx + 1.6, 0.44, 0.52, -0.6, -0.14, WOOD, S.plain, true, true);
+    k.box(bx, bx + 1.6, 0.52, 0.84, -0.22, -0.14, WOOD, S.plain, true, true);
+    k.box(bx + 0.12, bx + 0.24, -0.1, 0.44, -0.56, -0.18, '#34383e', S.plain);
+    k.box(bx + 1.36, bx + 1.48, -0.1, 0.44, -0.56, -0.18, '#34383e', S.plain);
+  }
+  for (const lx of [-6.8, 6.8]) {
+    k.box(lx - 0.10, lx + 0.10, -0.1, 0.88, -0.45, -0.25, '#34383e', S.plain, false, true);
+    k.box(lx - 0.08, lx + 0.08, 0.78, 0.96, -0.43, -0.27, '#fed683', S.plain, true, true);
+    k.box(lx - 0.11, lx + 0.11, 0.96, 1.02, -0.46, -0.24, '#34383e', S.plain, true, true);
+  }
   k.gable(-0.52, 0.52, 1.25, 1.25, 2.58, 2.58, 0.32, '#2e5438', S.ribbed, WOOD);
 }
 
