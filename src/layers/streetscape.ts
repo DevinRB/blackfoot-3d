@@ -7,6 +7,7 @@ import { hash, rng } from '../engine/rng';
 import { S } from '../engine/surfaces';
 import type { World } from '../engine/world';
 import { HANDMADE } from '../landmarks';
+import { signUv } from '../landmarks/kit';
 import type { Building, Frame, Layer, Unit } from './types';
 
 type RGB = [number, number, number];
@@ -242,30 +243,58 @@ function addStreetLight(m: Mesher, x: number, y: number, z: number, ux: number, 
   obox(m, x + ux * armL, y + 6.90, z + uz * armL, ux, uz, 0.18, 0.07, 0.11, LAMP_WARM, S.plain);
 }
 
-/** Classic red octagonal STOP sign on a galvanized post for non-signalized neighborhood intersections. */
+/** Classic red octagonal STOP sign with crisp textured STOP lettering on a galvanized post. */
 function addStopSign(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
   const rx = -uz, rz = ux;
   const POST: RGB = [154, 158, 162];
-  const RED: RGB = [194, 34, 32];
-  const WHITE: RGB = [238, 236, 230];
+  const WHITE: RGB = [255, 255, 255];
   const BACK: RGB = [166, 170, 174];
   // Galvanized steel U-channel post
   obox(m, x, y, z, ux, uz, 0.032, 2.38, 0.032, POST, S.plain);
-  // Octagonal sign plate facing oncoming traffic along [ux, uz]
+  // Octagonal sign plate facing oncoming traffic along [ux, uz], UV-mapped to S.signs ('stop')
   const cy = y + 2.30;
-  const oct = (rad: number, off: number, col: RGB, flip: boolean) => {
-    const pts: number[][] = [];
-    for (let i = 0; i < 8; i++) {
-      const a = ((i + 0.5) * Math.PI) / 4;
-      const dr = Math.cos(a) * rad, dy = Math.sin(a) * rad;
-      pts.push([x + ux * off + rx * dr, cy + dy, z + uz * off + rz * dr]);
-    }
-    m.poly(flip ? pts.reverse() : pts, col, S.plain);
-  };
-  // Counter-clockwise when viewed from +u (oncoming traffic): rx x +Y = -u, so reverse for +u face
-  oct(0.38, 0.036, WHITE, true);
-  oct(0.34, 0.045, RED, true);
-  oct(0.38, -0.036, BACK, false);
+  const [u0, v0, u1, v1] = signUv('stop');
+  const front: number[][] = [];
+  const back: number[][] = [];
+  const rad = 0.39;
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + 0.5) * Math.PI) / 4;
+    const c = Math.cos(a), sn = Math.sin(a);
+    const dr = c * rad, dy = sn * rad;
+    // Viewed from +u, right is -rx (since rx x +Y = -u), so u increases toward -rx
+    const u = u0 + ((1 - c) * 0.5) * (u1 - u0);
+    const v = v0 + ((1 + sn) * 0.5) * (v1 - v0);
+    front.push([x + ux * 0.038 + rx * dr, cy + dy, z + uz * 0.038 + rz * dr, u, v]);
+    back.push([x - ux * 0.036 + rx * dr, cy + dy, z - uz * 0.036 + rz * dr]);
+  }
+  m.poly(front.reverse(), WHITE, S.signs);
+  m.poly(back, BACK, S.plain);
+}
+
+/** MUTCD SPEED LIMIT 25 regulatory sign on a galvanized steel post facing oncoming traffic. */
+function addSpeedSign(m: Mesher, x: number, y: number, z: number, ux: number, uz: number) {
+  const rx = -uz, rz = ux;
+  const POST: RGB = [154, 158, 162];
+  const WHITE: RGB = [255, 255, 255];
+  const BACK: RGB = [166, 170, 174];
+  obox(m, x, y, z, ux, uz, 0.032, 2.45, 0.032, POST, S.plain);
+  const [u0, v0, u1, v1] = signUv('speed25');
+  const hw = 0.30, y0 = y + 1.92, y1 = y + 2.70;
+  // Viewed from +u: left is +rx, right is -rx -> CCW order: BL(+rx,y0), BR(-rx,y0), TR(-rx,y1), TL(+rx,y1)
+  const fx = x + ux * 0.038, fz = z + uz * 0.038;
+  m.poly([
+    [fx + rx * hw, y0, fz + rz * hw, u0, v0],
+    [fx - rx * hw, y0, fz - rz * hw, u1, v0],
+    [fx - rx * hw, y1, fz - rz * hw, u1, v1],
+    [fx + rx * hw, y1, fz + rz * hw, u0, v1],
+  ], WHITE, S.signs);
+  const bx = x - ux * 0.036, bz = z - uz * 0.036;
+  m.poly([
+    [bx - rx * hw, y0, bz - rz * hw],
+    [bx + rx * hw, y0, bz + rz * hw],
+    [bx + rx * hw, y1, bz + rz * hw],
+    [bx - rx * hw, y1, bz - rz * hw],
+  ], BACK, S.plain);
 }
 
 /** Tall dual-head commercial parking-lot light pole with warm dusk LED lenses. */
@@ -585,6 +614,11 @@ export class StreetscapeLayer implements Layer {
         const stx = sx + ux * 2.4 + uz * 0.4, stz = sz + uz * 2.4 - ux * 0.4;
         const sty = this.world.ground(stx, stz);
         addStopSign(k, stx - u.ox, sty - base, stz - u.oz, ux, uz);
+        if ((hash(`${Math.round(sx)},${Math.round(sz)}`) % 6) === 0) {
+          const spx = stx - ux * 4.5, spz = stz - uz * 4.5;
+          const spy = this.world.ground(spx, spz);
+          addSpeedSign(k, spx - u.ox, spy - base, spz - u.oz, ux, uz);
+        }
       }
       // streetlight stays separate from 9.4m timber utility poles
     }

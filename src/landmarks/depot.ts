@@ -120,6 +120,14 @@ export function buildDepot(m: Mesher, b: Building, ox: number, oz: number, base:
   c.box(-0.45, 0.45, 6, 8.5, -0.35, 0.35, '#9a5f4c', S.brick, false, true); c.box(-0.55, 0.55, 8.5, 8.7, -0.45, 0.45, '#b9ab9a', S.plain, true, true);
 
   potato(m, 371.4 - ox, 1372.2 - base, 57 - oz, Math.atan2(NW[0], NW[1]));
+  // Landscaped shrub border & weathered railroad-tie parking wheel stops along the NW museum lot edge
+  const df = Frame.at(m, 371.4 - ox, 1372.2 - base, 57 - oz, Math.atan2(NW[0], NW[1]));
+  for (const sx of [-4.6, -3.4, 3.4, 4.6]) {
+    df.blob(sx, 0.36, -1.6, 0.56, 0.38, 0.52, '#47653e', 0, 0.02, 7, 4);
+  }
+  for (const wx of [-8.8, -5.6, 5.6, 8.8]) {
+    df.box(wx - 0.95, wx + 0.95, -0.2, 0.16, 4.8, 5.04, '#5a4634', S.batten, false, true);
+  }
 }
 
 /** The giant baked potato: 4.9 m long, 2.8 m to the top of the butter, sour cream included. */

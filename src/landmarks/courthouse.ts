@@ -114,6 +114,20 @@ export function buildCourthouse(m: Mesher, b: Building, ox: number, oz: number, 
         f.box(lx - 0.09, lx + 0.09, 0.86, 1.04, 3.17, 3.35, '#fed683', S.plain, true, true);
         f.box(lx - 0.12, lx + 0.12, 1.04, 1.10, 3.14, 3.38, BRONZE, S.plain, true, true);
       }
+      // Landscaped mulch & evergreen shrub beds flanking the front entry plaza
+      for (const [sx0, sx1] of [[Math.max(1.2, lobby0 - 5.2), lobby0 - 2.0], [pier1 + 0.6, Math.min(L - 1.2, pier1 + 4.4)]]) {
+        if (sx1 - sx0 < 1.6) continue;
+        f.box(sx0, sx1, -0.25, 0.12, 0.25, 2.25, '#4c3e31', S.stucco, false, true);
+        const mid = (sx0 + sx1) / 2;
+        for (const oxs of [sx0 + 0.65, mid, sx1 - 0.65]) {
+          f.blob(oxs, 0.42, 1.25, 0.58, 0.42, 0.54, '#44623d', 0, 0.02, 7, 4);
+        }
+      }
+      // Precast concrete parking wheel-stops along the front civic lot edge
+      for (let px = Math.max(1.5, lobby0 - 6.0); px + 1.8 < Math.min(L - 1.5, pier1 + 6.5); px += 3.1) {
+        if (px + 1.8 > lobby0 - 1.6 && px < pier1 + 0.6) continue;
+        f.box(px, px + 1.8, -0.2, 0.14, 5.1, 5.32, '#c8c3b8', S.plain, false, true);
+      }
       // Remaining wall right of pier, if any
       if (L - pier1 > 4.5) {
         ribbonBand(f, fac, pier1 + 1.4, L - 2.0, 1.35, 3.1);

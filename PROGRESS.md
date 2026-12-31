@@ -1,5 +1,13 @@
 # Progress
 
+## 31 December 2026: 650k triangle budget & restored trees, textured STOP/Speed/Trail signs, civic/park landscaping & 17 more verified homes (463 total)
+
+- **650k triangle budget & restored tree/shed density (`src/config.ts`, `scripts/budgets.mjs`)**: Raised `BUDGET.triangles` from `500k → 650k` (approved by owner after Adreno 750 locked 60 fps / 17 ms p95 baseline) and restored fuller tree & mid-distance shed caps on `high` (`treeFull: 68`, `treeMid: 260`, `maxFull: 60`, `maxMid: 650`, `farSheds: 240`) and `medium` (`treeFull: 56`, `treeMid: 240`, `maxFull: 52`, `maxMid: 520`, `farSheds: 180`), while keeping `low` at `325.0k`.
+- **Crisp textured signage in shared `S.signs` atlas (`src/engine/surfaces.ts`, `src/layers/streetscape.ts`) — 0 extra draw calls**: Added crisp `STOP` octagonal lettering, MUTCD `SPEED LIMIT 25` regulatory signs, and `JENSEN GROVE / PARK & TRAIL` signage into unused regions of the 256×256 `S.signs` texture atlas; upgraded all neighborhood `STOP` signs to use textured lettering and added `SPEED LIMIT 25` signs along neighborhood collector corridors.
+- **Civic & park landscaping, curb stops & trail signs (`src/landmarks/courthouse.ts`, `src/landmarks/depot.ts`, `src/landmarks/park.ts`) — 0 extra draw calls**: Added landscaped evergreen shrub beds and precast concrete parking wheel-stops at the Bingham County Courthouse plaza, shrub borders and timber railroad-tie parking stops at the Blackfoot Depot, and wooden `JENSEN GROVE / PARK & TRAIL` trailhead signposts, shoreline shrub clusters, and boat-ramp lot curb stops at Jensen Grove Park.
+- **17 more verified homes (`data/photo-details.json`) — 463 total**: Added 17 verified brick, stucco, vinyl/wood siding, metal-siding, and metal-roof exterior records across Harmony Dr, Rich Ln, Country Ave, Danielle Way, Stout Ave, Sexton St, Bridge St, Center St, Meridian St, Broadway St, Lansing St, Highland Dr, Pearl Dr, Francis St, Airport Rd, Pendlebury Ln, York Dr, Spruce St, Adams Ave, Curtis St, and Elaine St, bringing `data/photo-details.json` to **463 verified buildings** (strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 325.0k tris / 94 MB; `medium` 114 draws / 509.8k tris / 109 MB; `high` 122 draws / 525.9k tris / 135 MB; `4.33 MB` first download; `1.16 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 30 December 2026: Civic plaza & park dusk details (Courthouse, Depot, Jensen Grove) & 8 more verified homes (446 total)
 
 - **Civic & park outdoor details (`src/landmarks/courthouse.ts`, `src/landmarks/depot.ts`, `src/landmarks/park.ts`, `src/config.ts`) — 0 extra draw calls**:

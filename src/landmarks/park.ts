@@ -7,7 +7,7 @@
 import type { Building } from '../layers/types';
 import type { Mesher } from '../engine/mesher';
 import { S } from '../engine/surfaces';
-import { Frame, rgb } from './kit';
+import { Frame, rgb, signUv } from './kit';
 
 const BLUE = '#3f69a6', WOOD = '#8a6a4e', STEEL = '#8d9196', YELLOW = '#cfae56', RED = '#a94a3e';
 const CONC = '#c9c5bc', CONC_DARK = '#9fa09c', SAND = '#ddd1bc', WATER_Y = 1363.19;
@@ -51,6 +51,19 @@ export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, ba
     f.box(lx - 0.10, lx + 0.10, 0.06, 0.92, SO + 0.25, SO + 0.45, '#34383e', S.plain, false, true);
     f.box(lx - 0.08, lx + 0.08, 0.82, 1.00, SO + 0.27, SO + 0.43, '#fed683', S.plain, true, true);
     f.box(lx - 0.11, lx + 0.11, 1.00, 1.06, SO + 0.24, SO + 0.46, '#34383e', S.plain, true, true);
+  }
+  // Wooden trailhead & park info signpost (textured S.signs 'trail') + shoreline shrubs
+  const ts = Frame.at(m, -597.2 - ox, b.y - base, -1346.2 - oz, 0.25);
+  for (const px of [-0.82, 0.82]) ts.post(px, 0, -0.2, 2.05, 0.07, 0.07, WOOD, S.plain, 4);
+  ts.box(-0.92, 0.92, 1.15, 2.02, -0.07, 0.07, WOOD, S.plain, true, true);
+  ts.quad(-0.84, 0.84, 1.22, 1.94, 0.08, [255, 255, 255], S.signs, signUv('trail'));
+  ts.quad(0.84, -0.84, 1.22, 1.94, -0.08, [255, 255, 255], S.signs, signUv('trail'));
+  for (const [sx, so] of [[-1.5, -0.2], [1.5, -0.2], [2.4, 0.5]]) {
+    ts.blob(sx, 0.34, so, 0.55, 0.36, 0.50, '#4a683f', 0, 0.02, 7, 4);
+  }
+  // Concrete parking curb wheel-stops along the boat-ramp lot edge
+  for (const cx of [-4.2, -1.0, 2.2, 5.4]) {
+    f.box(cx - 0.9, cx + 0.9, -0.2, 0.14, SO + 3.8, SO + 4.02, CONC, S.plain, false, true);
   }
   boatRampAndDock(m, ox, oz, base);
 }
@@ -153,6 +166,14 @@ function beachAndKiosk(m: Mesher, ox: number, oz: number, base: number) {
     k.box(lx - 0.11, lx + 0.11, 0.96, 1.02, -0.46, -0.24, '#34383e', S.plain, true, true);
   }
   k.gable(-0.52, 0.52, 1.25, 1.25, 2.58, 2.58, 0.32, '#2e5438', S.ribbed, WOOD);
+  // Trailhead signpost & shoreline shrubs framing the swimming beach promenade
+  k.post(-8.8, 0, -0.2, 1.95, 0.06, 0.06, WOOD, S.plain, 4);
+  k.post(-7.4, 0, -0.2, 1.95, 0.06, 0.06, WOOD, S.plain, 4);
+  k.box(-8.9, -7.3, 1.12, 1.92, -0.06, 0.06, WOOD, S.plain, true, true);
+  k.quad(-8.82, -7.38, 1.18, 1.86, 0.07, [255, 255, 255], S.signs, signUv('trail'));
+  for (const sx of [-9.6, -5.8, 5.8, 8.2]) {
+    k.blob(sx, 0.34, 0.65, 0.58, 0.38, 0.52, '#4a683f', 0, 0.02, 7, 4);
+  }
 }
 
 /** Sand beach volleyball pit near the south lakeside shelter. */

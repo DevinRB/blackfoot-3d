@@ -23,11 +23,11 @@ export interface TierSpec {
 }
 export const TIERS: Record<Tier, TierSpec> = {
   low: { pixelRatio: 1, nearRadius: 260, treeFull: 28, treeMid: 170, maxFull: 24, maxMid: 700, shadow: 0, shadowRange: 0, anisotropy: 1, farTreeShare: 0.6, signRange: 180, farSheds: 0 },
-  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 50, treeMid: 230, maxFull: 46, maxMid: 380, shadow: 1024, shadowRange: 75, anisotropy: 4, farTreeShare: 1, signRange: 280, farSheds: 100 },
-  high: { pixelRatio: 2, nearRadius: 380, treeFull: 54, treeMid: 240, maxFull: 42, maxMid: 360, shadow: 2048, shadowRange: 90, anisotropy: 8, farTreeShare: 1, signRange: 380, farSheds: 70 },
+  medium: { pixelRatio: 1.5, nearRadius: 380, treeFull: 56, treeMid: 240, maxFull: 52, maxMid: 520, shadow: 1024, shadowRange: 75, anisotropy: 4, farTreeShare: 1, signRange: 280, farSheds: 180 },
+  high: { pixelRatio: 2, nearRadius: 380, treeFull: 68, treeMid: 260, maxFull: 60, maxMid: 650, shadow: 2048, shadowRange: 90, anisotropy: 8, farTreeShare: 1, signRange: 380, farSheds: 240 },
 };
 
-export const BUDGET = { drawCalls: 150, triangles: 500_000, gpuMB: 250, initialMB: 8 };
+export const BUDGET = { drawCalls: 150, triangles: 650_000, gpuMB: 250, initialMB: 8 };
 
 export const STREAM = {
   concurrency: 4,
