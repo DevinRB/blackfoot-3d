@@ -566,7 +566,7 @@ function addRailroadCorridor(m: Mesher, world: World, ox: number, oz: number, ba
       obox(m, lx, wy + 2.55, lz, tx, tz, 0.58, 0.06, 0.06, STEEL, S.plain);
       for (const fo of [-0.46, 0.46]) {
         obox(m, lx + tx * fo, wy + 2.46, lz + tz * fo, tx, tz, 0.14, 0.24, 0.12, DARK, S.plain);
-        obox(m, lx + tx * fo, wy + 2.51, lz + tz * fo, tx, tz, 0.09, 0.14, 0.14, RED, S.plain);
+        obox(m, lx + tx * fo, wy + 2.51, lz + tz * fo, tx, tz, 0.09, 0.14, 0.14, [226, 48, 43], S.plain);
       }
       // White X crossbuck sign blades near top of mast
       for (const tilt of [-1, 1]) {
@@ -586,7 +586,25 @@ function addRailroadCorridor(m: Mesher, world: World, ox: number, oz: number, ba
       for (let g = 0; g < 6; g++) {
         obox(m, lx + tx * go, wy + 1.24 + g * 0.52, lz + tz * go, tx, tz, 0.055, 0.52, 0.038, g % 2 === 0 ? RED : WHITE, S.plain);
       }
+      // Galvanized steel railroad signal relay bungalow beside one corner of each crossing
+      if (side === 1) {
+        const bx = wx + tx * 4.4 + nx * 2.2, bz = wz + tz * 4.4 + nz * 2.2;
+        if (inTile(bx, bz)) {
+          const by = world.ground(bx, bz) - base;
+          obox(m, bx - ox, by - 0.04, bz - oz, tx, tz, 1.05, 0.14, 0.78, [196, 192, 182], S.stucco);
+          obox(m, bx - ox, by + 0.10, bz - oz, tx, tz, 0.96, 2.15, 0.68, [176, 182, 188], S.ribbed);
+          obox(m, bx - ox, by + 2.25, bz - oz, tx, tz, 1.04, 0.12, 0.76, [128, 134, 140], S.plain);
+        }
+      }
     }
+  }
+  // White trackside railroad milepost markers along the corridor
+  for (const ms of [-220, -100, 20, 140]) {
+    const mx = rx0 + tx * ms + nx * 3.4, mz = rz0 + tz * ms + nz * 3.4;
+    if (!inTile(mx, mz)) continue;
+    const my = world.ground(mx, mz) - base;
+    obox(m, mx - ox, my - 0.04, mz - oz, tx, tz, 0.06, 1.35, 0.06, WHITE, S.plain);
+    obox(m, mx - ox, my + 1.05, mz - oz, tx, tz, 0.07, 0.22, 0.07, DARK, S.plain);
   }
 }
 
@@ -734,6 +752,14 @@ export class StreetscapeLayer implements Layer {
           lotSpec.width, lotSpec.depth, lotSpec.rows ?? 1,
           rng(hash(b.id + ' lot')),
         );
+        // Commercial service green steel dumpster + galvanized meter bank tucked at lot corner
+        const crx = -fz, crz = fx;
+        const dpx = lotCx + crx * (lotSpec.width * 0.44) - fx * (lotSpec.depth * 0.36);
+        const dpz = lotCz + crz * (lotSpec.width * 0.44) - fz * (lotSpec.depth * 0.36);
+        const dpy = this.world.ground(dpx, dpz) - base;
+        obox(k, dpx - u.ox, dpy - 0.02, dpz - u.oz, fx, fz, 0.95, 1.28, 1.15, [44, 78, 56], S.ribbed);
+        obox(k, dpx - u.ox, dpy + 1.26, dpz - u.oz, fx, fz, 0.98, 0.10, 1.18, [34, 38, 42], S.plain);
+        obox(k, dpx - fx * 1.4 - u.ox, dpy + 0.65, dpz - fz * 1.4 - u.oz, fx, fz, 0.14, 0.85, 0.42, [156, 162, 168], S.plain);
       }
       if (b.use === 'large' && b.area > 600 && b.front) {
         if (HANDMADE[b.id]) continue;
@@ -939,6 +965,38 @@ export class StreetscapeLayer implements Layer {
           for (const vOff of [-1.8, 1.8]) {
             const vx = cxV + rx * vOff - fx * 0.9, vz = czV + rz * vOff - fz * 0.9;
             obox(k, vx - u.ox, vy, vz - u.oz, fx, fz, 0.18, 0.16, 0.18, [68, 72, 76], S.plain);
+          }
+        }
+        // Backyard raised timber garden bed (~10%) or compact A-frame swing set (~7%)
+        if (b.h >= 3.2 && b.h <= 9.5 && r() < 0.17) {
+          let maxBack2 = 0;
+          for (const pt of b.ring) {
+            const proj = (pt[0] - dx) * (-fx) + (pt[1] - dz) * (-fz);
+            if (proj > maxBack2) maxBack2 = proj;
+          }
+          if (maxBack2 > 5 && maxBack2 < 24) {
+            const ySide = r() > 0.5 ? 1 : -1;
+            const yx = dx - fx * (maxBack2 + 3.6) + rx * (ySide * 2.8);
+            const yz = dz - fz * (maxBack2 + 3.6) + rz * (ySide * 2.8);
+            const yy = this.world.ground(yx, yz) - base;
+            if (r() < 0.58) {
+              // Raised cedar vegetable garden bed with rich dark soil & greenery tufts
+              obox(k, yx - u.ox, yy - 0.02, yz - u.oz, fx, fz, 0.65, 0.36, 1.35, [142, 102, 68], S.batten);
+              obox(k, yx - u.ox, yy + 0.30, yz - u.oz, fx, fz, 0.54, 0.06, 1.24, [76, 58, 44], S.stucco);
+              obox(k, yx + rx * 0.5 - u.ox, yy + 0.34, yz + rz * 0.5 - u.oz, fx, fz, 0.22, 0.24, 0.36, [72, 112, 56], S.plain);
+              obox(k, yx - rx * 0.5 - u.ox, yy + 0.34, yz - rz * 0.5 - u.oz, fx, fz, 0.22, 0.24, 0.36, [82, 122, 60], S.plain);
+            } else {
+              // Compact backyard A-frame timber/steel swing set
+              const swC: RGB = [138, 98, 66];
+              obox(k, yx - u.ox, yy + 2.15, yz - u.oz, fx, fz, 0.06, 0.10, 1.45, swC, S.plain);
+              for (const s3 of [-1.35, 1.35]) {
+                obox(k, yx + rx * s3 + fx * 0.45 - u.ox, yy, yz + rz * s3 + fz * 0.45 - u.oz, fx, fz, 0.06, 2.22, 0.06, swC, S.plain);
+                obox(k, yx + rx * s3 - fx * 0.45 - u.ox, yy, yz + rz * s3 - fz * 0.45 - u.oz, fx, fz, 0.06, 2.22, 0.06, swC, S.plain);
+              }
+              for (const s4 of [-0.45, 0.45]) {
+                obox(k, yx + rx * s4 - u.ox, yy + 0.58, yz + rz * s4 - u.oz, fx, fz, 0.16, 0.05, 0.26, [206, 164, 48], S.plain);
+              }
+            }
           }
         }
         // Systematic residential wooden utility poles behind curb (~30% of houses, 34m spacing, avoiding OSM poles)
