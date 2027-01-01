@@ -438,6 +438,19 @@ function addCommercialParkingLot(
       }
     }
   }
+
+  // Roadside twin-post commercial plaza sign at the street-facing corner (zero corporate logos, warm dusk top light)
+  const signLat = width * 0.5 - 1.6, signFwd = depth * 0.5 - 1.0;
+  const sWx = cx + rx * signLat + fx * signFwd, sWz = cz + rz * signLat + fz * signFwd;
+  const sWy = world.ground(sWx, sWz) - base;
+  const slx = sWx - ox, slz = sWz - oz;
+  const postC: RGB = [62, 66, 72];
+  for (const sOff of [-0.95, 0.95]) {
+    obox(m, slx + rx * sOff, sWy, slz + rz * sOff, fx, fz, 0.08, 4.4, 0.08, postC, S.plain);
+  }
+  obox(m, slx, sWy + 2.55, slz, fx, fz, 0.16, 1.55, 1.25, [48, 52, 58], S.plain);
+  obox(m, slx, sWy + 2.68, slz, fx, fz, 0.18, 1.25, 1.12, [238, 234, 222], S.plain);
+  obox(m, slx, sWy + 4.10, slz, fx, fz, 0.20, 0.12, 1.22, LAMP_WARM, S.plain);
 }
 
 /**
@@ -819,6 +832,19 @@ export class StreetscapeLayer implements Layer {
           obox(k, bbx + ix * 0.56 - u.ox, bby + 2.74, bbz + iz * 0.56 - u.oz, ix, iz, 0.03, 0.86, 0.62, [242, 240, 236], S.plain);
           obox(k, bbx + ix * 0.60 - u.ox, bby + 2.94, bbz + iz * 0.60 - u.oz, ix, iz, 0.015, 0.30, 0.22, [202, 52, 44], S.plain);
           obox(k, bbx + ix * 0.78 - u.ox, bby + 2.88, bbz + iz * 0.78 - u.oz, ix, iz, 0.20, 0.04, 0.20, [218, 86, 34], S.plain);
+        }
+        // Residential masonry brick chimney with concrete crown & dark flue cap (~28% of detached homes)
+        if (b.h >= 3.4 && b.h <= 9.5 && r() < 0.28) {
+          const cxB = b.ring.reduce((a, p2) => a + p2[0], 0) / b.ring.length;
+          const czB = b.ring.reduce((a, p2) => a + p2[1], 0) / b.ring.length;
+          const cSide = r() > 0.5 ? 1 : -1;
+          const chx = cxB + rx * (cSide * 1.4) - fx * 0.6;
+          const chz = czB + rz * (cSide * 1.4) - fz * 0.6;
+          const chy = b.y - base + b.h - 0.55;
+          const brickC: RGB = r() < 0.65 ? [146, 86, 68] : [132, 124, 114];
+          obox(k, chx - u.ox, chy, chz - u.oz, fx, fz, 0.34, 1.45, 0.28, brickC, S.brick);
+          obox(k, chx - u.ox, chy + 1.45, chz - u.oz, fx, fz, 0.40, 0.10, 0.34, [212, 206, 196], S.stucco);
+          obox(k, chx - u.ox, chy + 1.55, chz - u.oz, fx, fz, 0.18, 0.24, 0.18, [56, 60, 64], S.plain);
         }
         // Backyard timber patio deck opposite front door (~24% of detached homes)
         if (b.h >= 3.2 && b.h <= 9.5 && r() < 0.18) {

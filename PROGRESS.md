@@ -1,5 +1,12 @@
 # Progress
 
+## 31 December 2026: 500+ verified buildings milestone (501 total!), residential chimneys, commercial plaza signs & Fairgrounds dusk floodlights
+
+- **500+ verified buildings milestone (`data/photo-details.json`) — 501 total**: Added 22 verified brick, stucco, vinyl/wood siding, metal-siding, and metal-roof exterior records across University Ave, Alice St, Court St, Bergeson Dr, Ash St, Clover Ln, Hepworth Ln, Lilac St, Nicholas Dr, Lakeside Dr, Gary Dr, James St, Meggan St, Sage Cir, Sonny St, Broadway St, Bridge St, Walker St, Fisher Ave, Shilling Ave, Center St, Meridian St, Stout Ave, Last St, Spruce St, and York Dr, crossing the **500+ verified buildings milestone (501 total, strictly anonymous IDs)**.
+- **Eastern Idaho State Fairgrounds dusk lighting, twin flagpoles & arena rail fence (`src/landmarks/fairgrounds.ts`) — 0 extra draw calls**: Added warm dusk-glowing marquee trim and twin white flagpoles with gold finials & stylized US flags flanking the Park St Main Entrance (`osm-w369580077`), plus warm dusk-glowing arena floodlight banks on all 4 Grandstand roof standards and a continuous white wooden arena perimeter rail fence along the track edge (`osm-w369580082`).
+- **Residential brick chimneys & commercial corridor plaza signs (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added masonry brick/stone residential chimneys with concrete crown caps and dark steel flues rising above the ridge on ~28% of detached homes, plus twin-post roadside commercial plaza signs with framed readerboard panels and warm dusk top light bars (zero corporate logos) at the street corner of all 12 verified commercial parking lots.
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 326.7k tris / 94 MB; `medium` 114 draws / 513.6k tris / 110 MB; `high` 122 draws / 529.2k tris / 135 MB; `4.59 MB` first download; `1.17 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 31 December 2026: 3D residential front porches, downtown heritage blade signs, driveway hoops & backyard decks + 16 more verified homes (479 total)
 
 - **3D residential covered front porches & warm dusk porch lights (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added covered 3D front porch canopies with painted fascia, dark ribbed porch roofs, twin slim support columns resting on deeper concrete entry stoops, and warm dusk soffit lights (`LAMP_WARM`) on ~58% of detached residential homes.
