@@ -3703,6 +3703,76 @@
       "source": "street photo",
       "finish": "brick",
       "note": "frame and brick exterior from public listing"
+    },
+    "ms-76302123-0df6": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cfd3d6",
+      "roof": "#5d5b58",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-a991b18f-6a45": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9a5b46",
+      "roof": "#5c5550",
+      "note": "historic brick exterior from public listing"
+    },
+    "ms-7068094f-bdc6": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cbc7be",
+      "roof": "#7b8288",
+      "note": "metal roof exterior from public listing"
+    },
+    "osm-w1456054758": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#c6c2b8",
+      "roof": "#747c82",
+      "note": "metal roof exterior from public listing"
+    },
+    "osm-w1093146441": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#d2cec4",
+      "roof": "#7d848a",
+      "note": "metal roof exterior from public listing"
+    },
+    "osm-w1459595927": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#a66d56",
+      "roof": "#5f5953",
+      "note": "brick and stucco exterior from public listing"
+    },
+    "ms-6aac66f1-7381": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cbd0d2",
+      "roof": "#5a5856",
+      "note": "updated siding exterior from public listing"
+    },
+    "ms-c93fecfc-07cc": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#d2cec6",
+      "roof": "#595652",
+      "note": "vinyl siding with asphalt roof from public listing"
+    },
+    "ms-335c08a5-a83c": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cbc7be",
+      "roof": "#5c5854",
+      "note": "vinyl siding and brick exterior from public listing"
+    },
+    "osm-w1594654893": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9b5d49",
+      "roof": "#5a5550",
+      "note": "brick exterior from public listing"
     }
   },
   "clearTrees": [

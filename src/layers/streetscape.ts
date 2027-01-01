@@ -156,6 +156,16 @@ function addTrafficSignalCorner(
     obox(m, hx + faceX * 0.16, y + 5.14, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [232, 168, 38], S.plain);
     obox(m, hx + faceX * 0.16, y + 4.86, hz + faceZ * 0.16, faceX, faceZ, 0.04, 0.20, 0.11, [44, 178, 87], S.plain);
   }
+  // Corner pedestrian crosswalk push-button pole + slatted downtown steel trash receptacle
+  const pbx = lx + faceX * 1.15, pbz = lz + faceZ * 1.15;
+  obox(m, pbx, y, pbz, faceX, faceZ, 0.05, 1.38, 0.05, steel, S.plain);
+  obox(m, pbx + faceX * 0.07, y + 0.96, pbz + faceZ * 0.07, faceX, faceZ, 0.04, 0.22, 0.07, [228, 184, 42], S.plain);
+  obox(m, pbx + faceX * 0.06, y + 1.22, pbz + faceZ * 0.06, faceX, faceZ, 0.02, 0.18, 0.09, [236, 236, 232], S.plain);
+  const tcx = lx - armX * 1.35, tcz = lz - armZ * 1.35;
+  obox(m, tcx, y, tcz, armX, armZ, 0.24, 0.88, 0.24, [44, 48, 54], S.ribbed);
+  obox(m, tcx, y + 0.88, tcz, armX, armZ, 0.26, 0.08, 0.26, [58, 62, 68], S.plain);
+  if (false) {
+  }
   // Corner pedestrian signal post & crosswalk signal head
   const pdx = lx - faceX * 1.15, pdz = lz - faceZ * 1.15;
   const pdy = world.ground(px - faceX * 1.15, pz - faceZ * 1.15) - base;
@@ -794,9 +804,23 @@ export class StreetscapeLayer implements Layer {
         const wyWalk = this.world.ground(wxWalk, wzWalk) - base + 0.045;
         flatQuad(k, wxWalk - u.ox, wyWalk, wzWalk - u.oz, fx, fz, 1.75, 0.54, [206, 202, 194], S.stucco);
         const dSide = r() > 0.5 ? 1 : -1;
+        // Concrete spur walk linking front stoop path across to the driveway apron
+        const sxConn = dx + fx * 3.15 + rx * (dSide * 1.15), szConn = dz + fz * 3.15 + rz * (dSide * 1.15);
+        const syConn = this.world.ground(sxConn, szConn) - base + 0.044;
+        flatQuad(k, sxConn - u.ox, syConn, szConn - u.oz, rx * dSide, rz * dSide, 1.25, 0.44, [206, 202, 194], S.stucco);
         const axDrv = dx + fx * 4.4 + rx * (dSide * 2.5), azDrv = dz + fz * 4.4 + rz * (dSide * 2.5);
         const ayDrv = this.world.ground(axDrv, azDrv) - base + 0.042;
         flatQuad(k, axDrv - u.ox, ayDrv, azDrv - u.oz, fx, fz, 2.35, 1.55, [196, 193, 187], S.stucco);
+        // Twin warm-dusk garage coach lights flanking the driveway side of the house (~36% of detached homes)
+        if (b.h >= 3.2 && b.h <= 9.5 && r() < 0.36) {
+          for (const gOff of [1.25, 3.75]) {
+            const glx = dx + fx * 0.14 + rx * (dSide * gOff);
+            const glz = dz + fz * 0.14 + rz * (dSide * gOff);
+            const gly = this.world.ground(glx, glz) - base + 2.12;
+            obox(k, glx - u.ox, gly, glz - u.oz, fx, fz, 0.09, 0.24, 0.08, [44, 48, 52], S.plain);
+            obox(k, glx + fx * 0.05 - u.ox, gly + 0.04, glz + fz * 0.05 - u.oz, fx, fz, 0.07, 0.14, 0.06, LAMP_WARM, S.plain);
+          }
+        }
         // Roadside mailbox near driveway apron (~62% of houses)
         if (r() < 0.62) {
           const side = r() > 0.5 ? 1 : -1;

@@ -139,6 +139,9 @@ export function buildShelter(...[m, b, ox, oz, base]: Args) {
   sf.box(1.45, 1.65, -0.1, 0.86, 4.52, 4.72, '#34383e', S.plain, false, true);
   sf.box(1.47, 1.63, 0.76, 0.94, 4.54, 4.70, '#fed683', S.plain, true, true);
   sf.box(1.44, 1.66, 0.94, 1.00, 4.51, 4.73, '#34383e', S.plain, true, true);
+  // Dark-steel slatted park trash receptacle beside the trailside bench
+  sf.box(-1.58, -1.10, -0.1, 0.88, 4.44, 4.92, '#2d3238', S.ribbed, false, true);
+  sf.box(-1.60, -1.08, 0.88, 0.96, 4.42, 4.94, '#3a4046', S.plain, true, true);
   if (b.id === 'osm-w1528360195') beachAndKiosk(m, ox, oz, base);
   if (b.id === 'osm-w1528360194') volleyballPit(m, ox, oz, base);
 }
@@ -182,6 +185,14 @@ function beachAndKiosk(m: Mesher, ox: number, oz: number, base: number) {
   k.quad(-8.82, -7.38, 1.18, 1.86, 0.07, [255, 255, 255], S.signs, signUv('trail'));
   for (const sx of [-9.6, -5.8, 5.8, 8.2]) {
     k.blob(sx, 0.34, 0.65, 0.58, 0.38, 0.52, '#4a683f', 0, 0.02, 7, 4);
+  }
+  // Concrete pad & 4-loop galvanized steel park bike rack beside the beach trailhead
+  k.box(-11.8, -9.6, -0.05, 0.06, -0.75, 0.05, CONC, S.stucco, false, true);
+  for (let i = 0; i < 4; i++) {
+    const rx = -11.5 + i * 0.55;
+    k.box(rx - 0.03, rx + 0.03, 0.06, 0.82, -0.60, -0.54, STEEL, S.plain);
+    k.box(rx - 0.03, rx + 0.03, 0.06, 0.82, -0.16, -0.10, STEEL, S.plain);
+    k.box(rx - 0.03, rx + 0.03, 0.78, 0.84, -0.60, -0.10, STEEL, S.plain, true, true);
   }
 }
 
