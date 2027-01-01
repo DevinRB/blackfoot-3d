@@ -1,5 +1,13 @@
 # Progress
 
+## 1 January 2027: School campus dusk details, Jensen Grove shelter trail accents, residential AC condensers & utility transformers + 9 more verified homes (510 total)
+
+- **School campus flags, benches & dusk bollards (`src/landmarks/eastside.ts`) — 0 extra draw calls**: Added a tall campus flagpole with gold finial and stylized US flag, 2 dark-metal courtyard benches, and 2 warm dusk bollards (`#fed683`) at the Blackfoot High School Student Center plaza (`osm-w120480131`), plus a gold finial, US flag, and 2 warm dusk entrance bollards on the I.T. Stoddard Elementary flagpole plaza.
+- **Jensen Grove lakeside shelter trail accents (`src/landmarks/park.ts`) — 0 extra draw calls**: Added a wooden trailside park bench and warm dusk-glowing bollard light (`#fed683`) beside all 8 lakeside picnic shelters (`buildShelter`).
+- **Residential side-yard AC condensers & utility transformers (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added concrete-padded side-yard AC condenser units with ribbed louvre housings (~28% of detached houses) and forest-green pad-mounted utility transformer boxes near the street curb (~10% of residential lots).
+- **9 more verified homes (`data/photo-details.json`) — 510 total**: Added 9 verified brick, stucco, vinyl/wood siding, and metal-roof exterior records (`ms-5ae81cea-7abe`, `ms-140a1cbe-d665`, `ms-803da435-ede6`, `ms-6baf2ae8-c037`, `ms-d11203fa-d981`, `ms-7214ff9b-6da1`, `ms-a4c8494c-e748`, `ms-ec1d2a6f-5488`, `lidar-17817_-18560`), bringing `data/photo-details.json` to **510 verified buildings** (6 full street-photo facades + 504 verified exterior finish/roof records, strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 326.7k tris / 94 MB; `medium` 114 draws / 514.1k tris / 110 MB; `high` 122 draws / 529.6k tris / 135 MB (`120.4k` headroom below `650k`); `4.59 MB` first download; `1.17 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 31 December 2026: 500+ verified buildings milestone (501 total!), residential chimneys, commercial plaza signs & Fairgrounds dusk floodlights
 
 - **500+ verified buildings milestone (`data/photo-details.json`) — 501 total**: Added 22 verified brick, stucco, vinyl/wood siding, metal-siding, and metal-roof exterior records across University Ave, Alice St, Court St, Bergeson Dr, Ash St, Clover Ln, Hepworth Ln, Lilac St, Nicholas Dr, Lakeside Dr, Gary Dr, James St, Meggan St, Sage Cir, Sonny St, Broadway St, Bridge St, Walker St, Fisher Ave, Shilling Ave, Center St, Meridian St, Stout Ave, Last St, Spruce St, and York Dr, crossing the **500+ verified buildings milestone (501 total, strictly anonymous IDs)**.
