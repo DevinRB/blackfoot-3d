@@ -1,5 +1,13 @@
 # Progress
 
+## 1 January 2027: Downtown brick planters & USPS drop boxes, Jensen Grove boat-ramp & pavilion dusk details, residential roof vents & backyard picnic/fire-pit props + 5 more verified homes (525 total)
+
+- **Downtown brick sidewalk planters & navy-blue USPS mail drop boxes (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added raised brick sidewalk planter beds with precast concrete caps and manicured evergreen shrubs at all 6 signalized downtown intersections (`DOWNTOWN_SIGNALS`), plus iconic navy-blue USPS mail collection drop boxes with silver chutes at the central Main & Bridge and Main & Judicial corners.
+- **Jensen Grove boat-ramp info board, safety life-ring post & pavilion under-eave dusk lights (`src/landmarks/park.ts`) — 0 extra draw calls**: Added warm dusk-glowing under-eave soffit lights (`#fed683`) along both north and south eaves of the main lakeside pavilion (`buildPavilion`), plus a wooden boat-ramp park info board (`S.signs` `'trail'`) and red-and-white marine safety life-ring post beside the floating dock gangway (`boatRampAndDock`).
+- **Residential roof box vents & backyard picnic tables / stone fire-pit rings (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added low-profile dark galvanized roof box vents (~42% of detached houses) plus wooden backyard picnic tables or stone fire-pit rings tucked beside backyard timber decks.
+- **5 more verified homes (`data/photo-details.json`) — 525 total**: Added 5 verified brick and vinyl-siding exterior records (`ms-654fc76f-52f6`, `ms-01fb30da-b9de`, `osm-w1459605989`, `osm-w1093146481`, `ms-c2fe3299-eb51`), bringing `data/photo-details.json` to **525 verified buildings** (6 full street-photo facades + 519 verified exterior finish/roof records, strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 327.9k tris / 94 MB; `medium` 114 draws / 517.0k tris / 110 MB; `high` 122 draws / 532.2k tris / 135 MB (`117.8k` headroom below `650k`); `4.33 MB` first download; `1.18 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 1 January 2027: Campus dusk lot poles & bleachers, park trash cans & bike rack, downtown ped buttons, residential spur walks & coach lights + 10 more verified homes (520 total)
 
 - **School campus parking-lot dusk poles & athletic bleachers (`src/landmarks/eastside.ts`) — 0 extra draw calls**: Added twin-head dusk-glowing campus parking-lot light poles (`#fed683`) flanking the front plazas of both Blackfoot High School (`osm-w120480131`) and I.T. Stoddard Elementary, plus a 4-tier aluminum athletic bleacher stand and Bronco-green scoreboard frame behind Blackfoot High School.

@@ -52,6 +52,12 @@ export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, ba
     f.box(lx - 0.08, lx + 0.08, 0.82, 1.00, SO + 0.27, SO + 0.43, '#fed683', S.plain, true, true);
     f.box(lx - 0.11, lx + 0.11, 1.00, 1.06, SO + 0.24, SO + 0.46, '#34383e', S.plain, true, true);
   }
+  // Warm dusk under-eave soffit lights along north & south pavilion eaves
+  for (const sx of [-5.6, -2.8, 0, 2.8, 5.6]) {
+    for (const sz of [N + 0.08, SO - 0.08]) {
+      f.box(sx - 0.14, sx + 0.14, 2.92, 3.00, sz - 0.12, sz + 0.12, '#fed683', S.plain, true, true);
+    }
+  }
   // Wooden trailhead & park info signpost (textured S.signs 'trail') + shoreline shrubs
   const ts = Frame.at(m, -597.2 - ox, b.y - base, -1346.2 - oz, 0.25);
   for (const px of [-0.82, 0.82]) ts.post(px, 0, -0.2, 2.05, 0.07, 0.07, WOOD, S.plain, 4);
@@ -99,6 +105,13 @@ function boatRampAndDock(m: Mesher, ox: number, oz: number, base: number) {
     f.post(dx0 - 0.14, po, -0.8, 1.45, 0.09, 0.09, STEEL, S.plain, 6);
     f.box(dx1 - 0.08, dx1 + 0.14, 0.26, 0.38, po - 0.22, po + 0.22, '#2d3034', S.plain, true, true);
   }
+  // Wooden boat-ramp info board on shore + red-and-white marine safety life-ring post beside gangway
+  for (const px of [3.8, 5.1]) f.post(px, 6.2, 1.4, 3.65, 0.06, 0.06, WOOD, S.plain, 4);
+  f.box(3.72, 5.18, 2.75, 3.58, 6.13, 6.27, WOOD, S.plain, true, true);
+  f.quad(3.80, 5.10, 2.82, 3.50, 6.28, [255, 255, 255], S.signs, signUv('trail'));
+  f.post(dx0 - 0.85, 4.6, 1.4, 3.25, 0.06, 0.06, WOOD, S.plain, 4);
+  f.box(dx0 - 1.15, dx0 - 0.55, 2.55, 3.15, 4.52, 4.68, '#d83c34', S.plain, true, true);
+  f.box(dx0 - 1.01, dx0 - 0.69, 2.69, 3.01, 4.50, 4.70, '#f4f2ec', S.plain, true, true);
 }
 
 /** Small open shelters: a hipped roof over the mapped outline, on posts, with a table below. */
