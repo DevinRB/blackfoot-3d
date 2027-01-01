@@ -164,6 +164,19 @@ function addTrafficSignalCorner(
   const tcx = lx - armX * 1.35, tcz = lz - armZ * 1.35;
   obox(m, tcx, y, tcz, armX, armZ, 0.24, 0.88, 0.24, [44, 48, 54], S.ribbed);
   obox(m, tcx, y + 0.88, tcz, armX, armZ, 0.26, 0.08, 0.26, [58, 62, 68], S.plain);
+  // Raised downtown brick sidewalk planter bed with concrete cap & manicured evergreen shrub
+  const plx = lx - faceX * 2.25, plz = lz - faceZ * 2.25;
+  obox(m, plx, y, plz, faceX, faceZ, 0.54, 0.48, 0.54, [152, 88, 68], S.brick);
+  obox(m, plx, y + 0.48, plz, faceX, faceZ, 0.58, 0.07, 0.58, baseCol, S.stucco);
+  addShrub(m, plx, y + 0.54, plz, 0.36, 0.46, [66, 98, 58], (px + pz) * 0.13);
+  // Navy-blue USPS mail collection drop box near central downtown corners (Main & Bridge, Main & Judicial)
+  if (Math.hypot(px - 277.4, pz - 146.9) < 28 || Math.hypot(px - 213.2, pz - 222.4) < 28) {
+    const mbx = lx - armX * 2.25, mbz = lz - armZ * 2.25;
+    obox(m, mbx, y, mbz, armX, armZ, 0.28, 0.14, 0.28, [34, 52, 84], S.plain);
+    obox(m, mbx, y + 0.14, mbz, armX, armZ, 0.26, 0.94, 0.26, [30, 63, 114], S.plain);
+    obox(m, mbx, y + 1.08, mbz, armX, armZ, 0.27, 0.16, 0.27, [36, 72, 128], S.plain);
+    obox(m, mbx + faceX * 0.24, y + 0.86, mbz + faceZ * 0.24, faceX, faceZ, 0.05, 0.14, 0.20, [210, 214, 218], S.plain);
+  }
   if (false) {
   }
   // Corner pedestrian signal post & crosswalk signal head
@@ -904,6 +917,28 @@ export class StreetscapeLayer implements Layer {
               obox(k, dkx - fx * 1.05 + rx * (s2 * 1.85) - u.ox, dky + 0.24, dkz - fz * 1.05 + rz * (s2 * 1.85) - u.oz, -fx, -fz, 0.05, 0.76, 0.05, deckC, S.plain);
             }
             obox(k, dkx - fx * 1.05 - u.ox, dky + 0.94, dkz - fz * 1.05 - u.oz, -fx, -fz, 0.06, 0.07, 1.92, deckC, S.plain);
+            // Backyard picnic table or stone fire-pit ring beside the timber deck
+            const bpx = dkx - fx * 2.4, bpz = dkz - fz * 2.4;
+            const bpy = this.world.ground(bpx, bpz) - base;
+            if (r() < 0.55) {
+              obox(k, bpx - u.ox, bpy + 0.68, bpz - u.oz, fx, fz, 0.42, 0.07, 0.82, [148, 114, 82], S.batten);
+              obox(k, bpx + fx * 0.64 - u.ox, bpy + 0.42, bpz + fz * 0.64 - u.oz, fx, fz, 0.14, 0.06, 0.82, [148, 114, 82], S.plain);
+              obox(k, bpx - fx * 0.64 - u.ox, bpy + 0.42, bpz - fz * 0.64 - u.oz, fx, fz, 0.14, 0.06, 0.82, [148, 114, 82], S.plain);
+              obox(k, bpx - u.ox, bpy, bpz - u.oz, fx, fz, 0.58, 0.68, 0.08, [96, 74, 54], S.plain);
+            } else {
+              obox(k, bpx - u.ox, bpy - 0.02, bpz - u.oz, fx, fz, 0.64, 0.34, 0.64, [138, 132, 124], S.brick);
+              obox(k, bpx - u.ox, bpy + 0.18, bpz - u.oz, fx, fz, 0.42, 0.18, 0.42, [58, 52, 48], S.plain);
+            }
+          }
+        }
+        // Low-profile dark galvanized roof box vents (~42% of detached homes)
+        if (b.h >= 3.2 && b.h <= 9.5 && r() < 0.42) {
+          const cxV = b.ring.reduce((a, p2) => a + p2[0], 0) / b.ring.length;
+          const czV = b.ring.reduce((a, p2) => a + p2[1], 0) / b.ring.length;
+          const vy = b.y - base + b.h - 0.25;
+          for (const vOff of [-1.8, 1.8]) {
+            const vx = cxV + rx * vOff - fx * 0.9, vz = czV + rz * vOff - fz * 0.9;
+            obox(k, vx - u.ox, vy, vz - u.oz, fx, fz, 0.18, 0.16, 0.18, [68, 72, 76], S.plain);
           }
         }
         // Systematic residential wooden utility poles behind curb (~30% of houses, 34m spacing, avoiding OSM poles)

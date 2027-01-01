@@ -3773,6 +3773,41 @@
       "wall": "#9b5d49",
       "roof": "#5a5550",
       "note": "brick exterior from public listing"
+    },
+    "ms-654fc76f-52f6": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cecac2",
+      "roof": "#5c5853",
+      "note": "vinyl siding and brick exterior from public listing"
+    },
+    "ms-01fb30da-b9de": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#d1d4d7",
+      "roof": "#5c5a57",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "osm-w1459605989": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9f614c",
+      "roof": "#59544e",
+      "note": "full brick exterior from public listing"
+    },
+    "osm-w1093146481": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9d5f4a",
+      "roof": "#59544e",
+      "note": "historic brick exterior from public listing"
+    },
+    "ms-c2fe3299-eb51": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#a26651",
+      "roof": "#5b5651",
+      "note": "brick exterior from public listing"
     }
   },
   "clearTrees": [
