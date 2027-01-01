@@ -67,6 +67,10 @@ export function buildPavilion(m: Mesher, b: Building, ox: number, oz: number, ba
   for (const [sx, so] of [[-1.5, -0.2], [1.5, -0.2], [2.4, 0.5]]) {
     ts.blob(sx, 0.34, so, 0.55, 0.36, 0.50, '#4a683f', 0, 0.02, 7, 4);
   }
+  // Sleek steel park drinking fountain on concrete pad beside the pavilion trailhead
+  ts.box(2.55, 3.25, -0.1, 0.06, -0.55, 0.15, CONC, S.stucco, false, true);
+  ts.post(2.90, -0.20, 0.06, 0.96, 0.12, 0.12, '#3a4a58', S.plain, 8);
+  ts.box(2.74, 3.06, 0.94, 1.02, -0.36, -0.04, '#cfd6dc', S.plain, true, true);
   // Concrete parking curb wheel-stops along the boat-ramp lot edge
   for (const cx of [-4.2, -1.0, 2.2, 5.4]) {
     f.box(cx - 0.9, cx + 0.9, -0.2, 0.14, SO + 3.8, SO + 4.02, CONC, S.plain, false, true);
@@ -207,6 +211,10 @@ function beachAndKiosk(m: Mesher, ox: number, oz: number, base: number) {
     k.box(rx - 0.03, rx + 0.03, 0.06, 0.82, -0.16, -0.10, STEEL, S.plain);
     k.box(rx - 0.03, rx + 0.03, 0.78, 0.84, -0.60, -0.10, STEEL, S.plain, true, true);
   }
+  // Steel park drinking fountain beside the beach trailhead
+  k.box(-12.75, -12.05, -0.05, 0.06, -0.65, 0.05, CONC, S.stucco, false, true);
+  k.post(-12.40, -0.30, 0.06, 0.96, 0.12, 0.12, '#3a4a58', S.plain, 8);
+  k.box(-12.56, -12.24, 0.94, 1.02, -0.46, -0.14, '#cfd6dc', S.plain, true, true);
 }
 
 /** Sand beach volleyball pit near the south lakeside shelter. */

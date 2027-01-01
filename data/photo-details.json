@@ -3808,6 +3808,83 @@
       "wall": "#a26651",
       "roof": "#5b5651",
       "note": "brick exterior from public listing"
+    },
+    "ms-9ec07e13-f485": {
+      "source": "street photo",
+      "finish": "stucco",
+      "wall": "#d5ccb8",
+      "roof": "#5a5652",
+      "note": "stucco and brick exterior from public listing"
+    },
+    "ms-26cc2232-1d74": {
+      "source": "street photo",
+      "finish": "stucco",
+      "wall": "#d8cfbc",
+      "roof": "#5c5854",
+      "note": "stucco exterior from public listing"
+    },
+    "ms-f5bbd0a6-d4cc": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cfd3d6",
+      "roof": "#5b5956",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-281ed346-dccf": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#ccc8bf",
+      "roof": "#5a5854",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-443dbe5a-e587": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9f614c",
+      "roof": "#595550",
+      "note": "brick exterior from public listing"
+    },
+    "ms-f716d251-bd43": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cbc7be",
+      "roof": "#5b5854",
+      "note": "stone, vinyl and composition exterior from public listing"
+    },
+    "ms-4fa6ade9-94eb": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9a5d48",
+      "roof": "#58534e",
+      "note": "historic brick exterior from public listing"
+    },
+    "osm-w1005477012": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#a26550",
+      "roof": "#5a5651",
+      "note": "brick exterior from public listing"
+    },
+    "osm-w1459595801": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cfd2d5",
+      "roof": "#5c5a57",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-02ade487-fce2": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9d604b",
+      "roof": "#5a5550",
+      "note": "brick exterior from public listing"
+    },
+    "ms-8b848543-2fa2": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#ccc8bf",
+      "roof": "#5b5854",
+      "note": "vinyl siding and brick exterior from public listing"
     }
   },
   "clearTrees": [
