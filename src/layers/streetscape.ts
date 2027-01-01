@@ -177,6 +177,16 @@ function addTrafficSignalCorner(
     obox(m, mbx, y + 1.08, mbz, armX, armZ, 0.27, 0.16, 0.27, [36, 72, 128], S.plain);
     obox(m, mbx + faceX * 0.24, y + 0.86, mbz + faceZ * 0.24, faceX, faceZ, 0.05, 0.14, 0.20, [210, 214, 218], S.plain);
   }
+  // Classic dark-iron downtown pedestal street clock with dusk-glowing faces at central Main & Bridge
+  if (Math.hypot(px - 277.4, pz - 146.9) < 28 && px > 277.4) {
+    const ckx = lx + armX * 1.45 - faceX * 1.15, ckz = lz + armZ * 1.45 - faceZ * 1.15;
+    const iron: RGB = [38, 42, 48];
+    obox(m, ckx, y, ckz, armX, armZ, 0.28, 0.45, 0.28, iron, S.plain);
+    obox(m, ckx, y + 0.45, ckz, armX, armZ, 0.12, 2.55, 0.12, iron, S.plain);
+    obox(m, ckx, y + 3.00, ckz, faceX, faceZ, 0.18, 0.78, 0.42, iron, S.plain);
+    obox(m, ckx, y + 3.08, ckz, faceX, faceZ, 0.20, 0.56, 0.30, [254, 224, 155], S.plain);
+    obox(m, ckx, y + 3.78, ckz, armX, armZ, 0.09, 0.26, 0.09, [206, 174, 88], S.plain);
+  }
   if (false) {
   }
   // Corner pedestrian signal post & crosswalk signal head
@@ -838,6 +848,15 @@ export class StreetscapeLayer implements Layer {
           obox(k, sxStoop - u.ox, pyTop, szStoop - u.oz, fx, fz, 0.98, 0.16, 1.32, trimC, S.plain);
           obox(k, sxStoop - u.ox, pyTop + 0.16, szStoop - u.oz, fx, fz, 1.06, 0.14, 1.40, roofC, S.ribbed);
           obox(k, dx + fx * 0.65 - u.ox, pyTop - 0.06, dz + fz * 0.65 - u.oz, fx, fz, 0.11, 0.07, 0.11, LAMP_WARM, S.plain);
+          // Painted wooden front porch chair tucked to one side of the stoop (~50% of covered porches)
+          if (r() < 0.50) {
+            const cSide = r() > 0.5 ? 1 : -1;
+            const pcx2 = dx + fx * 0.72 + rx * (cSide * 0.86);
+            const pcz2 = dz + fz * 0.72 + rz * (cSide * 0.86);
+            const chC: RGB = r() < 0.5 ? [232, 228, 220] : [132, 96, 68];
+            obox(k, pcx2 - u.ox, syStoop + 0.16, pcz2 - u.oz, fx, fz, 0.24, 0.38, 0.24, chC, S.plain);
+            obox(k, pcx2 - fx * 0.18 - u.ox, syStoop + 0.52, pcz2 - fz * 0.18 - u.oz, fx, fz, 0.05, 0.44, 0.24, chC, S.plain);
+          }
         }
         const wxWalk = dx + fx * 2.45, wzWalk = dz + fz * 2.45;
         const wyWalk = this.world.ground(wxWalk, wzWalk) - base + 0.045;
@@ -997,6 +1016,23 @@ export class StreetscapeLayer implements Layer {
                 obox(k, yx + rx * s4 - u.ox, yy + 0.58, yz + rz * s4 - u.oz, fx, fz, 0.16, 0.05, 0.26, [206, 164, 48], S.plain);
               }
             }
+          }
+        }
+        // Compact backyard storage/garden shed on larger detached lots (~12%)
+        if (b.area >= 135 && b.h >= 3.2 && b.h <= 9.5 && r() < 0.12) {
+          let maxBack3 = 0;
+          for (const pt of b.ring) {
+            const proj = (pt[0] - dx) * (-fx) + (pt[1] - dz) * (-fz);
+            if (proj > maxBack3) maxBack3 = proj;
+          }
+          if (maxBack3 > 6 && maxBack3 < 24) {
+            const shSide = -dSide;
+            const shx = dx - fx * (maxBack3 + 4.8) + rx * (shSide * 4.4);
+            const shz = dz - fz * (maxBack3 + 4.8) + rz * (shSide * 4.4);
+            const shy = this.world.ground(shx, shz) - base;
+            const shWall: RGB = r() < 0.5 ? [196, 190, 178] : [148, 134, 118];
+            obox(k, shx - u.ox, shy - 0.02, shz - u.oz, fx, fz, 1.05, 2.05, 1.25, shWall, S.batten);
+            obox(k, shx - u.ox, shy + 2.03, shz - u.oz, fx, fz, 1.16, 0.34, 1.36, [92, 88, 84], S.shingle);
           }
         }
         // Systematic residential wooden utility poles behind curb (~30% of houses, 34m spacing, avoiding OSM poles)

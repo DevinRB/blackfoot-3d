@@ -74,6 +74,26 @@ export function buildHistoricalMuseum(m: Mesher, b: Building, ox: number, oz: nu
     }
     f.post(s0 + 0.12, pOut + 1.55, 0, 1.05, 0.025, 0.025, IRON, S.plain, 4);
     f.post(s0 + 0.12, pOut + 0.1, 0.9, 1.75, 0.025, 0.025, IRON, S.plain, 4);
+    // Wrought-iron front lawn perimeter fence, historic interpretive plaque stand & 2 warm dusk walkway bollards
+    const fz = pOut + 2.45;
+    for (const [fx0, fx1] of [[p0, s0 - 0.35], [s1 + 0.35, p1]] as [number, number][]) {
+      if (fx1 - fx0 < 0.8) continue;
+      f.box(fx0, fx1, 0.96, 1.02, fz - 0.03, fz + 0.03, IRON, S.plain, true, true);
+      f.box(fx0, fx1, 0.22, 0.28, fz - 0.03, fz + 0.03, IRON, S.plain, true, true);
+      for (const px of [fx0 + 0.06, (fx0 + fx1) * 0.5, fx1 - 0.06]) {
+        f.box(px - 0.05, px + 0.05, -0.2, 1.12, fz - 0.05, fz + 0.05, IRON, S.plain, false, true);
+      }
+    }
+    for (const lx of [s0 - 0.45, s1 + 0.45]) {
+      f.box(lx - 0.10, lx + 0.10, -0.2, 0.84, pOut + 1.85, pOut + 2.05, IRON, S.plain, false, true);
+      f.box(lx - 0.08, lx + 0.08, 0.74, 0.92, pOut + 1.87, pOut + 2.03, '#fed683', S.plain, true, true);
+      f.box(lx - 0.11, lx + 0.11, 0.92, 0.98, pOut + 1.84, pOut + 2.06, IRON, S.plain, true, true);
+    }
+    // Historic bronze interpretive plaque on stone pedestal beside the front walk
+    const plx = s1 + 1.35;
+    f.box(plx - 0.32, plx + 0.32, -0.2, 0.82, pOut + 1.72, pOut + 2.18, LAVA, S.ashlar, false, true);
+    f.box(plx - 0.42, plx + 0.42, 0.82, 1.32, pOut + 1.88, pOut + 2.02, '#4a3d30', S.plain, true, true);
+    f.box(plx - 0.34, plx + 0.34, 0.90, 1.24, pOut + 1.98, pOut + 2.05, '#c8a862', S.plain, true, true);
 
     // 4 classic white tapered Tuscan columns with bases and capitals
     const colXs = [p0 + 0.55, mid - 1.65, mid + 1.65, p1 - 0.55];

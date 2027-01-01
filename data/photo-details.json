@@ -3885,6 +3885,41 @@
       "wall": "#ccc8bf",
       "roof": "#5b5854",
       "note": "vinyl siding and brick exterior from public listing"
+    },
+    "lidar--3367_-1261": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9f614c",
+      "roof": "#5a5550",
+      "note": "brick exterior from public listing"
+    },
+    "ms-a9e0f4b9-e8ae": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#ccc8bf",
+      "roof": "#5b5854",
+      "note": "vinyl siding and brick exterior from public listing"
+    },
+    "ms-e3aaab95-df39": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cdd1d4",
+      "roof": "#5a5855",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "osm-w1459598199": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#ced2d5",
+      "roof": "#5a5855",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "osm-w1459598147": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#ccc7be",
+      "roof": "#5b5854",
+      "note": "vinyl siding and brick exterior from public listing"
     }
   },
   "clearTrees": [

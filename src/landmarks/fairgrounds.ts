@@ -83,6 +83,17 @@ export function buildFairEntrance(m: Mesher, b: Building, ox: number, oz: number
       f.box(fx2 + 0.04, fx2 + 1.55, 9.65, 10.50, 2.17, 2.23, '#b83c38', S.plain, true, true);
       f.box(fx2 + 0.04, fx2 + 0.62, 10.05, 10.51, 2.16, 2.24, '#2f4b7c', S.plain, true, true);
     }
+    // Midway wooden picnic tables & dark-steel slatted trash cans flanking the Main Entrance promenade
+    for (const mx of [g0 - 5.2, g1 + 5.2]) {
+      f.box(mx - 0.85, mx + 0.85, 0.72, 0.79, 2.85, 3.65, '#9e7652', S.batten, true, true);
+      f.box(mx - 0.85, mx + 0.85, 0.42, 0.48, 2.48, 2.74, '#9e7652', S.plain, true, true);
+      f.box(mx - 0.85, mx + 0.85, 0.42, 0.48, 3.76, 4.02, '#9e7652', S.plain, true, true);
+      f.box(mx - 0.65, mx - 0.52, -0.1, 0.72, 2.55, 3.95, '#5e4632', S.plain);
+      f.box(mx + 0.52, mx + 0.65, -0.1, 0.72, 2.55, 3.95, '#5e4632', S.plain);
+      const txc = mx < gateMid ? mx - 1.55 : mx + 1.55;
+      f.box(txc - 0.24, txc + 0.24, -0.1, 0.88, 3.00, 3.48, '#2d3238', S.ribbed, false, true);
+      f.box(txc - 0.26, txc + 0.26, 0.88, 0.96, 2.98, 3.50, '#3a4046', S.plain, true, true);
+    }
   }
   const back = Frame.wall(m, b, NE, ox, oz, base);
   if (back) {
