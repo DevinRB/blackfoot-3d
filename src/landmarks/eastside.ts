@@ -88,6 +88,23 @@ export function buildHighSchool(m: Mesher, b: Building, ox: number, oz: number, 
         for (const tx of [c1 - 5.2, c1 - 4.4, c1 - 1.0, c1 - 0.2]) {
           f.box(tx - 0.3, tx + 0.3, 0.12, 1.45, 3.6, 3.9, '#c7bfb0', S.stucco);
         }
+        // Tall campus flagpole with gold finial & US flag + courtyard benches & warm dusk bollards
+        const fpX = c0 + 1.8;
+        f.post(fpX, 4.2, 0.12, 12.6, 0.08, 0.04, '#e6e4de', S.plain, 6);
+        f.box(fpX - 0.11, fpX + 0.11, 12.58, 12.80, 4.09, 4.31, '#d4b256', S.plain, true, true);
+        f.box(fpX + 0.04, fpX + 1.85, 11.45, 12.48, 4.17, 4.23, '#b83c38', S.plain, true, true);
+        f.box(fpX + 0.04, fpX + 0.72, 11.94, 12.49, 4.16, 4.24, '#2f4b7c', S.plain, true, true);
+        for (const bx of [c0 - 1.2, c1 + 0.4]) {
+          f.box(bx, bx + 1.5, 0.46, 0.54, 4.2, 4.65, '#3b4248', S.plain, true, true);
+          f.box(bx, bx + 1.5, 0.54, 0.86, 4.18, 4.26, '#3b4248', S.plain, true, true);
+          f.box(bx + 0.12, bx + 0.24, 0.12, 0.46, 4.24, 4.60, '#2a2e33', S.plain);
+          f.box(bx + 1.26, bx + 1.38, 0.12, 0.46, 4.24, 4.60, '#2a2e33', S.plain);
+        }
+        for (const lx of [c0 - 2.1, c1 + 2.2]) {
+          f.box(lx - 0.11, lx + 0.11, 0.12, 0.94, 4.75, 4.97, '#34383e', S.plain, false, true);
+          f.box(lx - 0.09, lx + 0.09, 0.84, 1.02, 4.77, 4.95, '#fed683', S.plain, true, true);
+          f.box(lx - 0.12, lx + 0.12, 1.02, 1.08, 4.74, 4.98, '#34383e', S.plain, true, true);
+        }
         // Classroom windows on flanking brick wings
         if (c0 > 5.5) fac.slit(2.0, c0 - 2.0, 1.4, 3.0);
         if (L - c1 > 5.5) fac.slit(c1 + 2.0, L - 2.0, 1.4, 3.0);
@@ -302,6 +319,13 @@ export function buildStoddardElementary(m: Mesher, b: Building, ox: number, oz: 
         // Tall silver flagpole out front of the entrance
         f.box(e1 - 0.65, e1 - 0.15, -0.3, 0.65, 3.1, 3.6, CONCRETE, S.stucco);
         f.box(e1 - 0.46, e1 - 0.34, 0.65, 10.6, 3.29, 3.41, METAL, S.plain);
+        f.box(e1 - 0.50, e1 - 0.30, 10.58, 10.78, 3.25, 3.45, '#d4b256', S.plain, true, true);
+        f.box(e1 - 0.36, e1 + 1.25, 9.65, 10.50, 3.32, 3.38, '#b83c38', S.plain, true, true);
+        f.box(e1 - 0.36, e1 + 0.24, 10.05, 10.51, 3.31, 3.39, '#2f4b7c', S.plain, true, true);
+        for (const lx of [e0 + 0.2, e1 + 1.2]) {
+          f.box(lx - 0.10, lx + 0.10, -0.1, 0.88, 2.35, 2.55, '#34383e', S.plain, false, true);
+          f.box(lx - 0.08, lx + 0.08, 0.78, 0.96, 2.37, 2.53, '#fed683', S.plain, true, true);
+        }
 
         // Right mid-century curtain-wall classroom wing (28.5..L-1.5 m)
         const w0 = 29.0, w1 = L - 1.5;

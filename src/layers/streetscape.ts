@@ -808,6 +808,24 @@ export class StreetscapeLayer implements Layer {
           obox(k, mx - u.ox, my - base, mz - u.oz, fx, fz, 0.05, 1.05, 0.05, postC);
           obox(k, mx - u.ox, my - base + 1.02, mz - u.oz, fx, fz, 0.24, 0.20, 0.11, boxC);
         }
+        // Side-yard AC condenser unit on concrete pad (~28% of detached houses)
+        if (b.h >= 3.2 && b.h <= 9.5 && r() < 0.28) {
+          const acSide = -dSide;
+          const acx = dx - fx * 1.6 + rx * (acSide * 4.4);
+          const acz = dz - fz * 1.6 + rz * (acSide * 4.4);
+          const acy = this.world.ground(acx, acz) - base;
+          obox(k, acx - u.ox, acy - 0.02, acz - u.oz, fx, fz, 0.44, 0.08, 0.44, [202, 198, 190], S.stucco);
+          obox(k, acx - u.ox, acy + 0.06, acz - u.oz, fx, fz, 0.36, 0.68, 0.36, [154, 158, 160], S.ribbed);
+          obox(k, acx - u.ox, acy + 0.74, acz - u.oz, fx, fz, 0.26, 0.04, 0.26, [52, 56, 60], S.plain);
+        }
+        // Forest-green pad-mounted utility transformer box near street curb (~10% of residential lots)
+        if (r() < 0.10) {
+          const txu = dx + fx * 6.4 - rx * (dSide * 4.2);
+          const tzu = dz + fz * 6.4 - rz * (dSide * 4.2);
+          const tyu = this.world.ground(txu, tzu) - base;
+          obox(k, txu - u.ox, tyu - 0.02, tzu - u.oz, fx, fz, 0.56, 0.10, 0.56, [202, 198, 190], S.stucco);
+          obox(k, txu - u.ox, tyu + 0.08, tzu - u.oz, fx, fz, 0.45, 0.86, 0.45, [58, 86, 64], S.plain);
+        }
         // Sparse rolling curbside trash bin (~18% of houses)
         if (r() < 0.18) {
           const bx = dx + fx * 5.2 - rx * 1.9;

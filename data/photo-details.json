@@ -3658,6 +3658,51 @@
       "source": "street photo",
       "finish": "brick",
       "note": "brick exterior from public listing"
+    },
+    "ms-5ae81cea-7abe": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-140a1cbe-d665": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior from public listing"
+    },
+    "ms-803da435-ede6": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-6baf2ae8-c037": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "wood siding exterior from public listing"
+    },
+    "ms-d11203fa-d981": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "all-brick exterior from public listing"
+    },
+    "ms-7214ff9b-6da1": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "brick exterior from public listing"
+    },
+    "ms-a4c8494c-e748": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-ec1d2a6f-5488": {
+      "source": "street photo",
+      "finish": "siding",
+      "note": "frame siding exterior from public listing"
+    },
+    "lidar-17817_-18560": {
+      "source": "street photo",
+      "finish": "brick",
+      "note": "frame and brick exterior from public listing"
     }
   },
   "clearTrees": [

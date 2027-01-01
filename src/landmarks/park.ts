@@ -130,6 +130,15 @@ export function buildShelter(...[m, b, ox, oz, base]: Args) {
   if (s.tables) for (const [x, o] of [[-2, -1.7], [2, -1.7], [-2, 1.7], [2, 1.7]]) f.table(x, o); else f.table(0, 0);
   if (b.id === 'osm-w1528360199') playEast(m, ox, oz, base);
   if (b.id === 'osm-w1532174168') { court(m, ox, oz, base); skatePark(m, ox, oz, base); }
+  // Trailside bench & warm dusk bollard light beside each lakeside shelter
+  const sf = Frame.at(m, cx, y, cz, 0);
+  sf.box(-0.78, 0.78, 0.44, 0.52, 4.4, 4.86, WOOD, S.plain, true, true);
+  sf.box(-0.78, 0.78, 0.52, 0.84, 4.78, 4.86, WOOD, S.plain, true, true);
+  sf.box(-0.66, -0.54, -0.1, 0.44, 4.44, 4.82, '#34383e', S.plain);
+  sf.box(0.54, 0.66, -0.1, 0.44, 4.44, 4.82, '#34383e', S.plain);
+  sf.box(1.45, 1.65, -0.1, 0.86, 4.52, 4.72, '#34383e', S.plain, false, true);
+  sf.box(1.47, 1.63, 0.76, 0.94, 4.54, 4.70, '#fed683', S.plain, true, true);
+  sf.box(1.44, 1.66, 0.94, 1.00, 4.51, 4.73, '#34383e', S.plain, true, true);
   if (b.id === 'osm-w1528360195') beachAndKiosk(m, ox, oz, base);
   if (b.id === 'osm-w1528360194') volleyballPit(m, ox, oz, base);
 }
