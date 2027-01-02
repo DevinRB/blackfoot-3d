@@ -1,5 +1,13 @@
 # Progress
 
+## 1 January 2027: Historical Museum grounds, Fairgrounds midway promenade, downtown street clock, residential porch chairs & backyard sheds + 5 more verified homes (541 total)
+
+- **Bingham County Historical Museum grounds (`src/landmarks/museum.ts`) — 0 extra draw calls**: Added wrought-iron front lawn perimeter fencing flanking the entry steps (`osm-w369717709`), a historic bronze interpretive plaque on a lava-rock pedestal, and 2 warm dusk walkway bollards (`#fed683`).
+- **Eastern Idaho State Fairgrounds Main Entrance promenade (`src/landmarks/fairgrounds.ts`) — 0 extra draw calls**: Added 2 wooden midway picnic tables and 2 dark-steel slatted trash cans flanking the twin terracotta entrance towers (`osm-w369580077`).
+- **Downtown Victorian street clock & residential porch/yard life (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added a classic `4.0 m` dark-iron Victorian pedestal street clock with warm dusk-glowing cream dial and brass finial at central Main & Bridge, painted wooden porch chairs on ~50% of covered residential porches, and compact backyard storage/garden sheds on ~12% of larger detached lots (`b.area >= 135`).
+- **5 more verified homes (`data/photo-details.json`) — 541 total**: Added 5 verified brick, stucco, and vinyl-siding exterior records (`lidar--3367_-1261`, `ms-a9e0f4b9-e8ae`, `ms-e3aaab95-df39`, `osm-w1459598199`, `osm-w1459598147`), bringing `data/photo-details.json` to **541 verified buildings** (6 full street-photo facades + 535 verified exterior finish/roof records, strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 329.0k tris / 94 MB; `medium` 113 draws / 517.6k tris / 110 MB; `high` 122 draws / 534.0k tris / 135 MB (`116.0k` headroom below `650k`); `4.6 MB` first download; `1.18 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 1 January 2027: Railroad crossing dusk flashers & relay bungalows, commercial service dumpsters, park drinking fountains, backyard garden beds/swings + 11 more verified homes (536 total)
 
 - **Union Pacific railroad crossing dusk flashers, relay bungalows & mileposts (`src/layers/streetscape.ts`) — 0 extra draw calls**: Upgraded all 4 downtown railroad street crossings (Judicial, Bridge, Alice, Francis Sts) with dusk-glowing red flasher lenses (`[226, 48, 43]`), corrugated galvanized steel signal relay bungalows on concrete pads, and trackside white railroad milepost markers along the 530 m corridor.
