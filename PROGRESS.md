@@ -1,5 +1,12 @@
 # Progress
 
+## 1 January 2027: 550+ verified buildings milestone (551 total!), Blackfoot HS athletic field & goalposts, downtown corner honor boxes & commercial rear service bollards/dusk lights
+
+- **Blackfoot High School athletic field (`src/landmarks/eastside.ts`) — 0 extra draw calls**: Re-oriented the 4-tier aluminum bleachers to face the open rear athletic field (`osm-w120480131`), made the Bronco-green scoreboard double-sided with dusk-glowing score panels, and added painted white sidelines/end lines/yard stripes, twin sideline team benches, and twin bright-yellow steel H-frame football goalposts.
+- **Downtown corner honor boxes & commercial rear service bollards/dusk lights (`src/layers/streetscape.ts`) — 0 extra draw calls**: Added painted cast-iron community newspaper/brochure honor boxes beside the brick planters at all 6 signalized downtown intersections, plus safety-yellow steel bollards with red reflective bands and compact warm-dusk alley security light poles (`#fed683`) beside the rear service dumpsters at all 12 verified commercial lots.
+- **550+ verified buildings milestone (`data/photo-details.json`) — 551 total (+10 homes)**: Added 10 verified brick, stucco, lap/vinyl/metal-siding, and metal-roof exterior records (`lidar--2823_15631`, `osm-w1459605950`, `ms-ce844fee-5343`, `ms-fa8a462c-752a`, `lidar--14716_1863`, `lidar--14536_329`, `ms-63e72542-58c8`, `lidar-13354_11165`, `lidar-13412_11202`, `ms-733f4c38-a697`), crossing **550+ verified buildings** (**551 total**: 6 full street-photo facades + 545 verified exterior finish/roof records, strictly anonymous IDs).
+- **Budgets (`npm run check` — `types`, `build`, `test`, `budgets`, `smoke` 100% pass)**: `low` 77 draws / 329.2k tris / 94 MB; `medium` 113 draws / 518.3k tris / 110 MB; `high` 122 draws / 534.7k tris / 135 MB (`115.3k` headroom below `650k`); `4.6 MB` first download; `1.19 MB` largest file; `0` console errors; `0` reference photos in `dist/`.
+
 ## 1 January 2027: Historical Museum grounds, Fairgrounds midway promenade, downtown street clock, residential porch chairs & backyard sheds + 5 more verified homes (541 total)
 
 - **Bingham County Historical Museum grounds (`src/landmarks/museum.ts`) — 0 extra draw calls**: Added wrought-iron front lawn perimeter fencing flanking the entry steps (`osm-w369717709`), a historic bronze interpretive plaque on a lava-rock pedestal, and 2 warm dusk walkway bollards (`#fed683`).

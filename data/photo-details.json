@@ -3920,6 +3920,76 @@
       "wall": "#ccc7be",
       "roof": "#5b5854",
       "note": "vinyl siding and brick exterior from public listing"
+    },
+    "lidar--2823_15631": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#a87d63",
+      "roof": "#5a5856",
+      "note": "brick and stucco exterior from public listing"
+    },
+    "osm-w1459605950": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#9f6b56",
+      "roof": "#4e5052",
+      "note": "brick exterior with shingle roof from public listing"
+    },
+    "ms-ce844fee-5343": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cfc9bc",
+      "roof": "#4e5256",
+      "note": "brick and vinyl siding with architectural roof from public listing"
+    },
+    "ms-fa8a462c-752a": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#c9cfd4",
+      "roof": "#4a4e54",
+      "note": "lap siding exterior from public listing"
+    },
+    "lidar--14716_1863": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#a36b55",
+      "roof": "#52504e",
+      "note": "brick exterior from public listing"
+    },
+    "lidar--14536_329": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#d4d8d6",
+      "roof": "#54585c",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "ms-63e72542-58c8": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#cbd0d4",
+      "roof": "#585c60",
+      "note": "metal siding exterior from public listing"
+    },
+    "lidar-13354_11165": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#d6d2c8",
+      "roof": "#52565a",
+      "note": "vinyl siding exterior from public listing"
+    },
+    "lidar-13412_11202": {
+      "source": "street photo",
+      "finish": "brick",
+      "wall": "#a4725c",
+      "roof": "#505256",
+      "note": "brick and vinyl siding exterior from public listing"
+    },
+    "ms-733f4c38-a697": {
+      "source": "street photo",
+      "finish": "siding",
+      "wall": "#d2cec4",
+      "roof": "#525458",
+      "note": "lap siding exterior from public listing"
     }
   },
   "clearTrees": [

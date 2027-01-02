@@ -117,26 +117,53 @@ export function buildHighSchool(m: Mesher, b: Building, ox: number, oz: number, 
         if (c0 > 5.5) fac.slit(2.0, c0 - 2.0, 1.4, 3.0);
         if (L - c1 > 5.5) fac.slit(c1 + 2.0, L - 2.0, 1.4, 3.0);
       } else {
-        // Rear athletic field 4-tier aluminum bleachers & Bronco-green scoreboard frame
+        // Rear athletic field: 4-tier aluminum bleachers facing field (+z), Bronco-green scoreboard, painted yard lines, benches & twin yellow goalposts
         if (dIdx === 1 && rank === 0 && L > 22) {
-          const b0 = L * 0.5 - 7.5, b1 = L * 0.5 + 7.5;
+          const mid = L * 0.5;
+          const b0 = mid - 7.5, b1 = mid + 7.5;
           for (let tier = 0; tier < 4; tier++) {
             const ty = 0.48 + tier * 0.46;
-            const tz = 11.2 + tier * 0.72;
+            const tz = 13.36 - tier * 0.72;
             f.box(b0, b1, ty, ty + 0.08, tz, tz + 0.42, '#cfd4d8', S.plain, true, true);
             f.box(b0, b1, ty - 0.14, ty, tz + 0.12, tz + 0.24, '#565c62', S.plain);
           }
-          for (const sx of [b0 + 0.6, (b0 + b1) * 0.5, b1 - 0.6]) {
-            f.box(sx - 0.10, sx + 0.10, -0.1, 1.9, 13.4, 13.7, '#464c52', S.plain);
+          for (const sx of [b0 + 0.6, mid, b1 - 0.6]) {
+            f.box(sx - 0.10, sx + 0.10, -0.1, 1.9, 11.1, 11.4, '#464c52', S.plain);
           }
-          // Compact athletic scoreboard frame
+          // Compact athletic scoreboard frame (readable from both school and field sides)
           const sbx = b1 + 4.5;
           f.post(sbx - 1.5, 13.0, -0.2, 4.4, 0.09, 0.09, '#3a4046', S.plain, 6);
           f.post(sbx + 1.5, 13.0, -0.2, 4.4, 0.09, 0.09, '#3a4046', S.plain, 6);
           f.box(sbx - 2.1, sbx + 2.1, 2.35, 4.35, 12.88, 13.14, BRONCO, S.plain, true, true);
-          f.box(sbx - 1.9, sbx + 1.9, 2.55, 3.85, 12.84, 12.90, '#22262a', S.plain, true, true);
-          f.box(sbx - 1.4, sbx - 0.4, 2.95, 3.45, 12.82, 12.86, '#fed683', S.plain, true, true);
-          f.box(sbx + 0.4, sbx + 1.4, 2.95, 3.45, 12.82, 12.86, '#fed683', S.plain, true, true);
+          for (const [z0, z1, gz0, gz1] of [[12.84, 12.90, 12.82, 12.86], [13.12, 13.18, 13.16, 13.20]] as const) {
+            f.box(sbx - 1.9, sbx + 1.9, 2.55, 3.85, z0, z1, '#22262a', S.plain, true, true);
+            f.box(sbx - 1.4, sbx - 0.4, 2.95, 3.45, gz0, gz1, '#fed683', S.plain, true, true);
+            f.box(sbx + 0.4, sbx + 1.4, 2.95, 3.45, gz0, gz1, '#fed683', S.plain, true, true);
+          }
+          // Team player benches along the near sideline
+          for (const tbx of [mid - 5.5, mid + 1.5]) {
+            f.box(tbx, tbx + 4.0, 0.42, 0.50, 14.9, 15.32, '#cfd4d8', S.plain, true, true);
+            f.box(tbx + 0.35, tbx + 0.50, -0.05, 0.42, 14.96, 15.26, '#464c52', S.plain);
+            f.box(tbx + 3.50, tbx + 3.65, -0.05, 0.42, 14.96, 15.26, '#464c52', S.plain);
+          }
+          // Painted athletic turf sidelines, end lines & yard stripes (z = 16.5..41.5, x = mid - 22..mid + 22)
+          const fx0 = mid - 22.0, fx1 = mid + 22.0, fz0 = 16.5, fz1 = 41.5;
+          const LINE = '#f4f4ef';
+          f.box(fx0, fx1, 0.04, 0.085, fz0 - 0.12, fz0 + 0.12, LINE, S.plain, true, true);
+          f.box(fx0, fx1, 0.04, 0.085, fz1 - 0.12, fz1 + 0.12, LINE, S.plain, true, true);
+          for (let yi = 0; yi <= 8; yi++) {
+            const yx = fx0 + yi * ((fx1 - fx0) / 8);
+            f.box(yx - 0.10, yx + 0.10, 0.04, 0.085, fz0, fz1, LINE, S.plain, true, true);
+          }
+          // Twin bright-yellow steel H-frame football goalposts at both ends of the field
+          const GOAL = '#e6c232';
+          const gcz = (fz0 + fz1) * 0.5;
+          for (const gx of [fx0 - 0.4, fx1 + 0.4]) {
+            f.post(gx, gcz, -0.1, 3.05, 0.085, 0.085, GOAL, S.plain, 6);
+            f.box(gx - 0.09, gx + 0.09, 2.98, 3.14, gcz - 2.8, gcz + 2.8, GOAL, S.plain, true, true);
+            f.post(gx, gcz - 2.74, 3.05, 7.35, 0.07, 0.07, GOAL, S.plain, 6);
+            f.post(gx, gcz + 2.74, 3.05, 7.35, 0.07, 0.07, GOAL, S.plain, 6);
+          }
         }
         // Rhythmic classroom ribbon windows & subtle brick pilasters on campus wings
         const span = L - 4.0;

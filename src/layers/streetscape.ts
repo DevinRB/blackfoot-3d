@@ -187,8 +187,13 @@ function addTrafficSignalCorner(
     obox(m, ckx, y + 3.08, ckz, faceX, faceZ, 0.20, 0.56, 0.30, [254, 224, 155], S.plain);
     obox(m, ckx, y + 3.78, ckz, armX, armZ, 0.09, 0.26, 0.09, [206, 174, 88], S.plain);
   }
-  if (false) {
-  }
+  // Painted cast-iron downtown newspaper / community brochure honor box beside the brick planter
+  const hbx = lx - faceX * 3.25, hbz = lz - faceZ * 3.25;
+  const hbColors: RGB[] = [[36, 74, 118], [46, 98, 66], [138, 46, 48], [186, 134, 42]];
+  const hbCol = hbColors[Math.abs(Math.round(px + pz)) % hbColors.length];
+  obox(m, hbx, y, hbz, faceX, faceZ, 0.14, 0.36, 0.14, [52, 56, 62], S.plain);
+  obox(m, hbx, y + 0.36, hbz, faceX, faceZ, 0.22, 0.72, 0.24, hbCol, S.plain);
+  obox(m, hbx + faceX * 0.21, y + 0.62, hbz + faceZ * 0.21, faceX, faceZ, 0.03, 0.34, 0.18, [226, 232, 236], S.plain);
   // Corner pedestrian signal post & crosswalk signal head
   const pdx = lx - faceX * 1.15, pdz = lz - faceZ * 1.15;
   const pdy = world.ground(px - faceX * 1.15, pz - faceZ * 1.15) - base;
@@ -770,6 +775,16 @@ export class StreetscapeLayer implements Layer {
         obox(k, dpx - u.ox, dpy - 0.02, dpz - u.oz, fx, fz, 0.95, 1.28, 1.15, [44, 78, 56], S.ribbed);
         obox(k, dpx - u.ox, dpy + 1.26, dpz - u.oz, fx, fz, 0.98, 0.10, 1.18, [34, 38, 42], S.plain);
         obox(k, dpx - fx * 1.4 - u.ox, dpy + 0.65, dpz - fz * 1.4 - u.oz, fx, fz, 0.14, 0.85, 0.42, [156, 162, 168], S.plain);
+        // Safety-yellow steel bollards flanking service dumpster + rear dusk alley security light pole
+        for (const bo of [-1.45, 1.45]) {
+          const bbx = dpx + fx * 1.25 + crx * bo - u.ox, bbz = dpz + fz * 1.25 + crz * bo - u.oz;
+          obox(k, bbx, dpy - 0.02, bbz, fx, fz, 0.08, 1.05, 0.08, [232, 190, 44], S.plain);
+          obox(k, bbx, dpy + 0.84, bbz, fx, fz, 0.086, 0.10, 0.086, [202, 52, 46], S.plain);
+        }
+        const alx = dpx - crx * 1.85 - u.ox, alz = dpz - crz * 1.85 - u.oz;
+        obox(k, alx, dpy - 0.02, alz, fx, fz, 0.07, 4.4, 0.07, [58, 62, 68], S.plain);
+        obox(k, alx + fx * 0.22, dpy + 4.18, alz + fz * 0.22, fx, fz, 0.24, 0.18, 0.14, [44, 48, 54], S.plain);
+        obox(k, alx + fx * 0.28, dpy + 4.12, alz + fz * 0.28, fx, fz, 0.18, 0.08, 0.11, LAMP_WARM, S.plain);
       }
       if (b.use === 'large' && b.area > 600 && b.front) {
         if (HANDMADE[b.id]) continue;
